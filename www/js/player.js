@@ -118,6 +118,8 @@
     const prog = Store.peek(this.item.id);
     const wrap = U.el('div.finish');
     celebrate(wrap, prog.stars || 0);
+    const stars = wrap.querySelector('.stars-big');   // stars in the flow, above the letter (never on top of it)
+    if (stars) wrap.appendChild(stars);
     wrap.appendChild(U.el('div.finish-letter', { style: { color: this.item.color } }, this.item.letter));
     const p = U.phrase('veryGood');
     wrap.appendChild(U.el('div.finish-praise', null, U.bi(p.ta, p.en)));

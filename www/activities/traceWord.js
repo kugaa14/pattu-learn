@@ -2,10 +2,8 @@
 // Only letters the child has learned are traced (this letter, and letters finished earlier in the same
 // section). The other letters are shown in grey and skipped.
 //
-// Two layouts:
-//   wide screen (landscape, tablet): the whole word on one slate, traced left to right.
-//   narrow screen (phone held upright): the whole word would be tiny, so the word is shown small in a strip
-//     at the top (the current letter marked) and each learned letter is traced big, one after another.
+// The word is shown in a strip at the top (the current letter boxed, finished letters coloured, letters not
+// learned yet grey) and each learned letter is traced big below, one after another, left to right.
 registerActivity('traceWord', (function () {
   let slate = null, t = null;
   const letters = (item) => U.graphemes(item.word || '').filter((g) => /[\p{L}\p{N}\p{M}]/u.test(g));
@@ -14,7 +12,6 @@ registerActivity('traceWord', (function () {
     for (const o of item.section.items) if (Store.peek(o.id).done) set.add(o.letter);
     return set;
   }
-  const narrow = (el) => { const r = el.getBoundingClientRect(); return r.width < r.height * 1.15; };
 
   return {
     skip(item) {
@@ -35,16 +32,9 @@ registerActivity('traceWord', (function () {
         t.after(900, () => Sound.say(item.wordSound, { lang: item.lang, show: false }));
       };
 
-      const area = U.el('div.slate-area.wide');
+      // Tamil words are split into whole letters (e.g. ம் with its dot, மா); English letter by letter.
+      const area = U.el('div.slate-area');
       screen.appendChild(area);
-      if (!narrow(area)) {
-        // Tamil words are drawn as whole letters (e.g. ம் with its dot, மா); English letter by letter.
-        slate = new Trace.Slate(area, { color: item.color, onDone: finish });
-        slate.setTargets(gs.map((g, i) => Trace.targetFor(g, item.script, traced[i])), Trace.layoutRow);
-        return;
-      }
-
-      // narrow screen: the word strip, then one big letter at a time
       const strip = U.el('div.word-strip', { class: 'word-strip script-' + item.script });
       const cells = gs.map((g, i) => U.el('span', { class: traced[i] ? 'todo' : 'skip' }, g));
       strip.append(...cells);
