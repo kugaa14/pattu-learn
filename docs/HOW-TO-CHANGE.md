@@ -24,6 +24,11 @@ Change it:
 
 Then run `npm run checklist` to add the new recordings to `audio-recording-checklist.csv`.
 
+**Small English letters** are one short line each, for example
+`{ key: 'small-a', group: 'lower', letter: 'a', like: 'a' }`. `like: 'a'` means: the same word, picture and
+recordings as the capital letter with key `'a'` (the word is shown in small letters: "apple"). So to change the
+word or picture of A and a, change only the capital's line.
+
 ## Change a picture
 Put the new file (SVG is best; PNG also works, keep it under 100 KB) in `www/images/pictures/` and write
 its name in the item's `picture:` in `content.js`.

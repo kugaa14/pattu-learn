@@ -16,6 +16,7 @@ const add = (file, ta, en, type) => {
 for (const s of W.CONTENT.sections) {
   if (W.CONFIG.sections[s.id] && W.CONFIG.sections[s.id].on === false) continue;
   for (const it of s.items) {
+    if (it.like) continue;   // a small letter uses the recordings of its capital
     if (s.id === 'numbers') add('numbers/' + it.key, W.COUNT_WORDS.ta[+it.letter], W.COUNT_WORDS.en[+it.letter], 'number');
     else add(s.id + '/' + it.key, it.letter, it.letter, 'letter');
     if (it.word && s.id !== 'numbers') add(s.id + '/word-' + it.key, it.word, it.en || it.word, 'word');
@@ -26,7 +27,7 @@ for (const [id, p] of Object.entries(W.PHRASES)) {
   if (p.per === 'n') for (const n of p.list) add(fill(p.audio, { n }), fill(p.ta, { n }), fill(p.en, { n }), 'instruction');
   else if (p.per === 'item') {
     for (const s of W.CONTENT.sections) for (const it of s.items) {
-      if (!it.word || s.id === 'numbers') continue;
+      if (!it.word || it.like || s.id === 'numbers') continue;
       const v = { letter: it.letter, key: it.key, section: s.id };
       add(fill(p.audio, v), fill(p.ta, v), fill(p.en, v), 'instruction');
     }

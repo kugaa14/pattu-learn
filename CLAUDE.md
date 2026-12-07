@@ -54,7 +54,8 @@ www/
   fonts/  images/pictures/  audio/{tamil,english,numbers,phrases}/  audio/recorded.js (generated)
 reference/              Tamil tracing PDFs (source of truth for stroke order) + their stroke data JSON
 tools/                  serve.js (local server, also serves /tools/), stroke-maker.html (draw/preview strokes),
-                        make-strokes.js (ONE-TIME: built strokes.js; --force overwrites), make-checklist.js, load-data.js
+                        make-strokes.js (ONE-TIME: built strokes.js; --force overwrites), make-lowercase.js
+                        (ONE-TIME: replaces only a-z in strokes.js), make-checklist.js, load-data.js
 tests/                  node tests: npm test
 docs/HOW-TO-CHANGE.md   the teacher's guide (simple English)
 ```
@@ -107,6 +108,8 @@ and add a case to `tests/storage-migrate.js`. Never delete old progress.
   direction, start and end; small position errors are corrected. The tracer uses the fitted paths.
 - Tamil came from `reference/stroke_data.json` (the data behind the Tamil tracing PDFs in `reference/`).
   English capitals and digits were written by hand in `tools/make-strokes.js`, fitted to Andika Bold.
+  Small letters a-z: `tools/make-lowercase.js` (font units, school print order; stem first, then the arch
+  for b h m n p r; bowl first, then the stem for a d g q; i/j dot last). Andika has school a and g.
   Fix single letters with `tools/stroke-maker.html` and paste into `strokes.js`; do not re-run make-strokes.
 - Tracer rules: touch within ~1 track width of the blinking point to start; progress only moves forward and
   only up to a short look-ahead (no skipping); lifting keeps progress and the stop point blinks; touching
@@ -132,6 +135,12 @@ Never add a TTS plugin. File names: letter `audio/<section>/<key>.mp3`, word `au
 phrases as in phrases.js, counting `audio/numbers/count-<n>.mp3`.
 After adding/removing recordings or phrases: `npm run checklist` (rewrites `audio-recording-checklist.csv`
 and `www/audio/recorded.js`).
+
+## Small letters (`like`)
+A small-letter item `{ key: 'small-a', group: 'lower', letter: 'a', like: 'a' }` takes word, picture and
+game from the capital with key 'a' (prepareContent in app.js), shows the word in small letters ("apple"),
+and uses the capital's recordings (`it.soundKey`). The recording checklist skips `like` items.
+The picture game treats A and a as the same first letter.
 
 ## How to add things
 - **Letter/word:** add an item to the section in `data/content.js` (unique lowercase `key`), picture in
@@ -167,5 +176,5 @@ Bump `versionCode`/`versionName` and `CONFIG.VERSION`/`package.json` version for
 3. Full 5-step flow for Tamil vowels (guided tracing, flat SVG pictures). **Done (0.3.0)**
    (also: shape-match percentage, centre lines fitted to the font)
 4. Profiles, parent area, WhatsApp, PRIVACY.md. **Done (0.4.0)**
-5. English (A–Z, a–z) and numbers in the same flow.
+5. English (A–Z, a–z) and numbers in the same flow. **Done (0.5.0)** (26 English pictures in the flat style)
 6. Android: Capacitor, icon, splash, offline test, signed .aab.

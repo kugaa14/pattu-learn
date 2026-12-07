@@ -14,6 +14,12 @@
     for (const s of sections) {
       s.color = CONFIG.sections[s.id].color;
       for (const it of s.items) {
+        // like: 'a' = same word, picture and recordings as the item with key 'a' (small letters)
+        const base = it.like ? s.items.find((o) => o.key === it.like) : null;
+        if (base) for (const k of ['word', 'picture', 'game']) if (it[k] == null && base[k] != null) it[k] = base[k];
+        // a small letter shows its word in small letters too (apple), so its own letter is in the word
+        if (base && s.script === 'en' && it.word === base.word) it.word = base.word.toLowerCase();
+        it.soundKey = base ? base.key : it.key;
         it.id = s.id + '-' + it.key;
         it.section = s;
         it.color = s.color;
@@ -24,9 +30,9 @@
           it.letterSound = { ta: COUNT_WORDS.ta[n], en: COUNT_WORDS.en[n], audio: 'numbers/' + it.key };
         } else {
           it.lang = s.script === 'en' ? 'en' : 'ta';
-          it.letterSound = { ta: it.letter, en: it.letter, audio: s.id + '/' + it.key };
+          it.letterSound = { ta: it.letter, en: it.letter, audio: s.id + '/' + it.soundKey };
         }
-        it.wordSound = { ta: it.word, en: it.word, audio: s.id + '/word-' + it.key };
+        it.wordSound = { ta: it.word, en: it.word, audio: s.id + '/word-' + it.soundKey };
       }
     }
     return sections;

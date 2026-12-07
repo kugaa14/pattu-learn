@@ -3,7 +3,8 @@
 // Options: { rounds: 3, choices: 3 }
 registerActivity('findPicture', (function () {
   let t = null;
-  function firstLetter(it) { return U.graphemes(it.word || '')[0] || ''; }
+  // A and a count as the same first letter (Apple / apple)
+  function firstLetter(it) { return (U.graphemes(it.word || '')[0] || '').toLowerCase(); }
   function wrongChoices(item, n) {
     const others = item.section.items.filter((o) => o !== item && o.word && firstLetter(o) !== firstLetter(item));
     const chosen = (item.game || []).map((k) => others.find((o) => o.key === k)).filter(Boolean);
@@ -15,7 +16,7 @@ registerActivity('findPicture', (function () {
       t = U.timers();
       const rounds = options.rounds || CONFIG.games.findPictureRounds;
       const nChoices = options.choices || CONFIG.games.findPictureChoices;
-      const p = U.phrase('findPicture', { letter: item.letter, key: item.key, section: item.section.id });
+      const p = U.phrase('findPicture', { letter: item.letter, key: item.soundKey || item.key, section: item.section.id });
       const ask = U.el('button.instruction.ask', { onclick: () => Sound.say(p, { show: false }) }, U.bi(p.ta, p.en));
       const roundDots = U.el('div.round-dots');
       const grid = U.el('div.choices');

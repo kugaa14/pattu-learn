@@ -2,6 +2,18 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.5.0 (versionCode 8) - 2026-12-07
+Phase 5: English small letters and new English pictures.
+- Small letters a–z in the English section (a new "சிறிய எழுத்துகள் · Small letters" group), with the same
+  5-step flow. Stroke order is school print order, fitted to the Andika font (school-style a and g). Every small
+  letter was checked: the line sits inside the letter and a correct trace gets 3 stars.
+- A small letter shares its capital's word, picture and recordings (`like: 'a'` in content.js); its word is shown
+  in small letters ("apple"), so word tracing can trace small letters the child has learned.
+- 26 pictures in the flat colour style: 12 new (apple, dog, ink, nest, orange, queen, rabbit, van, watch,
+  xylophone, yo-yo, zebra) and 14 redrawn (banana, cow, egg, fish, hen, jackfruit, kite, lotus, mango, pot, star,
+  tuk-tuk, umbrella, flower). Every English letter now has a picture; the counting game uses the new ones.
+- Numbers 0–9 keep their flow: watch, trace, count the objects.
+
 ## 0.4.0 (versionCode 7) - 2026-12-07
 Phase 4: children, parent area, WhatsApp contact, privacy page.
 - Up to 4 children on one phone, each with an animal picture, an optional first name and their own progress.

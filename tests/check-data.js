@@ -33,6 +33,7 @@ for (const s of W.CONTENT.sections) {
     for (const f of [it.picture, it.object]) if (f && !fs.existsSync(path.join(__dirname, '..', 'www', 'images', 'pictures', f))) err(`${where}: picture file ${f} missing`);
     if (typeof it.flow === 'string' && !W.FLOW[it.flow]) err(`${where}: flow "${it.flow}" not in flow.js`);
     for (const g of it.game || []) if (!s.items.some((o) => o.key === g)) err(`${where}: game key "${g}" not found`);
+    if (it.like && !s.items.some((o) => o.key === it.like && !o.like)) err(`${where}: like "${it.like}" is not another item's key`);
   }
 }
 // 3. respectful Tamil: every instruction has a -ங்கள் verb; never the short command forms
