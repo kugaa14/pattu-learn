@@ -220,9 +220,17 @@
     const pulse = (Math.sin(time * 2 * Math.PI * BLINK_HZ) + 1) / 2;   // 0..1
     const r = this.badgeR();
     if (!fingerDown || !t.drawing) {
-      ctx.beginPath(); ctx.arc(this.X(rp), this.Y(rp), r * (1.35 + pulse * 0.65), 0, Math.PI * 2);
+      const halo = t.s === 0 ? r * (1.35 + pulse * 0.65) : r * (0.8 + pulse * 0.45);   // smaller halo mid-stroke
+      ctx.beginPath(); ctx.arc(this.X(rp), this.Y(rp), halo, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(255,180,0,${0.25 + pulse * 0.45})`; ctx.fill();
-      this.badge(ctx, rp, t.s === 0 ? t.idx + 1 : null, color, t.s === 0 ? 1 : 0.7);
+      if (t.s === 0) this.badge(ctx, rp, t.idx + 1, color);
+      else {
+        // carry on from here: a small white ring (not the ink colour, so it never looks like ink spilling out)
+        const x = this.X(rp), y = this.Y(rp), rr = Math.max(7, r * 0.45);
+        ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.lineWidth = Math.max(3, rr * 0.35); ctx.strokeStyle = CONFIG.colors.ink; ctx.stroke();
+      }
       if (!st.dot && !U.reducedMotion()) {
         const run = (time % 1.4) / 1.4;
         const span = Math.min(st.len - t.s, this.cfg.trackWidth * 3.2);
