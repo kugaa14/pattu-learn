@@ -11,6 +11,10 @@ Phase 3: the 5-step flow for the Tamil vowels.
 - Trace the word: a soft coloured box shows which letter to trace now.
 - Find the picture: the round dots sit under the instruction (the Next button covered them); the spoken
   instruction no longer also pops up as a text bubble over the same words.
+- Trace the word on a phone held upright: the word is shown in a strip at the top (current letter boxed,
+  finished letters coloured) and each learned letter is traced big, one after another. Wide screens
+  (landscape, tablets on their side) still trace the whole word on one line. Word stars = the lowest letter's.
+- Stars and the match percentage sit in the middle of the screen (they covered the instruction on phones).
 - Smaller numbered dots on small letters (word tracing on a phone).
 
 ## 0.2.3 (versionCode 5) - 2026-12-07

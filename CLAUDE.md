@@ -107,7 +107,8 @@ and add a case to `tests/storage-migrate.js`. Never delete old progress.
   letter finished freely (stars from the score). A whole letter's worth of non-matching line = "try again"
   with the percentage, that letter restarts (+1 mistake). Guided finish: stars = min(rules, match stars).
 - traceWord traces only letters the child has learned (this item's letter + letters of finished items in
-  the section) that have stroke data; the rest of the word is grey and skipped.
+  the section) that have stroke data; the rest of the word is grey and skipped. Narrow screens (width <
+  1.15 x height): a word strip at the top and one big letter slate at a time; wide screens: one row.
 
 ## Sound
 `Sound.say({ta, en, audio})`: plays `www/audio/<audio>.mp3` if listed in `www/audio/recorded.js`; otherwise Chrome's
