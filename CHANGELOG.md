@@ -72,7 +72,7 @@ Phase 2: guided tracing with stroke order (fixes "finished before it was traced"
   English A–Z capitals and numbers 0–9 in school print order. ஃ's dots are tapped.
 - Word tracing: only letters the child has learned are traced; the others are grey.
 - Word tracing on every screen: one box with the word at its top and one big letter to trace below.
-  The word keeps its normal letter spacing; the box around the current letter takes no space.
+  The word keeps its normal letter spacing; only the letter being written gets space around its box.
 - Lesson end screen: the stars sit above the letter (they covered it on phones); fits a sideways phone.
 - Back button (‹) in lessons: goes to the previous step.
 - Letter and word sounds no longer pop up as text over the screen when no voice is available.
