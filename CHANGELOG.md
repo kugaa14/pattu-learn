@@ -2,6 +2,18 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.5.2 (versionCode 10) - 2026-12-07
+Tracing lines that left parts of a letter out, checked on every letter.
+- Closed loops (O, o, 0, the bowl of Q and of a d g q) were squashed to one point when the line was fitted to
+  the font; they now run all the way round.
+- Small a, d, g, q: the bowl is a full circle, so the top next to the stem is traced too.
+- Lexend shapes: 3 has a flat top (bar, slant, bowl); W's middle goes up to the top.
+- The English line now runs down the middle of Lexend's wider strokes (it could sit off to one side).
+- Tamil க, ங, த: short strokes had been turned into tap-dots by the one-time generator; they are strokes again
+  (taken from the reference data). Only ஃ keeps its three dots.
+- New check: every letter is drawn with its line; the middle of the letter must be covered, the line must stay
+  on the letter, and a correct trace gets 3 stars (all 93 pass).
+
 ## 0.5.1 (versionCode 9) - 2026-12-07
 English font changed to Lexend (SIL OFL), a clear, child-friendly print font; Andika removed.
 - All English stroke data (A–Z, a–z, 0–9) regenerated for Lexend by `tools/make-english.js` (replaces

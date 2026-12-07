@@ -42,9 +42,10 @@ for (const [ch, v] of Object.entries(ref)) {
   if (ch.startsWith('_')) continue;
   out[ch] = v.strokes.map((s) => {
     if (s.type === 'dot') return [g(...s.at).map(r1)];
-    // a tiny closed path (the dots of ஃ) becomes one dot to tap
+    // a tiny CLOSED path (the dots of ஃ) becomes one dot to tap; short open strokes (க, ங, த) stay strokes
     const xs = s.points.map((p) => p[0]), ys = s.points.map((p) => p[1]);
-    if (Math.max(...xs) - Math.min(...xs) < 320 && Math.max(...ys) - Math.min(...ys) < 320) {
+    const P = s.points, closed = Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 40;
+    if (closed && Math.max(...xs) - Math.min(...xs) < 320 && Math.max(...ys) - Math.min(...ys) < 320) {
       return [g((Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2).map(r1)];
     }
     return rdp(s.points.map((p) => g(p[0], p[1])), 0.3).map((p) => p.map(r1));

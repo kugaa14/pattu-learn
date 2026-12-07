@@ -14,7 +14,8 @@
   const GRID_EM = 1.2;          // 100 grid units = 1.2 em (see strokes.js)
   const BASE = 70;              // baseline in grid units
   const BLINK_HZ = 1.5;         // never faster than 3 flashes a second
-  const STEM = 11.6;            // stem width of the bold fonts in grid units
+  const STEM = 11.6;            // stem width of the bold fonts in grid units (track/ink widths)
+  const HALF = { ta: 5.2, en: 6.3 };   // half a normal stroke: Noto Sans Tamil Bold, Lexend Bold (wider)
   const INK = 0.38;             // the child's line (and the demo line) is this part of STEM wide
 
   function font(script, px) {
@@ -68,7 +69,7 @@
       D[i] = v;
     }
     let filled = 0; for (let i = 0; i < W * H; i++) if (D[i]) filled++;
-    return filled > 20 ? { D, W, H, box } : null;
+    return filled > 20 ? { D, W, H, box, script } : null;
   }
   function fitStrokes(letter, script) {
     const key = script + letter;
@@ -87,7 +88,12 @@
   }
   function simplify(pts, eps) {   // Ramer-Douglas-Peucker
     if (pts.length < 3) return pts.slice();
-    const a = pts[0], b = pts[pts.length - 1], L = StrokeCore.dist(a, b) || 1e-9;
+    const a = pts[0], b = pts[pts.length - 1], L = StrokeCore.dist(a, b);
+    if (L < 1e-6) {   // a closed loop (O, o, 0): split it at the point farthest from the start
+      let fi = 1, fd = -1;
+      for (let i = 1; i < pts.length - 1; i++) { const d = StrokeCore.dist(a, pts[i]); if (d > fd) { fd = d; fi = i; } }
+      return simplify(pts.slice(0, fi + 1), eps).slice(0, -1).concat(simplify(pts.slice(fi), eps));
+    }
     let bi = 0, bd = 0;
     for (let i = 1; i < pts.length - 1; i++) {
       const p = pts[i], d = Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / L;
@@ -99,7 +105,7 @@
   function fitOne(stroke, m) {
     const { D, W, H, box } = m;
     const R = Math.round(STEM * 0.75 * FIT_K);       // how far a point may move (mask px)
-    const CAP = 5.2 * FIT_K;   // half a normal stroke width (mask px); in wider places (joins) the line keeps
+    const CAP = (HALF[m.script] || HALF.ta) * FIT_K;   // half a normal stroke width (mask px); in wider places (joins) the line keeps
                                // the shape of the stroke data and only stays this far from the edges
     const depth = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : D[y * W + x]);
     const snap = (p, reach) => {
