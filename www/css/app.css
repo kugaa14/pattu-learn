@@ -137,6 +137,7 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
 .between > * { pointer-events: auto; }
 .celebrate { position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-bottom: 120px; }
 .stars-big { font-size: clamp(56px, 13vw, 110px); display: flex; gap: 8px; z-index: 2; }
+.stars-big.in-place { position: absolute; left: 0; right: 0; align-items: center; justify-content: center; line-height: 1; }
 .stars-big .star { color: rgba(255,255,255,0.75); text-shadow: 0 3px 0 rgba(0,0,0,0.15); animation: star-in 0.5s ease-out both; }
 .stars-big .star.on { color: #FFB400; }
 .match-score { z-index: 2; flex-shrink: 0; margin-top: 6px; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.85);
@@ -164,6 +165,7 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
   .instruction { font-size: 19px; margin: 0 0 4px; }
   .meet { flex-direction: row; }
   .word-card .pic { width: 55vh; height: 55vh; }
+  .between { align-items: flex-end; padding: 0 20px 16px; }
   .finish { gap: 4px; padding: 4px 0; }
   .finish-praise { font-size: 24px; }
   .finish .stars-big { font-size: 40px; }

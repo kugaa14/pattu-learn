@@ -112,6 +112,17 @@
     const p = U.phrase('next');
     layer.appendChild(U.el('button.btn-big.next', { onclick: () => this.go(i + 1) }, U.bi(p.ta, p.en), U.el('span.arrow', null, '➜')));
     this.screen.appendChild(layer);
+    // The stars take the place of the instruction (not needed any more), so they never cover the letter.
+    const stars = layer.querySelector('.stars-big'), ins = this.screen.querySelector('.step .instruction');
+    if (stars && ins) {
+      const a = ins.getBoundingClientRect(), b = layer.getBoundingClientRect();
+      if (a.height > 0) {
+        ins.style.visibility = 'hidden';
+        stars.classList.add('in-place');
+        Object.assign(stars.style, { top: a.top - b.top + 'px', height: a.height + 'px',
+          fontSize: Math.min(110, Math.max(36, a.height * 0.9)) + 'px' });
+      }
+    }
   };
   Player.prototype.finish = function () {
     Store.markDone(this.item.id);
