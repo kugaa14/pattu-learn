@@ -1,10 +1,10 @@
-// Pattu Learn: everything you may want to tune lives here.
+﻿// Pattu Learn: everything you may want to tune lives here.
 // After changing this file, reload the app (Chrome) or rebuild (Android).
 window.CONFIG = {
   // App name: used on the home screen and page title.
   // (Also change "appName" in capacitor.config.json and "name" in www/manifest.webmanifest.)
   APP_NAME: 'Pattu Learn',
-  VERSION: '0.2.0',
+  VERSION: '0.2.1',
 
   // Your WhatsApp number in international format, digits only (94 = Sri Lanka).
   WHATSAPP_NUMBER: '94XXXXXXXXX',

@@ -1,17 +1,20 @@
 // Tracing on screen: a slate (canvases + finger input) and "targets" laid out on it.
 //
-//   StrokeTarget  guided tracing with stroke order (data/strokes.js): wide track, dashed centre line,
-//                 numbered start dots, arrows; the start point blinks; logic in stroke-core.js
+//   StrokeTarget  guided tracing with stroke order (data/strokes.js). The track is the font glyph itself
+//                 (white with a thin outline, as on the printed pages) with a dashed centre line,
+//                 numbered start dots and arrows; the start point blinks; logic in stroke-core.js
 //   TextTarget    a letter shown in grey but not traced (letters the child has not learned yet)
 //   FreeTarget    colour-in tracing, only for a letter that has no stroke data yet
 //
-// Three canvases: track (redrawn when a stroke finishes), ink (what the child coloured in),
-// fx (blinking dot and moving arrow, redrawn every frame).
+// Four canvases: track (the letters; redrawn when a stroke finishes), ink (the child's own line in grey),
+// prog (the same line in colour, clipped to the letter shapes, so only lines outside the letter look grey;
+// the Watch demo fills it too), fx (blinking dot and moving arrow, redrawn every frame).
 (function () {
   'use strict';
   const GRID_EM = 1.2;          // 100 grid units = 1.2 em (see strokes.js)
   const BASE = 70;              // baseline in grid units
   const BLINK_HZ = 1.5;         // never faster than 3 flashes a second
+  const STEM = 11.6;            // stem width of the bold fonts in grid units (colour fill width)
 
   function font(script, px) {
     return script === 'ta' ? `700 ${px}px "Noto Sans Tamil"` : `700 ${px}px "Andika"`;
@@ -27,7 +30,6 @@
   StrokeTarget.prototype.reset = function (cfg) {
     this.cfg = cfg;
     this.tracer = new StrokeCore.Tracer(this.data, { track: cfg.trackWidth, offTrack: cfg.offTrack, rules: CONFIG.stars });
-    this.painted = { idx: 0, s: 0 };
   };
   // penX, base: where the font would draw this letter; px: font size
   StrokeTarget.prototype.place = function (ctx, penX, base, px) {
@@ -48,14 +50,15 @@
     ctx.lineTo(this.X(b) + 0.01, this.Y(b));
   };
   StrokeTarget.prototype.drawTrack = function (ctx, mode, color) {
-    const k = this.k, tw = this.cfg.trackWidth * k, t = this.tracer;
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (const st of t.strokes) { this.path(ctx, st, 0, st.len); ctx.lineWidth = tw + 5; ctx.strokeStyle = CONFIG.colors.trackEdge; ctx.stroke(); }
-    for (const st of t.strokes) { this.path(ctx, st, 0, st.len); ctx.lineWidth = tw; ctx.strokeStyle = mode === 'todo' ? '#FBF3DA' : CONFIG.colors.track; ctx.stroke(); }
-    if (mode === 'done') {
-      for (const st of t.strokes) { this.path(ctx, st, 0, st.len); ctx.lineWidth = tw * 0.72; ctx.strokeStyle = color; ctx.stroke(); }
-      return;
-    }
+    const k = this.k, t = this.tracer;
+    // The track is the letter itself in the app font (as in the printed tracing pages):
+    // white inside, a thin outline, so its edges are exactly as smooth as the font.
+    ctx.font = font(this.script, this.px);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(3, this.px * 0.018); ctx.strokeStyle = CONFIG.colors.trackEdge;
+    ctx.strokeText(this.text, this.penX, this.base);
+    ctx.fillStyle = mode === 'done' ? color : mode === 'todo' ? '#FBF3DA' : CONFIG.colors.track;
+    ctx.fillText(this.text, this.penX, this.base);
     if (mode !== 'active') return;
     // dashed centre line + an arrowhead at the end of each stroke
     ctx.save();
@@ -85,18 +88,6 @@
       ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
     }
   };
-  // Colour in the part of the track traced since last time.
-  StrokeTarget.prototype.paintProgress = function (ctx, color) {
-    const t = this.tracer, tw = this.cfg.trackWidth * this.k * 0.72;
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = tw; ctx.strokeStyle = color;
-    while (this.painted.idx < t.idx || (this.painted.idx === t.idx && this.painted.s < t.s)) {
-      const st = t.strokes[this.painted.idx];
-      if (!st) break;
-      const end = this.painted.idx < t.idx ? st.len : t.s;
-      if (end > this.painted.s || st.dot) { this.path(ctx, st, this.painted.s, end); ctx.stroke(); }
-      if (this.painted.idx < t.idx) { this.painted.idx++; this.painted.s = 0; } else { this.painted.s = end; break; }
-    }
-  };
   // Blinking start / resume point and a small arrow running ahead along the path.
   StrokeTarget.prototype.drawFx = function (ctx, time, color, fingerDown) {
     const t = this.tracer;
@@ -116,6 +107,8 @@
       }
     }
   };
+  // Fill the letter shape (used to keep the colour inside the letter).
+  StrokeTarget.prototype.fillGlyph = function (ctx) { ctx.font = font(this.script, this.px); ctx.fillText(this.text, this.penX, this.base); };
   StrokeTarget.prototype.stats = function () { const t = this.tracer; return { mistakes: t.mistakes, drawLen: t.drawLen, offLen: t.offLen }; };
   StrokeTarget.prototype.isDone = function () { return this.tracer.done; };
   StrokeTarget.prototype.onDown = function (p) { return this.tracer.down(this.toGrid(p)); };
@@ -199,8 +192,10 @@
   function Slate(host, opts) {
     this.opts = opts;
     this.wrap = U.el('div.slate');
-    this.cv = { track: U.el('canvas'), ink: U.el('canvas'), fx: U.el('canvas') };
-    this.wrap.append(this.cv.track, this.cv.ink, this.cv.fx);
+    // track: the letters; ink: the child's line in grey (shows only outside the letters);
+    // prog: the same line in colour, kept inside the letters; fx: blinking dot and arrows
+    this.cv = { track: U.el('canvas'), ink: U.el('canvas'), prog: U.el('canvas'), fx: U.el('canvas') };
+    this.wrap.append(this.cv.track, this.cv.ink, this.cv.prog, this.cv.fx);
     host.appendChild(this.wrap);
     this.targets = []; this.active = -1; this.flash = null; this.alive = true; this.finger = false;
     if (!opts.demo) {
@@ -233,6 +228,7 @@
     this.active = this.targets.findIndex((t) => t.traceable);
     this.finished = false;
     this.cv.ink.getContext('2d').clearRect(0, 0, this.w, this.h);
+    this.cv.prog.getContext('2d').clearRect(0, 0, this.w, this.h);
     this.drawTracks();
     if (this.opts.onLayout) this.opts.onLayout();
   };
@@ -291,18 +287,33 @@
   };
   // React to what the target says. Returns true when the target is finished.
   Slate.prototype.handle = function (t, r, a, b) {
-    const ink = this.cv.ink.getContext('2d');
-    if (r.free || (r.onTrack === false && !r.idle) || (r.idle && this.finger)) {
-      // finger ink: colour when colouring in, grey when off the track
-      ink.lineCap = 'round'; ink.lineWidth = r.free ? t.brush : Math.max(6, (t.k || 1) * 4);
-      ink.strokeStyle = r.free && r.onTrack ? this.opts.color : 'rgba(110,110,130,0.35)';
-      ink.beginPath(); ink.moveTo(a.x, a.y); ink.lineTo(b.x + 0.01, b.y); ink.stroke();
-    }
-    if (t.paintProgress) t.paintProgress(ink, this.opts.color);
+    // The child's own line: grey underneath, and the same line in colour clipped to the letter,
+    // so it is coloured inside the letter and grey only where it goes outside.
+    const w = r.free ? t.brush : Math.max(8, STEM * (t.k || 1) * 0.7);
+    const line = (ctx, color) => {
+      ctx.lineCap = 'round'; ctx.lineWidth = w; ctx.strokeStyle = color;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x + 0.01, b.y); ctx.stroke();
+    };
+    line(this.cv.ink.getContext('2d'), 'rgba(110,110,130,0.45)');
+    line(this.cv.prog.getContext('2d'), this.opts.color);
+    this.clipProgress();
     if (r.hint) this.hint(t, r);
     if (r.strokeDone) { Sound.fx.pop(); this.drawTracks(); }
     if (r.letterDone) { this.targetDone(); return true; }
     return false;
+  };
+  // Keep the coloured line inside the letters: erase what lies outside every letter on the slate.
+  Slate.prototype.clipProgress = function () {
+    const prog = this.cv.prog, ctx = prog.getContext('2d');
+    const mask = this.maskCanvas || (this.maskCanvas = document.createElement('canvas'));
+    if (mask.width !== prog.width || mask.height !== prog.height) { mask.width = prog.width; mask.height = prog.height; }
+    const m = mask.getContext('2d');
+    m.setTransform(ctx.getTransform());
+    m.clearRect(0, 0, this.w, this.h); m.fillStyle = '#000';
+    for (const t of this.targets) if (t.fillGlyph && t.traceable) t.fillGlyph(m);
+    ctx.save(); ctx.globalCompositeOperation = 'destination-in'; ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(mask, 0, 0);
+    ctx.restore();
   };
   Slate.prototype.hint = function (t, r) {
     const map = { wrongOrder: 'wrongOrder', otherEnd: 'otherEnd', startAtDot: 'startAtDot', stayOnLine: 'stayOnLine' };
@@ -338,7 +349,7 @@
   Slate.prototype.playDemo = function (onEnd) {
     const t = this.targets.find((x) => x instanceof StrokeTarget);
     if (!t) { onEnd && onEnd(); return; }
-    const ink = this.cv.ink.getContext('2d');
+    const ink = this.cv.prog.getContext('2d');   // the demo colours the letter shape itself
     ink.clearRect(0, 0, this.w, this.h);
     const tr = t.tracer, speed = 70;   // grid units per second
     let i = 0, s = 0, last = null, pause = 0.5;
@@ -358,8 +369,9 @@
         const st = tr.strokes[i];
         const s0 = s;
         s = st.dot ? st.len : Math.min(st.len, s + speed * dt);
-        ink.lineCap = 'round'; ink.lineJoin = 'round'; ink.lineWidth = tw * 0.72; ink.strokeStyle = this.opts.color;
+        ink.lineCap = 'round'; ink.lineJoin = 'round'; ink.lineWidth = STEM * t.k * 1.2; ink.strokeStyle = this.opts.color;
         t.path(ink, st, s0, Math.max(s, s0 + 0.01)); ink.stroke();
+        this.clipProgress();
         const p = StrokeCore.pointAt(st, s).p;
         this.demoDot = { x: t.X(p), y: t.Y(p), r: Math.max(9, tw * 0.45) };
         if (s >= st.len) {
@@ -377,12 +389,21 @@
   };
 
   // ---------- layouts
-  // One letter, as big as fits (uses the stroke box so the track never touches the edge).
+  // One letter, as big as fits: the box around both the font glyph and its strokes.
   function layoutLetter(ctx, w, h, targets) {
     const t = targets[0];
     if (!(t instanceof StrokeTarget)) return layoutRow(ctx, w, h, targets);
-    const m = t.cfg.trackWidth;
-    const b = t.bbox, bw = b.x1 - b.x0 + m * 2, bh = b.y1 - b.y0 + m * 2;
+    ctx.font = font(t.script, 1000);
+    const g = ctx.measureText(t.text), U12 = (1000 * GRID_EM) / 100;   // font units per grid unit (12)
+    const half = t.cfg.trackWidth / 2;
+    const b = {
+      x0: Math.min(t.bbox.x0 - half, -(g.actualBoundingBoxLeft || 0) / U12),
+      x1: Math.max(t.bbox.x1 + half, (g.actualBoundingBoxRight || 0) / U12),
+      y0: Math.min(t.bbox.y0 - half, BASE - (g.actualBoundingBoxAscent || 0) / U12),
+      y1: Math.max(t.bbox.y1 + half, BASE + (g.actualBoundingBoxDescent || 0) / U12),
+    };
+    const m = 4;   // margin (grid units) so the outline never touches the edge
+    const bw = b.x1 - b.x0 + m * 2, bh = b.y1 - b.y0 + m * 2;
     const k = Math.min((w * 0.92) / bw, (h * 0.92) / bh);
     const px = (k * 100) / GRID_EM;
     const penX = (w - bw * k) / 2 - (b.x0 - m) * k;

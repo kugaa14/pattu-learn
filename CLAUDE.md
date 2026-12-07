@@ -44,8 +44,9 @@ www/
     sound.js            Sound.say (recording -> Chrome voice -> text), Sound.fx (Web Audio chimes/pops)
     stroke-core.js      StrokeCore: stroke smoothing (Catmull-Rom) and the Tracer rules (order, direction,
                         lifted finger, off-track, stars). No DOM, tested in Node.
-    trace.js            Trace.Slate (3 canvases + finger input + demo animation), StrokeTarget (guided),
-                        TextTarget (shown, not traced), FreeTarget (colour-in, only without stroke data)
+    trace.js            Trace.Slate (4 canvases + finger input + demo animation), StrokeTarget (guided; the
+                        track is the font glyph, the child's own line is shown: colour inside the letter,
+                        grey outside), TextTarget (shown, not traced), FreeTarget (only without stroke data)
     player.js           registerActivity(), lesson Player (dots row, Next button, saving, finish screen)
     app.js              start-up, screens (home, section grid, lesson), hash router
   activities/           one file per step type (see interface below)

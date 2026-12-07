@@ -2,6 +2,13 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.2.1 (versionCode 3) - 2026-12-07
+- The tracing track is now the real letter from the font (Noto Sans Tamil / Andika), with smooth edges,
+  exactly like the printed tracing pages; the dashed line, numbers and arrows sit on top.
+- The child sees their own line: coloured inside the letter, grey only where it goes outside.
+  (Before, the app painted a perfect fill instead of the child's line.)
+- ஃ is shown whole; English I is one down stroke (Andika's I has no bars).
+
 ## 0.2.0 (versionCode 2) - 2026-12-07
 Phase 2: guided tracing with stroke order (fixes "finished before it was traced" and scribbles getting 3 stars).
 - New stroke engine (`www/js/stroke-core.js`): follow each stroke in order and direction; progress only moves
