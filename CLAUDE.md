@@ -113,8 +113,9 @@ and add a case to `tests/storage-migrate.js`. Never delete old progress.
   direction, start and end; small position errors are corrected. The tracer uses the fitted paths.
 - Tamil came from `reference/stroke_data.json` (the data behind the Tamil tracing PDFs in `reference/`).
   English (A-Z, a-z, 0-9): `tools/make-english.js`, fitted to Lexend Bold (the English font). Capitals and
-  digits in a unit box mapped onto each glyph's measured box; small letters in font units (school print order;
-  stem first, then the arch for b h m n p r; bowl first, then the stem for a d g q; i/j dot last). Lexend has
+  digits in a unit box mapped onto each glyph's measured box; small letters in font units. Order = the English tracing workbook
+  (English writing.pdf, Downloads): stem first, then the arch for b h m n p r; a "c" first, then the stem for
+  a d g q; i/j dot last; one stroke per straight line (L 2, M 4, V/v 2, W/w 4, Y 3, Z/z 3, K/k 3, B 3, G 2). Lexend has
   school a and g, a serif I (3 strokes), a J with a top bar (2) and a 1 with a foot (2). Changing the English
   font = measure the new glyph boxes, edit BOX/constants there, re-run it, check the contact sheet.
   Fix single letters with `tools/stroke-maker.html` and paste into `strokes.js`; do not re-run make-strokes.

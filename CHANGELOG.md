@@ -2,6 +2,14 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.5.3 (versionCode 11) - 2026-12-07
+English stroke order now follows the English tracing workbook (English writing.pdf).
+- a, d, g, q: first a "c" (from the top right, round to the bottom), then the stem.
+- One stroke per straight line, numbered as in the workbook: B (3), G (2: curve, then the bar to the left),
+  K and k (3), L (2), M (4), V and v (2: down, then up), W and w (4: down, up, down, up), Y (3), Z and z (3).
+- Where two strokes start at the same place, the number of the next stroke is drawn on top.
+- All 93 letters checked again: a correct trace gets 3 stars with no mistakes.
+
 ## 0.5.2 (versionCode 10) - 2026-12-07
 Tracing lines that left parts of a letter out, checked on every letter.
 - Closed loops (O, o, 0, the bowl of Q and of a d g q) were squashed to one point when the line was fitted to

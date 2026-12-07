@@ -298,7 +298,8 @@
   };
   // Numbered start dots of strokes from `from` on (the first one in `color`), above the ink.
   StrokeTarget.prototype.drawBadges = function (ctx, from, color) {
-    this.tracer.strokes.forEach((st, i) => { if (i >= from) this.badge(ctx, st.start, i + 1, i === from && color ? color : CONFIG.colors.ink); });
+    const ss = this.tracer.strokes;   // last first, so the next stroke's badge is on top where starts meet
+    for (let i = ss.length - 1; i >= from; i--) this.badge(ctx, ss[i].start, i + 1, i === from && color ? color : CONFIG.colors.ink);
   };
   StrokeTarget.prototype.arrow = function (ctx, st, s, color, size) {
     const { p, dir } = StrokeCore.pointAt(st, s);
