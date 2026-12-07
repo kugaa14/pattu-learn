@@ -20,8 +20,13 @@ Open `www/data/content.js`. Find the section and copy one line, for example:
 Change it:
 - `key`: a short name in English letters, different from the others in the section (it names the sound files).
 - `letter`: the letter to trace. `word`: the picture word. `en`: the English meaning (for you).
-- `picture`: the picture file in `www/images/pictures/`, or `null` for a coloured card until you have a picture.
+- `picture`: the picture's name, for example `'squirrel'` (see "Pictures" below). Until a picture with that
+  name exists, the app shows a coloured card with the word. (`'goat.svg'` also works: that drawn file must exist.)
+- Optional `more: [{ word: 'அணில்', en: 'squirrel', picture: 'squirrel' }, ...]`: more words for this letter.
+  Learn uses only `word`; Play uses all of them. Their recordings are `word-<key>-2.mp3`, `word-<key>-3.mp3` ...
 - Optional `game: ['i', 'oo']`: the keys of the wrong pictures in "find the picture".
+- A word does not have to start with its letter: சிங்கம் for ங. Then the app colours the letter inside the
+  word and asks for "the picture that has ங" instead of "starts with".
 
 Then run `npm run checklist` to add the new recordings to `audio-recording-checklist.csv`.
 
@@ -30,11 +35,29 @@ Then run `npm run checklist` to add the new recordings to `audio-recording-check
 recordings as the capital letter with key `'a'` (the word is shown in small letters: "apple"). So to change the
 word or picture of A and a, change only the capital's line.
 
-## Change a picture
-Put the new file (SVG is best; PNG also works, keep it under 100 KB) in `www/images/pictures/` and write
-its name in the item's `picture:` in `content.js`.
+## Pictures: painted and drawn
+Every word can have two pictures with the same name:
+- **painted** (soft watercolour, made with ChatGPT): `www/images/paint/<name>.webp`
+- **drawn** (simple flat SVG): `www/images/pictures/<name>.svg`
+The parent area (Pictures: Painted / Simple) chooses which one comes first; the other is used when the first is
+missing. After adding or removing any picture run **`npm run pictures`** (the app only shows pictures in its list,
+`www/images/pictures.js`; `npm test` fails when the list is out of date).
 
-All pictures share one style, so new ones should match it:
+### Make the painted pictures with ChatGPT
+1. `npm run pictures` also writes **`picture-prompts.md`**: every picture name, its words, and a ready prompt.
+   Every prompt has the same style text (taken from the squirrel-and-crow picture), so all pictures match.
+2. In ChatGPT attach the squirrel-and-crow picture and say: "Use this picture only for the painting style.
+   I will ask for many pictures; keep exactly this style for all of them." Then paste the prompts one by one.
+3. Save each picture as PNG with its file name (`squirrel.png`) in the folder **`pictures-png/`** (next to `www/`;
+   it is not saved in git, so keep a copy). Ask again if one looks different (photo-like, writing, busy background).
+4. Run `npm run pictures` (needs Python with Pillow: `pip install pillow`). It makes 512 x 512 WebP files
+   (about 30-60 KB each) in `www/images/paint/`. Then `npm run sw` and `npm test`.
+To change the style for all pictures, change `STYLE` in `tools/make-pictures.js`; to change what one picture shows,
+its line in `SUBJECT` there.
+
+### Drawn pictures (SVG)
+Put the SVG in `www/images/pictures/` with the picture's name, then `npm run pictures`.
+All drawn pictures share one style, so new ones should match it:
 - a square `viewBox="0 0 120 120"`, the thing filling most of the square;
 - flat colours from the same set (red `#E8463A`, orange `#F28C28`, yellow `#FFC83D`, green `#5DB85C`,
   blue `#2F7DE1`, brown `#C08A43`, cream `#FFF3DC`, skin `#B97A50`) and a dark outline (`#2B2240`, 3 wide,
@@ -51,6 +74,12 @@ The English section is in English only (no Tamil words or voice), so its instruc
 the files that start with `en/` (for example `www/audio/en/phrases/watch.mp3`). To show Tamil there again, remove
 `onlyEnglish: true` from the English section in `www/data/content.js`.
 Until a recording exists, Chrome uses its own voice, and the Android app shows the words on screen.
+
+## Play
+Home has two paths: **Learn** (the letters and lessons) and **Play** (games, no stars saved). Play has three
+games for Tamil and English: *Letters and pictures* (touch a letter, then its picture), *Picture box* (touch every
+picture that starts with, or has, the letter) and *Find the picture* (hear a word, touch its picture). They use
+every word (`word` and `more`) that has a picture. Rounds per game: `config.js` → `games.playRounds`.
 
 ## Change the order of steps
 Open `www/data/flow.js`:

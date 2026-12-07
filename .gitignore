@@ -6,3 +6,6 @@ android/.gradle/
 keystore.properties
 .DS_Store
 Thumbs.db
+
+# painted pictures straight from ChatGPT (big PNGs); the app uses www/images/paint/*.webp
+pictures-png/

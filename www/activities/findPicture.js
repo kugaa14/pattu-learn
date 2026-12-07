@@ -1,14 +1,16 @@
-// Step 5 - Find the picture that starts with the letter (3 rounds by default).
+// Step 5 - Find the picture that starts with the letter (3 rounds by default); for a letter that is only
+// inside its word (ங in சிங்கம்): the picture that has the letter.
 // Right answer: bounce and cheer. Wrong answer: a gentle wobble, no penalty.
 // Options: { rounds: 3, choices: 3 }
 registerActivity('findPicture', (function () {
   let t = null;
-  // A and a count as the same first letter (Apple / apple)
-  function firstLetter(it) { return (U.graphemes(it.word || '')[0] || '').toLowerCase(); }
+  // wrong pictures: words without the letter anywhere (A and a are the same letter: Apple / apple)
   function wrongChoices(item, n) {
-    const others = item.section.items.filter((o) => o !== item && o.word && firstLetter(o) !== firstLetter(item));
+    const others = item.section.items.filter((o) => o !== item && o.word && !o.like && o.picture !== item.picture && !U.letterIn(o.word, item.letter));
     const chosen = (item.game || []).map((k) => others.find((o) => o.key === k)).filter(Boolean);
-    return chosen.concat(U.shuffle(others.filter((o) => !chosen.includes(o)))).slice(0, n);
+    // pictures first (a word still waiting for its picture is a coloured card with the word)
+    const rest = U.shuffle(others.filter((o) => !chosen.includes(o))).sort((x, y) => !U.pictureSrc(x.picture) - !U.pictureSrc(y.picture));
+    return chosen.concat(rest).slice(0, n);
   }
   return {
     skip(item) { return !item.word || item.section.items.length < 3; },
@@ -16,7 +18,8 @@ registerActivity('findPicture', (function () {
       t = U.timers();
       const rounds = options.rounds || CONFIG.games.findPictureRounds;
       const nChoices = options.choices || CONFIG.games.findPictureChoices;
-      const p = U.phrase('findPicture', { letter: item.letter, key: item.soundKey || item.key, section: item.section.id });
+      const has = U.letterIn(item.word, item.letter) === 'has';
+      const p = U.phrase(has ? 'findPictureHas' : 'findPicture', { letter: item.letter, key: item.soundKey || item.key, section: item.section.id });
       const ask = U.el('button.instruction.ask', { onclick: () => Sound.say(p, { show: false }) }, U.bi(p.ta, p.en));
       const roundDots = U.el('div.round-dots');
       const grid = U.el('div.choices');

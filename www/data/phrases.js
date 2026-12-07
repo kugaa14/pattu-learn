@@ -39,7 +39,22 @@ window.PHRASES = {
   traceWord:    { ta: 'சொல்லின் மேலே வரையுங்கள்', en: 'Trace the word', audio: 'phrases/trace-word', instruction: true },
 
   // --- step 5: find the picture
-  findPicture:  { ta: '{letter}-வில் தொடங்கும் படத்தைத் தொடுங்கள்', en: 'Touch the picture that starts with {letter}', audio: '{section}/find-{key}', instruction: true, per: 'item' },
+  findPicture:  { ta: '{letter}-வில் தொடங்கும் படத்தைத் தொடுங்கள்', en: 'Touch the picture that starts with {letter}', audio: '{section}/find-{key}', instruction: true, per: 'item', when: 'start' },
+  // for a letter that is only inside its word (ங in சிங்கம்); when = which items need it (tools/make-checklist.js)
+  findPictureHas: { ta: '{letter} உள்ள படத்தைத் தொடுங்கள்', en: 'Touch the picture that has {letter}', audio: '{section}/find-{key}', instruction: true, per: 'item', when: 'has' },
+
+  // --- home: the two paths, and the Play games
+  learn:        { ta: 'கற்போம்', en: 'Learn', audio: null },
+  play:         { ta: 'விளையாடுவோம்', en: 'Play', audio: null },
+  chooseGame:   { ta: 'ஒரு விளையாட்டைத் தொடுங்கள்', en: 'Touch a game', audio: 'phrases/choose-game', instruction: true },
+  gameMatch:    { ta: 'எழுத்தும் படமும்', en: 'Letters and pictures', audio: null },
+  gameBox:      { ta: 'படப் பெட்டி', en: 'Picture box', audio: null },
+  gameFind:     { ta: 'படத்தைக் கண்டுபிடியுங்கள்', en: 'Find the picture', audio: null, instruction: true },
+  matchHow:     { ta: 'ஓர் எழுத்தைத் தொட்டு, அதன் படத்தைத் தொடுங்கள்', en: 'Touch a letter, then its picture', audio: 'phrases/match-how', instruction: true },
+  boxFind:      { ta: 'இந்த எழுத்தில் தொடங்கும் படங்கள் அனைத்தையும் தொடுங்கள்', en: 'Touch every picture that starts with this letter', audio: 'phrases/box-find', instruction: true },
+  boxFindHas:   { ta: 'இந்த எழுத்து உள்ள படங்கள் அனைத்தையும் தொடுங்கள்', en: 'Touch every picture that has this letter', audio: 'phrases/box-find-has', instruction: true },
+  whereIs:      { ta: 'இதன் படத்தைத் தொடுங்கள்', en: 'Touch the picture of', audio: 'phrases/where-is', instruction: true },
+  playAgain:    { ta: 'மீண்டும் விளையாடுங்கள்', en: 'Play again', audio: null, instruction: true },
 
   // --- numbers: count objects
   countTap:     { ta: 'ஒவ்வொன்றையும் தொட்டு எண்ணுங்கள்', en: 'Touch each one and count', audio: 'phrases/count-tap', instruction: true },
@@ -67,6 +82,9 @@ window.PHRASES = {
   on:           { ta: 'உண்டு', en: 'On', audio: null },
   off:          { ta: 'இல்லை', en: 'Off', audio: null },
   tracing:      { ta: 'வரைதல்', en: 'Tracing', audio: null },
+  pictures:     { ta: 'படங்கள்', en: 'Pictures', audio: null },
+  painted:      { ta: 'வண்ணப் படம்', en: 'Painted', audio: null },
+  drawn:        { ta: 'எளிய படம்', en: 'Simple', audio: null },
   easy:         { ta: 'எளிது', en: 'Easy', audio: null },
   normal:       { ta: 'வழமை', en: 'Normal', audio: null },
   contactUs:    { ta: 'WhatsApp-இல் எம்மைத் தொடர்புகொள்ளுங்கள்', en: 'Contact us on WhatsApp', audio: null, instruction: true },

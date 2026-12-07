@@ -1,0 +1,2 @@
+// Made by: npm run pictures  (run it again after adding or removing a picture)
+window.PICTURES = {"painted":[],"drawn":["apple","avvai","banana","boat","camel","cow","dog","egg","fish","flower","fly","goat","hand","hen","icecream","jackfruit","kite","ladder","leaf","lotus","mango","mother","mouse","needle","nest","orange","pot_full","queen","rabbit","salt","star","tuktuk","umbrella","van","watch","xylophone","yoyo","zebra"]};

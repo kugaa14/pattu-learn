@@ -39,7 +39,7 @@ www/
     config.js           app name, WhatsApp number, colours, sections on/off, steps on/off,
                         tracing difficulty, star rules, game rounds
     flow.js             the learning flow (list of steps) per section
-    content.js          sections, letters, words, pictures, game sets
+    content.js          sections, letters, words (word + more), picture names, game sets
     phrases.js          every spoken/written phrase (ta, en, audio file) + COUNT_WORDS
     strokes.js          stroke-order data per letter (grid: baseline y=70, 100 units = 1.2 em)
   js/
@@ -53,14 +53,19 @@ www/
                         grey outside), TextTarget (shown, not traced), FreeTarget (only without stroke data)
     player.js           registerActivity(), lesson Player (dots row, Next button, saving, finish screen)
     parent.js           Parent: the lock (hold 3 s = parental gate), the parent area, dialogs, WhatsApp link
-    app.js              start-up, screens (who's playing, home, section grid, lesson, parent), hash router
+    play.js             Play: the three games (match, box, find) on all words with pictures; no stars saved
+    app.js              start-up, screens (who's playing, home = Learn/Play, learn, section grid, lesson,
+                        play, games, game, parent), hash router
   activities/           one file per step type (see interface below)
-  fonts/  images/pictures/  audio/{tamil,english,numbers,phrases}/  audio/recorded.js (generated)
+  fonts/  images/pictures/ (drawn SVG)  images/paint/ (painted WebP)  images/pictures.js (generated list)
+  audio/{tamil,english,numbers,phrases}/  audio/recorded.js (generated)
 reference/              Tamil tracing PDFs (source of truth for stroke order) + their stroke data JSON
 tools/                  serve.js (local server, also serves /tools/), stroke-maker.html (draw/preview strokes),
                         make-strokes.js (ONE-TIME: built strokes.js; --force overwrites), make-english.js
                         (rewrites only A-Z, a-z, 0-9 in strokes.js), make-checklist.js, load-data.js,
-                        make-sw.js (www/sw.js file list + cache name), make-icons.py (app icons, Pillow)
+                        make-sw.js (www/sw.js file list + cache name), make-icons.py (app icons, Pillow),
+                        paint-pictures.py (pictures-png/*.png -> www/images/paint/*.webp, Pillow),
+                        make-pictures.js (www/images/pictures.js + picture-prompts.md)
 tests/                  node tests: npm test
 docs/HOW-TO-CHANGE.md   the teacher's guide (simple English)
 ```
@@ -149,6 +154,21 @@ phrases as in phrases.js, counting `audio/numbers/count-<n>.mp3`.
 After adding/removing recordings or phrases: `npm run checklist` (rewrites `audio-recording-checklist.csv`
 and `www/audio/recorded.js`).
 
+## Learn and Play, words, pictures
+- Routes: `#/home` (Learn / Play), `#/learn` → `#/s/<sec>` → `#/l/<sec>/<key>`; `#/play` → `#/p/<sec>` (games)
+  → `#/g/<sec>/<match|box|find>`. `Play.start()` returns `{ destroy }`, kept in `player` so the router stops it.
+- `it.words` (prepareContent): the main word, then `more` words, each `{ word, en, picture, sound, item }`;
+  sounds `<sec>/word-<key>` and `<sec>/word-<key>-2`, `-3`... Learn uses only the main word.
+- `U.letterIn(word, letter)`: 'start' | 'has' | null (Tamil: code-point includes, so ங is in சிங்கம் as ங்;
+  English: first letter only, any case). `U.letterSpots` = which graphemes to colour (meetWord).
+  findPicture and the box game say "has" (`findPictureHas`, `boxFindHas`) when the item's own word only has it.
+  Wrong pictures never contain the letter. The checklist uses a phrase's `when: 'start'|'has'`.
+- Pictures: `picture` is a name (`'squirrel'`) or an old `'x.svg'`. `U.pictureSrc` looks in `PICTURES`
+  (`www/images/pictures.js`, from `npm run pictures`): painted `images/paint/<n>.webp`, drawn
+  `images/pictures/<n>.svg`; `settings.pictures` ('painted' default | 'drawn') picks which first. None = coloured
+  card. Play uses only words with a picture. check-data: an `.svg` name must exist; a plain name may wait (counted).
+  `tests/pictures-list.js` fails when pictures.js is stale. The painted style text is `STYLE` in make-pictures.js.
+
 ## Small letters (`like`)
 A small-letter item `{ key: 'small-a', group: 'lower', letter: 'a', like: 'a' }` takes word, picture and
 game from the capital with key 'a' (prepareContent in app.js), shows the word in small letters ("apple"),
@@ -199,4 +219,5 @@ Bump `versionCode`/`versionName` and `CONFIG.VERSION`/`package.json` version for
 4. Profiles, parent area, WhatsApp, PRIVACY.md. **Done (0.4.0)**
 5. English (A–Z, a–z) and numbers in the same flow. **Done (0.5.0)** (26 English pictures in the flat style;
    0.5.1: English font Lexend)
+5b. Learn / Play paths, Tamil consonants, more words, painted pictures (ChatGPT prompt sheet). **Done (0.6.0)**
 6. Android: Capacitor, icon, splash, offline test, signed .aab.

@@ -12,7 +12,7 @@
       dataVersion: DATA_VERSION,
       profiles: [{ id: 'p1', name: '', avatar: 'elephant' }],
       currentProfile: 'p1',
-      settings: { sound: true, difficulty: null },   // null = CONFIG.tracing.defaultDifficulty
+      settings: { sound: true, difficulty: null, pictures: 'painted' },   // pictures: 'painted' | 'drawn'   // null = CONFIG.tracing.defaultDifficulty
       progress: {},   // progress[profileId][itemId] = { done, stars, wordStars, attempts }
     };
   }

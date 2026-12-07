@@ -7,7 +7,10 @@
 //   letter   the letter (or number) that is traced
 //   word     the picture word (its first letter is highlighted)
 //   en       English meaning (for you; shown small to parents)
-//   picture  file in www/images/pictures/  (null = coloured placeholder card)
+//   picture  picture name: www/images/paint/<name>.webp (painted) or www/images/pictures/<name>.svg (drawn);
+//            'mother.svg' also works. No file yet = coloured card with the word (npm run pictures lists them)
+//   more     optional: more words for this letter, used in Play (Learn uses only "word")
+//              [{ word, en, picture }]  sounds: www/audio/<section>/word-<key>-2.mp3, -3 ...
 //   game     optional: keys of other items to show as the wrong pictures in "find the picture"
 //   flow     optional: a different list of steps for this letter (see flow.js)
 //   count    numbers only: how many objects to count;  object: picture to count
@@ -20,20 +23,52 @@ window.CONTENT = {
       flow: 'default',
       groups: [
         { id: 'uyir', title: { ta: 'உயிர் எழுத்துகள்', en: 'Vowels' } },
+        { id: 'uyirmei', title: { ta: 'உயிர்மெய் எழுத்துகள்', en: 'Consonants' } },
       ],
       items: [
-        { key: 'a',   group: 'uyir', letter: 'அ', word: 'அம்மா',   en: 'mother',    picture: 'mother.svg' },
-        { key: 'aa',  group: 'uyir', letter: 'ஆ', word: 'ஆடு',     en: 'goat',      picture: 'goat.svg' },
-        { key: 'i',   group: 'uyir', letter: 'இ', word: 'இலை',     en: 'leaf',      picture: 'leaf.svg' },
+        { key: 'a',   group: 'uyir', letter: 'அ', word: 'அம்மா',   en: 'mother',    picture: 'mother.svg',
+          more: [{ word: 'அணில்', en: 'squirrel', picture: 'squirrel' }, { word: 'அரிசி', en: 'rice', picture: 'rice' }] },
+        { key: 'aa',  group: 'uyir', letter: 'ஆ', word: 'ஆடு',     en: 'goat',      picture: 'goat.svg',
+          more: [{ word: 'ஆமை', en: 'tortoise', picture: 'tortoise' }, { word: 'ஆறு', en: 'river', picture: 'river' }] },
+        { key: 'i',   group: 'uyir', letter: 'இ', word: 'இலை',     en: 'leaf',      picture: 'leaf.svg',
+          more: [{ word: 'இனிப்பு', en: 'sweet', picture: 'sweet' }, { word: 'இதயம்', en: 'heart', picture: 'heart' }] },
         { key: 'ii',  group: 'uyir', letter: 'ஈ', word: 'ஈ',       en: 'fly',       picture: 'fly.svg' },
-        { key: 'u',   group: 'uyir', letter: 'உ', word: 'உப்பு',   en: 'salt',      picture: 'salt.svg' },
-        { key: 'uu',  group: 'uyir', letter: 'ஊ', word: 'ஊசி',     en: 'needle',    picture: 'needle.svg' },
-        { key: 'e',   group: 'uyir', letter: 'எ', word: 'எலி',     en: 'mouse',     picture: 'mouse.svg' },
-        { key: 'ee',  group: 'uyir', letter: 'ஏ', word: 'ஏணி',     en: 'ladder',    picture: 'ladder.svg' },
-        { key: 'ai',  group: 'uyir', letter: 'ஐ', word: 'ஐந்து',   en: 'five',      picture: 'hand.svg' },
-        { key: 'o',   group: 'uyir', letter: 'ஒ', word: 'ஒட்டகம்', en: 'camel',     picture: 'camel.svg' },
-        { key: 'oo',  group: 'uyir', letter: 'ஓ', word: 'ஓடம்',    en: 'boat',      picture: 'boat.svg' },
-        { key: 'au',  group: 'uyir', letter: 'ஔ', word: 'ஔவை',     en: 'Avvaiyar (poet)', picture: 'avvai.svg' },
+        { key: 'u',   group: 'uyir', letter: 'உ', word: 'உப்பு',   en: 'salt',      picture: 'salt.svg',
+          more: [{ word: 'உடல்', en: 'body', picture: 'body' }, { word: 'உணவு', en: 'food', picture: 'food' }] },
+        { key: 'uu',  group: 'uyir', letter: 'ஊ', word: 'ஊசி',     en: 'needle',    picture: 'needle.svg',
+          more: [{ word: 'ஊஞ்சல்', en: 'swing', picture: 'swing' }, { word: 'ஊற்று', en: 'water spring', picture: 'spring' }] },
+        { key: 'e',   group: 'uyir', letter: 'எ', word: 'எலி',     en: 'mouse',     picture: 'mouse.svg',
+          more: [{ word: 'எறும்பு', en: 'ant', picture: 'ant' }, { word: 'எலுமிச்சை', en: 'lemon', picture: 'lemon' }] },
+        { key: 'ee',  group: 'uyir', letter: 'ஏ', word: 'ஏணி',     en: 'ladder',    picture: 'ladder.svg',
+          more: [{ word: 'ஏர்', en: 'plough', picture: 'plough' }, { word: 'ஏலக்காய்', en: 'cardamom', picture: 'cardamom' }] },
+        { key: 'ai',  group: 'uyir', letter: 'ஐ', word: 'ஐந்து',   en: 'five',      picture: 'hand.svg',
+          more: [{ word: 'ஐவர்', en: 'five people', picture: 'five_people' }] },
+        { key: 'o',   group: 'uyir', letter: 'ஒ', word: 'ஒட்டகம்', en: 'camel',     picture: 'camel.svg',
+          more: [{ word: 'ஒளி', en: 'light', picture: 'light' }] },
+        { key: 'oo',  group: 'uyir', letter: 'ஓ', word: 'ஓடம்',    en: 'boat',      picture: 'boat.svg',
+          more: [{ word: 'ஓவியம்', en: 'painting', picture: 'painting' }] },
+        { key: 'au',  group: 'uyir', letter: 'ஔ', word: 'ஔவை',     en: 'Avvaiyar (poet)', picture: 'avvai.svg',
+          more: [{ word: 'ஔடதம்', en: 'medicine', picture: 'medicine' }] },
+        // Consonants (with the a sound). Some words only have the letter inside (ங in சிங்கம்):
+        // the games then ask for the picture that HAS the letter.
+        { key: 'ka',   group: 'uyirmei', letter: 'க', word: 'கடல்', en: 'sea', picture: 'sea' },
+        { key: 'nga',  group: 'uyirmei', letter: 'ங', word: 'சிங்கம்', en: 'lion', picture: 'lion' },
+        { key: 'cha',  group: 'uyirmei', letter: 'ச', word: 'சக்கரம்', en: 'wheel', picture: 'wheel' },
+        { key: 'nya',  group: 'uyirmei', letter: 'ஞ', word: 'ஞாயிறு', en: 'sun', picture: 'sun' },
+        { key: 'tta',  group: 'uyirmei', letter: 'ட', word: 'குடம்', en: 'water pot', picture: 'pot_full.svg' },
+        { key: 'nna',  group: 'uyirmei', letter: 'ண', word: 'பணம்', en: 'money', picture: 'money' },
+        { key: 'tha',  group: 'uyirmei', letter: 'த', word: 'தலை', en: 'head', picture: 'head' },
+        { key: 'na',   group: 'uyirmei', letter: 'ந', word: 'நதி', en: 'river', picture: 'river' },
+        { key: 'pa',   group: 'uyirmei', letter: 'ப', word: 'பந்து', en: 'ball', picture: 'ball' },
+        { key: 'ma',   group: 'uyirmei', letter: 'ம', word: 'மயில்', en: 'peacock', picture: 'peacock' },
+        { key: 'ya',   group: 'uyirmei', letter: 'ய', word: 'யாழ்', en: 'yazh (harp)', picture: 'yazh' },
+        { key: 'ra',   group: 'uyirmei', letter: 'ர', word: 'மரம்', en: 'tree', picture: 'tree' },
+        { key: 'la',   group: 'uyirmei', letter: 'ல', word: 'இலை', en: 'leaf', picture: 'leaf.svg' },
+        { key: 'va',   group: 'uyirmei', letter: 'வ', word: 'வயல்', en: 'paddy field', picture: 'field' },
+        { key: 'zha',  group: 'uyirmei', letter: 'ழ', word: 'பழம்', en: 'fruit', picture: 'fruit' },
+        { key: 'lla',  group: 'uyirmei', letter: 'ள', word: 'மேளம்', en: 'drum', picture: 'drum' },
+        { key: 'rra',  group: 'uyirmei', letter: 'ற', word: 'பறவை', en: 'bird', picture: 'bird' },
+        { key: 'nnna', group: 'uyirmei', letter: 'ன', word: 'அன்னம்', en: 'swan', picture: 'swan' },
       ],
     },
     {

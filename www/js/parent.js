@@ -128,7 +128,10 @@
               Store.setSetting('sound', v); if (!v) Sound.stop();
             })),
           el('div.setting', null, el('h2', null, ph('tracing')),
-            seg('difficulty', Store.difficulty(), [{ v: 'easy', id: 'easy' }, { v: 'normal', id: 'normal' }], (v) => Store.setSetting('difficulty', v)))),
+            seg('difficulty', Store.difficulty(), [{ v: 'easy', id: 'easy' }, { v: 'normal', id: 'normal' }], (v) => Store.setSetting('difficulty', v))),
+          // painted pictures (watercolour PNGs) or the simple drawn SVGs; the other style fills any gap
+          el('div.setting', null, el('h2', null, ph('pictures')),
+            seg('pictures', s.settings.pictures || 'painted', [{ v: 'painted', id: 'painted' }, { v: 'drawn', id: 'drawn' }], (v) => Store.setSetting('pictures', v)))),
         el('section.panel', null,
           el('button.btn-big.whatsapp', { onclick: () => openWhatsApp(info) }, el('span.wa-icon', null, '✆'), ph('contactUs')),
           el('p.note', null, ph('waNote')),

@@ -1,7 +1,8 @@
 # Pattu Learn
 
 An offline learning app for children aged 3–8: Tamil letters, English letters and numbers.
-Children trace each letter with a finger, then meet a picture word that starts with it.
+Children trace each letter with a finger, then meet a picture word that starts with it (Learn), and play
+picture games with all the words (Play).
 No internet, no accounts, no ads, no data collected.
 
 ## Try it on your computer

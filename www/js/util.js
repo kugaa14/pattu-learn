@@ -96,10 +96,40 @@
     if (box) box.classList.remove('show');
   }
 
-  // Picture for an item: the SVG file, or a coloured placeholder card with the word.
+  // Picture for a word. file = a name ('squirrel') or an old file name ('mother.svg').
+  // Painted pictures (www/images/paint/<name>.webp) and drawn ones (www/images/pictures/<name>.svg) are listed
+  // in www/images/pictures.js (npm run pictures). The parent area chooses which style comes first;
+  // the other one is used when the first is missing, otherwise a coloured card with the word.
+  const picName = (file) => String(file || '').replace(/\.(svg|png|webp)$/, '');
+  function pictureSrc(file) {
+    const name = picName(file), P = window.PICTURES || { painted: [], drawn: [] };
+    if (!name) return null;
+    const painted = P.painted.includes(name) ? 'images/paint/' + name + '.webp' : null;
+    const drawn = P.drawn.includes(name) ? 'images/pictures/' + name + '.svg' : null;
+    const style = window.Store && Store.state && Store.state.settings.pictures;
+    return style === 'drawn' ? drawn || painted : painted || drawn;
+  }
   function picture(file, word, color) {
-    if (file) return el('img.pic', { src: 'images/pictures/' + file, alt: word || '', draggable: 'false' });
+    const src = pictureSrc(file);
+    if (src) return el('img.pic' + (/\.webp$/.test(src) ? '.painted' : ''), { src, alt: word || '', draggable: 'false' });
     return el('div.pic.placeholder', { style: { background: color || '#ddd' } }, el('span', null, word || '?'));
+  }
+
+  // Where is a letter in a word? 'start' (the word starts with it: அணில், Apple / apple),
+  // 'has' (it is inside: ங in சிங்கம், as the first part of a written letter like ங்), or null.
+  // A Tamil letter with a vowel sign (சி) starts with its consonant (ச).
+  function letterIn(word, letter) {
+    if (!word || !letter) return null;
+    const w = word.toLowerCase(), l = letter.toLowerCase();
+    if (w.startsWith(l)) return 'start';
+    if (/[a-z0-9]/.test(l)) return null;   // English: only the first letter counts
+    return w.includes(l) ? 'has' : null;
+  }
+  // Which written letters of the word to colour: the first one, or every one that contains the letter.
+  function letterSpots(word, letter) {
+    const gs = graphemes(word);
+    const how = letterIn(word, letter);
+    return gs.map((g, i) => (how === 'start' ? i === 0 : how === 'has' && g.startsWith(letter)));
   }
 
   // Run fn after ms, but let the caller cancel all pending timers at once (activities' stop()).
@@ -113,5 +143,5 @@
 
   const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
-  window.U = { el, fill, phrase, bi, setOnly, graphemes, shuffle, reducedMotion, toast, hideToast, picture, timers, isNative };
+  window.U = { el, fill, phrase, bi, setOnly, graphemes, shuffle, reducedMotion, toast, hideToast, picture, pictureSrc, letterIn, letterSpots, timers, isNative };
 })();

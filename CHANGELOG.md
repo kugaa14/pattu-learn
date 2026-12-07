@@ -2,6 +2,21 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.6.0 (versionCode 17) - 2026-12-07
+Two paths: Learn and Play. Tamil consonants. Painted pictures.
+- Home: two big buttons, **Learn** (the sections, letters and lessons as before) and **Play**.
+- Play: choose Tamil or English, then a game: *Letters and pictures* (touch a letter, then its picture),
+  *Picture box* (touch every picture that starts with, or has, the letter), *Find the picture* (hear a word,
+  touch its picture). 5 rounds, cheering, "Play again". No stars are saved.
+- Tamil: 18 consonants (க ங ச ஞ ட ண த ந ப ம ய ர ல வ ழ ள ற ன) with their words, and more words for the
+  vowels (`more` in content.js: அணில், அரிசி, ஆமை, ஆறு ...). Learn uses one word per letter; Play uses all.
+- A word that only has its letter inside (சிங்கம் for ங): the letter is coloured inside the word, and the
+  picture game asks for "the picture that has ங".
+- Pictures: painted (watercolour, made with ChatGPT) or simple drawn SVGs, chosen in the parent area.
+  `npm run pictures` turns ChatGPT PNGs (`pictures-png/`) into small WebP files and writes `picture-prompts.md`
+  (one prompt per picture, all in the same style). Words without a picture yet show a coloured card.
+- New recordings in the checklist: the new words, the Play instructions, "the picture that has ...".
+
 ## 0.5.8 (versionCode 16) - 2026-12-07
 Better on big screens (web version) and every screen size.
 - Letter grid: tiles keep one size and the grid sits in the middle (at most 13 a row: A-M, N-Z); a short last

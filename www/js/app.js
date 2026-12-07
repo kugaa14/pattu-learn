@@ -1,6 +1,7 @@
-// App start-up and screens: home -> section (letter grid) -> lesson (player).
-// Screens are chosen by the address hash, so Android's back button works:
-//   #/home    #/s/tamil    #/l/tamil/a
+// App start-up and screens. Home has two paths:
+//   Learn: #/learn (sections) -> #/s/tamil (letter grid) -> #/l/tamil/a (lesson player)
+//   Play:  #/play (sections)  -> #/p/tamil (games)       -> #/g/tamil/match (a game, js/play.js)
+// Screens are chosen by the address hash, so Android's back button works.
 (function () {
   'use strict';
   const { el, bi } = U;
@@ -33,6 +34,13 @@
           it.letterSound = { ta: it.letter, en: it.letter, audio: s.id + '/' + it.soundKey };
         }
         it.wordSound = { ta: it.word, en: it.word, audio: s.id + '/word-' + it.soundKey };
+        // every word of this letter (Play): the main word, then "more" (sounds word-<key>-2, -3 ...)
+        it.words = [];
+        if (it.word && !it.like && s.id !== 'numbers') {
+          it.words.push({ word: it.word, en: it.en, picture: it.picture, sound: it.wordSound, item: it });
+          (it.more || []).forEach((w, i) => it.words.push({ word: w.word, en: w.en, picture: w.picture, item: it,
+            sound: { ta: w.word, en: w.word, audio: s.id + '/word-' + it.key + '-' + (i + 2) } }));
+        }
       }
     }
     return sections;
@@ -47,7 +55,34 @@
   }
 
   // ---------- screens
+  // Home: who is playing, the parents' lock, and the two paths: Learn and Play.
   function home() {
+    const learn = U.phrase('learn'), play = U.phrase('play');
+    root().replaceChildren(el('div.home', null,
+      topRow(),
+      el('h1.app-title', null, CONFIG.APP_NAME),
+      el('div.paths', null,
+        el('button.path-card.learn', { onclick: () => go('#/learn') },
+          el('span.path-icon', null, el('span.script-ta', null, 'அ'), ' ', el('span.script-en', null, 'A')),
+          bi(learn.ta, learn.en)),
+        el('button.path-card.play', { onclick: () => go('#/play') },
+          el('span.path-icon', null, '🧩'),
+          bi(play.ta, play.en)))));
+  }
+
+  // top row: the child playing now (tap to change, when there are several) and the parents' lock
+  function topRow() {
+    const st = Store.state, me = Store.profile();
+    const chip = st.profiles.length > 1
+      ? el('button.who-chip', { 'aria-label': 'Change child', onclick: () => go('#/who') },
+        el('span.who-avatar', null, avatar(me)), me.name ? el('span.who-name', null, me.name) : null)
+      : el('span.who-chip.only', null, el('span.who-avatar', null, avatar(me)), me.name ? el('span.who-name', null, me.name) : null);
+    const lock = Parent.lockButton(() => { gateOpen = true; go('#/parent'); });
+    return el('div.home-top', null, chip, lock);
+  }
+
+  // Learn: one card per section (letters, stars)
+  function learnScreen() {
     const sections = SECTIONS.map((s) => {
       const st = starsOf(s);
       const sample = s.items.slice(0, 3).map((i) => i.letter).join(' ');
@@ -56,17 +91,53 @@
         bi(s.title.ta, s.title.en),
         el('span.stars-count', null, '★ ' + st.got + ' / ' + st.max));
     });
-    // top row: the child playing now (tap to change, when there are several) and the parents' lock
-    const st = Store.state, me = Store.profile();
-    const chip = st.profiles.length > 1
-      ? el('button.who-chip', { 'aria-label': 'Change child', onclick: () => go('#/who') },
-        el('span.who-avatar', null, avatar(me)), me.name ? el('span.who-name', null, me.name) : null)
-      : el('span.who-chip.only', null, el('span.who-avatar', null, avatar(me)), me.name ? el('span.who-name', null, me.name) : null);
-    const lock = Parent.lockButton(() => { gateOpen = true; go('#/parent'); });
+    const p = U.phrase('learn');
     root().replaceChildren(el('div.home', null,
-      el('div.home-top', null, chip, lock),
-      el('h1.app-title', null, CONFIG.APP_NAME),
+      pathTop(p),
       el('div.sections', null, sections)));
+  }
+
+  // back-to-home button and the path's name
+  function pathTop(p) {
+    return el('div.topbar.path-top', null,
+      el('button.btn-icon', { 'aria-label': 'Home', onclick: () => go('#/home') }, '⌂'),
+      el('h1', null, bi(p.ta, p.en)));
+  }
+
+  // Play: sections that have picture words, then the games of one section
+  function playScreen() {
+    const p = U.phrase('play');
+    const cards = SECTIONS.filter((s) => Play.words(s).length >= 4).map((s) =>
+      el('button.section-card', { style: { background: s.color }, onclick: () => go('#/p/' + s.id) },
+        el('span.sample', { class: 'sample script-' + s.script }, s.items.slice(0, 3).map((i) => i.letter).join(' ')),
+        bi(s.title.ta, s.title.en)));
+    root().replaceChildren(el('div.home', null, pathTop(p), el('div.sections', null, cards)));
+  }
+
+  function gamesScreen(id) {
+    const s = findSection(id);
+    if (!s) return go('#/play');
+    U.setOnly(s.onlyEnglish ? 'en' : null);
+    const p = U.phrase('chooseGame');
+    const cards = Play.GAMES.map((g) => {
+      const t = U.phrase(g.title);
+      return el('button.game-card', { style: { '--section': s.color }, onclick: () => go('#/g/' + s.id + '/' + g.id) },
+        el('span.game-icon', null, g.icon), bi(t.ta, t.en));
+    });
+    root().replaceChildren(el('div.section-screen', { style: { '--section': s.color } },
+      el('div.topbar', null,
+        el('button.btn-icon', { 'aria-label': 'Back', onclick: () => go('#/play') }, '⌂'),
+        el('h1', null, bi(s.title.ta, s.title.en))),
+      el('div.hint', null, bi(p.ta, p.en)),
+      el('div.games', null, cards)));
+    Sound.say(p, { show: false });
+  }
+
+  function gameScreen(id, gameId) {
+    const s = findSection(id);
+    if (!s || !Play.GAMES.some((g) => g.id === gameId)) return go('#/play');
+    U.setOnly(s.onlyEnglish ? 'en' : null);
+    player = Play.start(root(), s, gameId, { exit: () => go('#/p/' + s.id), again: () => route() });
   }
 
   const avatar = (p) => (CONFIG.AVATARS || {})[p.avatar] || '🙂';
@@ -104,7 +175,7 @@
       }))));
     root().replaceChildren(el('div.section-screen', { style: { '--section': s.color } },
       el('div.topbar', null,
-        el('button.btn-icon', { 'aria-label': 'Back', onclick: () => go('#/home') }, '⌂'),
+        el('button.btn-icon', { 'aria-label': 'Back', onclick: () => go('#/learn') }, '⌂'),
         el('h1', null, bi(s.title.ta, s.title.en))),
       el('div.hint', null, bi(p.ta, p.en)),
       groups));
@@ -139,6 +210,10 @@
     else if (parts[0] === 'parent') parentScreen();
     else if (parts[0] === 's') sectionScreen(parts[1]);
     else if (parts[0] === 'l') lesson(parts[1], decodeURIComponent(parts[2] || ''));
+    else if (parts[0] === 'learn') learnScreen();
+    else if (parts[0] === 'play') playScreen();
+    else if (parts[0] === 'p') gamesScreen(parts[1]);
+    else if (parts[0] === 'g') gameScreen(parts[1], parts[2]);
     else home();
     window.scrollTo(0, 0);
   }
@@ -169,7 +244,7 @@
     document.addEventListener('pointerdown', () => Sound.unlock(), { once: true });
     window.addEventListener('hashchange', route);
     // several children on this device: ask who is playing when the app starts
-    if (Store.state.profiles.length > 1 && !/^#\/(s|l)\//.test(location.hash)) {
+    if (Store.state.profiles.length > 1 && !/^#\/(s|l|p|g)\//.test(location.hash)) {
       history.replaceState(null, '', '#/home');
       location.hash = '#/who';
       return;

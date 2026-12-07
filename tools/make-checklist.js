@@ -7,6 +7,12 @@ const path = require('path');
 const W = require('./load-data')();
 const AUDIO = path.join(__dirname, '..', 'www', 'audio');
 const rows = [];
+// same as U.letterIn in www/js/util.js: 'start', 'has' (letter only inside the word) or null
+const letterIn = (word, letter) => {
+  const w = String(word).toLowerCase(), l = String(letter).toLowerCase();
+  if (w.startsWith(l)) return 'start';
+  return !/[a-z0-9]/.test(l) && w.includes(l) ? 'has' : null;
+};
 const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
 const add = (file, ta, en, type) => {
   if (!file || rows.some((r) => r[0] === file)) return;
@@ -20,6 +26,7 @@ for (const s of W.CONTENT.sections) {
     if (s.id === 'numbers') add('numbers/' + it.key, W.COUNT_WORDS.ta[+it.letter], W.COUNT_WORDS.en[+it.letter], 'number');
     else add(s.id + '/' + it.key, it.letter, it.letter, 'letter');
     if (it.word && s.id !== 'numbers') add(s.id + '/word-' + it.key, it.word, it.en || it.word, 'word');
+    (it.more || []).forEach((w, i) => add(s.id + '/word-' + it.key + '-' + (i + 2), w.word, w.en || w.word, 'word (Play)'));
   }
 }
 // Phrases in Tamil, and (file en/...) in English for the English section, which is English only.
@@ -36,6 +43,7 @@ for (const [id, p] of Object.entries(W.PHRASES)) {
   else if (p.per === 'item') {
     for (const s of W.CONTENT.sections) for (const it of s.items) {
       if (!it.word || it.like || s.id === 'numbers') continue;
+      if (p.when && p.when !== (letterIn(it.word, it.letter) || 'start')) continue;
       const v = { letter: it.letter, key: it.key, section: s.id };
       addP(fill(p.audio, v), fill(p.ta, v), fill(p.en, v), 'instruction', !s.onlyEnglish, !!s.onlyEnglish);
     }

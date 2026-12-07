@@ -3,6 +3,9 @@ const fs = require('fs');
 const path = require('path');
 const W = require('../tools/load-data')();
 const errors = [];
+const waiting = new Set();   // picture names with no painted or drawn file yet
+const IMG = path.join(__dirname, '..', 'www', 'images');
+const havePic = (n) => fs.existsSync(path.join(IMG, 'paint', n + '.webp')) || fs.existsSync(path.join(IMG, 'pictures', n + '.svg'));
 const err = (m) => errors.push(m);
 const ACT = path.join(__dirname, '..', 'www', 'activities');
 const html = fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8');
@@ -30,7 +33,13 @@ for (const s of W.CONTENT.sections) {
     keys.add(it.key);
     if (!it.letter) err(`${where}: no letter`);
     if (!s.groups.some((g) => g.id === it.group)) err(`${where}: group "${it.group}" not in section groups`);
-    for (const f of [it.picture, it.object]) if (f && !fs.existsSync(path.join(__dirname, '..', 'www', 'images', 'pictures', f))) err(`${where}: picture file ${f} missing`);
+    // 'name.svg' must exist; a plain name may wait for its painting (a coloured card until then)
+    for (const f of [it.picture, it.object]) if (f && /\.svg$/.test(f) && !fs.existsSync(path.join(__dirname, '..', 'www', 'images', 'pictures', f))) err(`${where}: picture file ${f} missing`);
+    for (const w of [it].concat(it.more || [])) {
+      if (w.picture && !/^[a-z0-9_]+(\.svg)?$/.test(w.picture)) err(`${where}: picture name "${w.picture}": use lowercase letters, digits, _`);
+      if (w.picture && !/\.svg$/.test(w.picture) && !havePic(w.picture)) waiting.add(w.picture);
+    }
+    if (it.more && !Array.isArray(it.more)) err(`${where}: more must be a list`);
     if (typeof it.flow === 'string' && !W.FLOW[it.flow]) err(`${where}: flow "${it.flow}" not in flow.js`);
     for (const g of it.game || []) if (!s.items.some((o) => o.key === g)) err(`${where}: game key "${g}" not found`);
     if (it.like && !s.items.some((o) => o.key === it.like && !o.like)) err(`${where}: like "${it.like}" is not another item's key`);
@@ -45,4 +54,5 @@ for (const [id, p] of Object.entries(W.PHRASES)) {
 }
 
 if (errors.length) { console.log('check-data: FAIL\n  ' + errors.join('\n  ')); process.exit(1); }
+if (waiting.size) console.log('check-data: ' + waiting.size + ' pictures still to paint or draw (see picture-prompts.md)');
 console.log('check-data: OK (' + W.CONTENT.sections.reduce((n, s) => n + s.items.length, 0) + ' items, ' + Object.keys(W.PHRASES).length + ' phrases)');
