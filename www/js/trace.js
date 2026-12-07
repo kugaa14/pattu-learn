@@ -99,6 +99,8 @@
   function fitOne(stroke, m) {
     const { D, W, H, box } = m;
     const R = Math.round(STEM * 0.75 * FIT_K);       // how far a point may move (mask px)
+    const CAP = 5.2 * FIT_K;   // half a normal stroke width (mask px); in wider places (joins) the line keeps
+                               // the shape of the stroke data and only stays this far from the edges
     const depth = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : D[y * W + x]);
     const snap = (p, reach) => {
       const cx = Math.round((p[0] - box.x0) * FIT_K), cy = Math.round((p[1] - box.y0) * FIT_K);
@@ -123,7 +125,7 @@
       for (let o = -R; o <= R; o++) {
         const v = depth(Math.round((p[0] - box.x0) * FIT_K + o * nx), Math.round((p[1] - box.y0) * FIT_K + o * ny));
         if (!v) continue;
-        const score = v - 0.12 * Math.abs(o);
+        const score = Math.min(v, CAP) - 0.12 * Math.abs(o);   // wide places: far enough from every edge is enough
         if (score > bestScore) { bestScore = score; best = o; }
       }
       return [(best * nx) / FIT_K, (best * ny) / FIT_K];

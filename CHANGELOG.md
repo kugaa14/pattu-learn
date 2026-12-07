@@ -13,6 +13,8 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
 - Fixed: the line could sit near the inside edge of a curve (e.g. the bottom of அ). The centre line was
   sometimes fitted before the Tamil font had loaded and then kept; now it is kept only once the font is
   loaded (the stroke maker also loads the fonts first). Checked on all 67 letters: the line is in the middle.
+- In wide places where parts of a letter join (e.g. beside the loop of அ) the line keeps the shape of the
+  stroke data and only keeps half a stroke width from every edge, instead of hugging one side.
 - Round loops (அ, ஆ, இ, எ, ஒ ...): the start point sits on the returning line, so the dashed circle is closed
   at the number 1.
 - Sharp corners (M, W, ஈ) are placed where the two centred sides meet.
