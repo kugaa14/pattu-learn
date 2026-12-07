@@ -10,6 +10,10 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
   70% and every stroke and dot of the letter is drawn; stars come from the match (90% = 3, 80% = 2).
   A whole letter's worth of scribble that does not match says the percentage and "try again".
 - Following the dots: stars as before, but never more than the match deserves.
+- Fixed: the line could sit near the inside edge of a curve (e.g. the bottom of அ). The centre line was
+  sometimes fitted before the Tamil font had loaded and then kept; now it is kept only once the font is
+  loaded (the stroke maker also loads the fonts first). Checked on all 67 letters: the line is in the middle.
+- Sharp corners (M, W, ஈ) are placed where the two centred sides meet.
 - Smoother paths and dot movement in every letter: curves use centripetal Catmull-Rom (no bulge where a
   short and a long segment meet, e.g. the bend at the bottom of ஊ); the fitted centre line drops pixel
   wiggles (only the points that matter are kept). The Watch demo draws the same thin line as the child,

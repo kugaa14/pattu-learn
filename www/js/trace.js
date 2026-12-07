@@ -80,7 +80,9 @@
       const m = distanceMap(letter, script, { x0: b.x0 - pad, y0: b.y0 - pad, x1: b.x1 + pad, y1: b.y1 + pad });
       if (m) out = raw.map((s) => fitOne(s, m));
     } catch (e) { out = raw; }
-    fitted[key] = { raw, out };
+    // keep it only once the app font is loaded (fitted to a fallback font the centre line would be wrong)
+    const ready = !document.fonts || !document.fonts.check || document.fonts.check(font(script, 40), letter);
+    if (ready) fitted[key] = { raw, out };
     return out;
   }
   function simplify(pts, eps) {   // Ramer-Douglas-Peucker
@@ -135,8 +137,33 @@
     const mean = (v) => v.reduce((x, y) => x + y, 0) / v.length;
     const moves = filt(filt(off, 5, median), 3, mean);
     const corner = src.map((p) => isCorner.has(p[0] + ',' + p[1]));
-    const sm = src.map((p, i) => corner[i] ? snap(p, Math.round(R * 0.8))   // sharp corner: corner of the centre lines
-      : [p[0] + moves[i][0], p[1] + moves[i][1]]);
+    const sm = src.map((p, i) => [p[0] + moves[i][0], p[1] + moves[i][1]]);
+    // a sharp corner goes where the two (centred) sides meet when extended
+    const meet = (i) => {
+      const a1 = sm[i - 5], a2 = sm[i - 2], b1 = sm[i + 2], b2 = sm[i + 5];
+      if (!a1 || !b2) return null;
+      const d1 = [a2[0] - a1[0], a2[1] - a1[1]], d2 = [b2[0] - b1[0], b2[1] - b1[1]];
+      const den = d1[0] * d2[1] - d1[1] * d2[0];
+      if (Math.abs(den) < 1e-6) return null;
+      const t = ((b1[0] - a1[0]) * d2[1] - (b1[1] - a1[1]) * d2[0]) / den;
+      const q = [a1[0] + d1[0] * t, a1[1] + d1[1] * t];
+      return StrokeCore.dist(q, src[i]) < R / FIT_K ? q : null;
+    };
+    corner.forEach((c, i) => {
+      if (!c) return;
+      const q = meet(i);
+      sm[i] = q || snap(src[i], Math.round(R * 0.8));
+      if (!q) return;
+      // the few points next to the corner lie straight between the sides and the corner
+      for (const dir of [-1, 1]) {
+        const far = sm[i + dir * 4];
+        if (!far) continue;
+        for (let k = 1; k <= 3; k++) {
+          const u = k / 4;
+          sm[i + dir * k] = [sm[i][0] + (far[0] - sm[i][0]) * u, sm[i][1] + (far[1] - sm[i][1]) * u];
+        }
+      }
+    });
     // 3. keep only the points that matter (removes pixel wiggles; the app smooths between them),
     //    sharp corners are kept twice so they stay sharp
     const pts = [];

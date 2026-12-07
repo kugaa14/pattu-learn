@@ -200,7 +200,9 @@ $('play').onclick = () => {
 };
 $('letter').addEventListener('change', () => { drawn = []; if (mode !== 'sheet') build(); });
 $('script').addEventListener('change', () => { if (mode !== 'sheet') build(); });
-Store.load().then(() => document.fonts.ready).then(build);
+Store.load()
+  .then(() => Promise.all([document.fonts.load('700 100px "Noto Sans Tamil"', 'அ'), document.fonts.load('700 100px "Andika"', 'A')]))
+  .catch(() => {}).then(build);
 </script>
 </body>
 </html>
