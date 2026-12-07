@@ -1,4 +1,4 @@
-# Netlify: publish the web app folder as it is (no build step).
+# Netlify: publish the web app folder (www/) as it is.
 [build]
   publish = "www"
-  command = ""
+  command = "node tools/make-sw.js"   # offline file list (www/sw.js), no other build step

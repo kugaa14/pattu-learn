@@ -27,7 +27,16 @@ See **docs/HOW-TO-CHANGE.md**. For Claude Code, see **CLAUDE.md**.
 Every push to `master` publishes `www/` to https://kugaa14.github.io/pattu-learn/
 (`.github/workflows/pages.yml`). One-time setup: on GitHub, Settings → Pages → Source: **GitHub Actions**.
 Progress there is saved in that browser only.
-Netlify works too: `netlify.toml` tells it to publish the `www` folder with no build command.
+Netlify works too: `netlify.toml` tells it to publish the `www` folder (its only build step is `node tools/make-sw.js`).
+
+### Install it like an app (PWA), works offline
+Open the online version in **Chrome on Android**, wait a few seconds, then menu ⋮ → **Install app** (or "Add to
+Home screen"). On the first visit the app saves all its files (about 1 MB), so it then works with no internet.
+iPhone: Safari → Share → Add to Home Screen.
+- `www/sw.js` (the service worker) is made by `npm run sw` from the files in `www/`; `npm test` fails if it is out
+  of date, and GitHub/Netlify re-make it when publishing. A new version reaches phones on their next online visit.
+- Icons: `www/icons/` (made by `python tools/make-icons.py`, needs Pillow).
+- On `localhost` the worker is off (so changes show at once); add `?sw=1` to the address to test it.
 
 ## Parent area and privacy
 Hold the small lock on the home screen for 3 seconds. Put your WhatsApp number in `www/data/config.js`

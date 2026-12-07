@@ -140,7 +140,16 @@
     window.scrollTo(0, 0);
   }
 
+  // Web version (PWA): save the app for offline use (sw.js, made by tools/make-sw.js). Not in the Android app,
+  // which has every file already, and not on the computer while testing (localhost), unless ?sw=1.
+  function offlineReady() {
+    if (!('serviceWorker' in navigator) || U.isNative() || location.protocol !== 'https:' && !/[?&]sw=1/.test(location.search)) return;
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]sw=1/.test(location.search)) return;
+    navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Offline save', e));
+  }
+
   async function boot() {
+    offlineReady();
     document.title = CONFIG.APP_NAME;
     document.documentElement.style.setProperty('--bg', CONFIG.colors.background);
     document.documentElement.style.setProperty('--ink', CONFIG.colors.ink);

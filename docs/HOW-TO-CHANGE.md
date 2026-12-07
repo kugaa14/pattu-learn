@@ -3,7 +3,8 @@
 Most changes are made in the files in **`www/data/`**. You can open them in Notepad (or VS Code).
 Keep the commas, quotes and brackets exactly as they are. After a change:
 
-1. Open a terminal in the project folder and run `npm test`. It tells you if something is missing.
+1. Open a terminal in the project folder and run `npm run sw` (updates the list of files the web version saves
+   for offline use), then `npm test`. It tells you if something is missing.
 2. Run `npm run serve` and open **http://localhost:8080** in Chrome to try it.
 3. Save the change in git: `git add -A` then `git commit -m "what I changed"`.
 

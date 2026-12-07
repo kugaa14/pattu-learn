@@ -11,8 +11,11 @@ Tracing lines that left parts of a letter out, checked on every letter.
 - The English line now runs down the middle of Lexend's wider strokes (it could sit off to one side).
 - Tamil க, ங, த: short strokes had been turned into tap-dots by the one-time generator; they are strokes again
   (taken from the reference data). Only ஃ keeps its three dots.
-- New check: every letter is drawn with its line; the middle of the letter must be covered, the line must stay
-  on the letter, and a correct trace gets 3 stars (all 93 pass).
+- Checked every letter (all 93): the middle of the letter is covered, the line stays on the letter, and a
+  correct trace gets 3 stars.
+- Web version is now an installable app (PWA) that works offline: app icons (அ on yellow), `www/sw.js` saves
+  all files on the first visit (`npm run sw`; `npm test` checks it is up to date; GitHub/Netlify re-make it).
+  Not used inside the Android app.
 
 ## 0.5.1 (versionCode 9) - 2026-12-07
 English font changed to Lexend (SIL OFL), a clear, child-friendly print font; Andika removed.
