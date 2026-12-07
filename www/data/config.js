@@ -1,4 +1,4 @@
-﻿// Pattu Learn: everything you may want to tune lives here.
+// Pattu Learn: everything you may want to tune lives here.
 // After changing this file, reload the app (Chrome) or rebuild (Android).
 window.CONFIG = {
   // App name: used on the home screen and page title.
