@@ -40,7 +40,12 @@ registerActivity('traceWord', (function () {
       screen.appendChild(box);
       const strip = U.el('div.word-strip', { class: 'word-strip script-' + item.script });
       const cells = gs.map((g, i) => U.el('span', { class: traced[i] ? 'todo' : 'skip' }, g));
-      strip.append(...cells);
+      // the strip keeps the gaps of a two-word name ("Ice cream"); only letters get a cell to trace
+      let k = 0;
+      for (const g of U.graphemes(item.word || '')) {
+        if (/[\p{L}\p{N}\p{M}]/u.test(g)) strip.append(cells[k++]);
+        else strip.append(U.el('span.gap', null, ' '));
+      }
       box.insertBefore(strip, area);
       const order = gs.map((g, i) => i).filter((i) => traced[i]);
       const results = [];

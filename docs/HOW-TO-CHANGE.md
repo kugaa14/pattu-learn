@@ -34,9 +34,14 @@ word or picture of A and a, change only the capital's line.
 Put the new file (SVG is best; PNG also works, keep it under 100 KB) in `www/images/pictures/` and write
 its name in the item's `picture:` in `content.js`.
 
-The pictures for the Tamil vowels share one style, so new ones should match it: a square `viewBox="0 0 120 120"`,
-flat colours, a dark outline (`#2B2240`, 3 wide, round corners), no text inside the picture, a white or
-transparent background. Open one of them (for example `mother.svg`) in a text editor and copy its style.
+All pictures share one style, so new ones should match it:
+- a square `viewBox="0 0 120 120"`, the thing filling most of the square;
+- flat colours from the same set (red `#E8463A`, orange `#F28C28`, yellow `#FFC83D`, green `#5DB85C`,
+  blue `#2F7DE1`, brown `#C08A43`, cream `#FFF3DC`, skin `#B97A50`) and a dark outline (`#2B2240`, 3 wide,
+  round corners);
+- the whole thing (a whole animal, not only its head), easy to tell apart from the other pictures;
+- no text inside the picture, a white or transparent background, kind faces.
+Open one of them (for example `mother.svg` or `zebra.svg`) in a text editor and copy its style.
 
 ## Change or add a recording
 Record an MP3 and save it with the name shown in `audio-recording-checklist.csv`, for example

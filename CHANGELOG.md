@@ -2,6 +2,15 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.5.7 (versionCode 15) - 2026-12-07
+Pictures: one style for all.
+- Redrawn: zebra (the whole animal, not only the head), camel (thicker legs and neck, a red saddle cloth),
+  jackfruit (with a cut piece showing the yellow fruit inside), queen (a blue gown, red cape and sceptre, so she
+  does not look like the mother).
+- I is now "Ice cream" (new picture), as in the English tracing workbook; "Ink" is removed.
+- Trace the word: a two-word name keeps its gap in the word at the top ("Ice cream").
+- HOW-TO-CHANGE: the picture style rules (colours, outline, whole objects).
+
 ## 0.5.6 (versionCode 14) - 2026-12-07
 The English section is in English only.
 - In the English letter list and English lessons, every label, hint and spoken instruction is English only

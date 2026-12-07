@@ -55,7 +55,7 @@ window.CONTENT = {
         { key: 'f', group: 'upper', letter: 'F', word: 'Fish',      picture: 'fish.svg' },
         { key: 'g', group: 'upper', letter: 'G', word: 'Goat',      picture: 'goat.svg' },
         { key: 'h', group: 'upper', letter: 'H', word: 'Hen',       picture: 'hen.svg' },
-        { key: 'i', group: 'upper', letter: 'I', word: 'Ink',       picture: 'ink.svg' },
+        { key: 'i', group: 'upper', letter: 'I', word: 'Ice cream', picture: 'icecream.svg' },
         { key: 'j', group: 'upper', letter: 'J', word: 'Jackfruit', picture: 'jackfruit.svg' },
         { key: 'k', group: 'upper', letter: 'K', word: 'Kite',      picture: 'kite.svg' },
         { key: 'l', group: 'upper', letter: 'L', word: 'Lotus',     picture: 'lotus.svg' },
