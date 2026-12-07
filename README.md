@@ -23,6 +23,11 @@ npm test
 ## Changing things
 See **docs/HOW-TO-CHANGE.md**. For Claude Code, see **CLAUDE.md**.
 
+## Online version (GitHub Pages)
+Every push to `master` publishes `www/` to https://kugaa14.github.io/pattu-learn/
+(`.github/workflows/pages.yml`). One-time setup: on GitHub, Settings → Pages → Source: **GitHub Actions**.
+Progress there is saved in that browser only.
+
 ## Parent area and privacy
 Hold the small lock on the home screen for 3 seconds. Put your WhatsApp number in `www/data/config.js`
 (`WHATSAPP_NUMBER`). The app collects and sends no data: see [PRIVACY.md](PRIVACY.md).
