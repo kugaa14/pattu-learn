@@ -27,6 +27,7 @@ See **docs/HOW-TO-CHANGE.md**. For Claude Code, see **CLAUDE.md**.
 Every push to `master` publishes `www/` to https://kugaa14.github.io/pattu-learn/
 (`.github/workflows/pages.yml`). One-time setup: on GitHub, Settings → Pages → Source: **GitHub Actions**.
 Progress there is saved in that browser only.
+Netlify works too: `netlify.toml` tells it to publish the `www` folder with no build command.
 
 ## Parent area and privacy
 Hold the small lock on the home screen for 3 seconds. Put your WhatsApp number in `www/data/config.js`
