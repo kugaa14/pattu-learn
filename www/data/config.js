@@ -4,10 +4,20 @@ window.CONFIG = {
   // App name: used on the home screen and page title.
   // (Also change "appName" in capacitor.config.json and "name" in www/manifest.webmanifest.)
   APP_NAME: 'Pattu Learn',
-  VERSION: '0.3.0',
+  VERSION: '0.4.0',
 
   // Your WhatsApp number in international format, digits only (94 = Sri Lanka).
   WHATSAPP_NUMBER: '94XXXXXXXXX',
+  // The ready-made message the parent sends (they can change it in WhatsApp before sending).
+  WHATSAPP_MESSAGE: 'வணக்கம்! Pattu Learn பெற்றோர் பட்டியலில் என்னைச் சேர்க்கவும். பெயர்: ___\n' +
+                    "Hello! Please add me to the Pattu Learn parents' list. Name: ___",
+
+  // Children on one device (each has their own progress), and their animal pictures.
+  maxProfiles: 4,
+  AVATARS: { elephant: '🐘', cat: '🐱', dog: '🐶', rabbit: '🐰', fish: '🐟', turtle: '🐢', monkey: '🐒', chick: '🐥' },
+
+  // Parent area: hold the lock this many seconds to open it (parental gate).
+  parentHoldSeconds: 3,
 
   // Sections: switch one off with on: false. Colours are used for cards and the drawing ink.
   sections: {

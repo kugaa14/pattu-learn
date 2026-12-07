@@ -44,6 +44,9 @@
     try { localStorage.setItem(KEY, text); } catch (e) { console.warn('Could not save', e); }
   }
 
+  // A first name only, kept short; stays on this device.
+  const cleanName = (s) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20);
+
   let state = blankState();
   let saveTimer = 0;
 
@@ -83,6 +86,39 @@
     },
     countAttempt(itemId) { this.item(itemId).attempts++; this.save(); },
     markDone(itemId) { this.item(itemId).done = true; this.save(); },
+    // --- children (profiles): up to CONFIG.maxProfiles, always at least one
+    maxProfiles() { return (window.CONFIG && CONFIG.maxProfiles) || 4; },
+    useProfile(id) {
+      if (state.profiles.some((p) => p.id === id)) { state.currentProfile = id; this.save(); }
+    },
+    addProfile(name, avatar) {
+      if (state.profiles.length >= this.maxProfiles()) return null;
+      let n = 1;
+      while (state.profiles.some((p) => p.id === 'p' + n)) n++;
+      const p = { id: 'p' + n, name: cleanName(name), avatar: avatar || 'elephant' };
+      state.profiles.push(p);
+      this.save();
+      return p;
+    },
+    updateProfile(id, changes) {
+      const p = state.profiles.find((x) => x.id === id);
+      if (!p) return;
+      if (changes.name != null) p.name = cleanName(changes.name);
+      if (changes.avatar) p.avatar = changes.avatar;
+      this.save();
+    },
+    // The parent chose to remove this child: their progress goes too. The last child cannot be removed.
+    removeProfile(id) {
+      if (state.profiles.length <= 1) return false;
+      state.profiles = state.profiles.filter((p) => p.id !== id);
+      delete state.progress[id];
+      if (state.currentProfile === id) state.currentProfile = state.profiles[0].id;
+      this.save();
+      return true;
+    },
+    resetProgress(id) { delete state.progress[id]; this.save(); },
+    setSetting(key, value) { state.settings[key] = value; this.save(); },
+
     difficulty() { return state.settings.difficulty || CONFIG.tracing.defaultDifficulty; },
     tracing() { return CONFIG.tracing[this.difficulty()] || CONFIG.tracing.normal; },
   };

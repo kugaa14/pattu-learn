@@ -97,7 +97,7 @@ So in "Goat" a child who has learned only G traces G; later lessons add more.
 - `offTrack`: how far from the dashed line still counts as on the track (bigger = easier),
 - `coverage`: only for a letter without stroke data: how much must be coloured in.
 
-`defaultDifficulty: 'normal'` chooses which one is used (the parent area will let parents switch).
+`defaultDifficulty: 'normal'` is used until a parent chooses Easy or Normal in the parent area.
 
 ## Change the stars
 `config.js` → `stars:`. A child always gets at least 1 star.
@@ -105,3 +105,19 @@ So in "Goat" a child who has learned only G traces G; later lessons add more.
 ## Change colours or the app name
 `config.js` → `colors:`, `sections:` (one colour per section) and `APP_NAME`.
 For the app name also change `appName` in `capacitor.config.json` and `name` in `www/manifest.webmanifest`.
+
+## The parent area
+On the home screen, **press and hold the small lock (top right) for 3 seconds**. A quick tap only shows a hint, so
+children cannot open it by accident. Inside: children (add up to 4, change name and animal, start over, remove),
+sound on/off, tracing Easy/Normal, Contact us on WhatsApp, and about and privacy.
+- Hold time: `config.js` → `parentHoldSeconds`.
+- Most children per phone: `config.js` → `maxProfiles` (4).
+- Animal pictures: `config.js` → `AVATARS` (a name and an emoji each; keep the existing names, saved children use them).
+- With more than one child, the app asks "யார் விளையாடுகிறீர்கள்? · Who's playing?" when it starts. On the home
+  screen, the child's animal at the top left changes the child.
+
+## Your WhatsApp number
+`config.js` → `WHATSAPP_NUMBER`: your number with the country code, digits only, no `+` or spaces
+(for example `94771234567`). While it is still `94XXXXXXXXX`, the button says the number is not set yet.
+`WHATSAPP_MESSAGE` is the ready-made message; the parent can change it in WhatsApp before sending.
+Keep the parents' list private and delete a number when asked: see `PRIVACY.md`.

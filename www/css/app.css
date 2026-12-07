@@ -55,6 +55,77 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .section-card .sample { font-size: 54px; line-height: 1.1; }
 .stars-count { background: rgba(255,255,255,0.25); border-radius: 20px; padding: 2px 14px; font-size: 20px; }
 
+/* top row of home: the child playing now + the parents' lock */
+.home-top { width: 100%; max-width: 980px; display: flex; align-items: center; justify-content: space-between; }
+.who-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 4px 18px 4px 6px; border-radius: 40px;
+  background: #fff; box-shadow: 0 4px 0 rgba(0,0,0,0.12); font-size: 22px; }
+.who-chip.only { box-shadow: none; background: rgba(255,255,255,0.5); }
+.who-chip .who-avatar { font-size: 36px; line-height: 1; }
+/* the lock: small and quiet; holding it fills the ring */
+.lock { position: relative; width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.45); flex: none; touch-action: none; }
+.lock-icon { font-size: 22px; opacity: 0.55; }
+.lock-ring { position: absolute; inset: 0; }
+.lock-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.lock-ring circle { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 176; stroke-dashoffset: 176; }
+.lock.holding .lock-ring circle { stroke-dashoffset: 0; transition: stroke-dashoffset var(--hold, 3s) linear; }
+.lock.holding .lock-icon { opacity: 1; }
+
+/* ---------- who's playing */
+.who { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 24px 16px; }
+.who-title { margin: 0; font-size: clamp(22px, 6vw, 42px); text-align: center; max-width: 100%; }
+.who-grid { display: grid; grid-template-columns: repeat(2, minmax(130px, 200px)); gap: 20px; }
+.who-card { aspect-ratio: 1; border-radius: 32px; background: #fff; box-shadow: 0 7px 0 rgba(0,0,0,0.14);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 5px solid transparent; }
+.who-card.on { border-color: var(--ink); }
+.who-card .who-avatar { font-size: clamp(64px, 18vw, 96px); line-height: 1.1; }
+.who-card .who-name { font-size: 26px; font-weight: 700; }
+.who-card:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,0.14); }
+
+/* ---------- parent area (for adults: normal text, still big buttons) */
+.parent { max-width: 760px; width: 100%; margin: 0 auto; padding: 14px 14px 40px; display: flex; flex-direction: column; gap: 14px; user-select: text; -webkit-user-select: text; }
+.parent-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.parent-top h1 { margin: 0; font-size: 24px; }
+.parent .bi { align-items: flex-start; }
+.parent .bi .ta { font-size: 1em; }
+.parent .btn-big { max-width: 100%; white-space: normal; text-align: center; }
+.parent .btn-big .bi, .parent .seg .bi, .parent .small-btn .bi, .modal .btn-big .bi { align-items: center; }
+.btn-big.close { font-size: 22px; min-height: 60px; padding: 6px 22px; }
+.panel { background: rgba(255,255,255,0.6); border-radius: 24px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.panel h2 { margin: 0; font-size: 20px; }
+.panel p { margin: 0; font-size: 18px; }
+.note { font-size: 17px; opacity: 0.85; }
+.child-list { display: flex; flex-direction: column; gap: 10px; }
+.child-card { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; background: #fff; border-radius: 18px; padding: 8px 12px; }
+.child-avatar { font-size: 44px; line-height: 1; }
+.child-name { font-size: 22px; font-weight: 700; flex: 1; min-width: 80px; }
+.child-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.small-btn { min-height: 56px; padding: 4px 12px; border-radius: 18px; background: var(--bg); font-size: 15px; }
+.small-btn.warn { background: #FBD5CC; }
+.btn-big.add-child { align-self: flex-start; background: var(--ink); font-size: 19px; }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.seg { display: inline-flex; background: #fff; border-radius: 30px; padding: 4px; gap: 4px; }
+.seg button { min-height: 56px; min-width: 92px; border-radius: 26px; background: none; font-size: 18px; }
+.seg button.on { background: var(--ink); color: #fff; }
+.btn-big.whatsapp { background: #1E9E55; font-size: 19px; align-self: stretch; justify-content: center; }
+.wa-icon { font-size: 30px; }
+.wa-info:empty { display: none; }
+.wa-info { font-weight: 700; }
+
+/* dialog box */
+.modal { position: fixed; inset: 0; background: rgba(27,47,107,0.45); display: grid; place-items: center; z-index: 60; padding: 16px; }
+.modal-card { background: var(--bg); border-radius: 26px; padding: 20px; width: min(520px, 100%); max-height: 92vh; overflow: auto;
+  display: flex; flex-direction: column; gap: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+.modal-text { font-size: 22px; margin: 0; }
+.modal-buttons { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+.modal .btn-big { font-size: 20px; min-height: 60px; }
+.btn-big.danger { background: #C8452B; }
+.field { display: flex; flex-direction: column; gap: 8px; font-size: 18px; }
+.name-input { font: inherit; font-size: 24px; padding: 10px 14px; border-radius: 16px; border: 3px solid rgba(27,47,107,0.3); min-height: 56px; user-select: text; -webkit-user-select: text; }
+.name-input:focus { outline: none; border-color: var(--ink); }
+.avatar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.avatar-pick { aspect-ratio: 1; min-height: 56px; border-radius: 18px; background: #fff; font-size: 38px; border: 4px solid transparent; }
+.avatar-pick.on { border-color: var(--ink); }
+
 /* ---------- section (letter grid) */
 .section-screen { padding: 12px 14px 30px; }
 .topbar { display: flex; align-items: center; gap: 14px; }

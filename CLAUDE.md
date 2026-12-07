@@ -48,7 +48,8 @@ www/
                         track is the font glyph, the child's own line is shown: colour inside the letter,
                         grey outside), TextTarget (shown, not traced), FreeTarget (only without stroke data)
     player.js           registerActivity(), lesson Player (dots row, Next button, saving, finish screen)
-    app.js              start-up, screens (home, section grid, lesson), hash router
+    parent.js           Parent: the lock (hold 3 s = parental gate), the parent area, dialogs, WhatsApp link
+    app.js              start-up, screens (who's playing, home, section grid, lesson, parent), hash router
   activities/           one file per step type (see interface below)
   fonts/  images/pictures/  audio/{tamil,english,numbers,phrases}/  audio/recorded.js (generated)
 reference/              Tamil tracing PDFs (source of truth for stroke order) + their stroke data JSON
@@ -84,6 +85,18 @@ with `flow: [...]` or `flow: 'numbers'`. A step is a name or `{ step: name, ...o
 item progress = `{ done, stars, wordStars, attempts }`. One key: `pattu-learn-state`.
 **If you change the format:** raise `DATA_VERSION` in `js/storage.js`, add a migration step in `migrate()`,
 and add a case to `tests/storage-migrate.js`. Never delete old progress.
+
+## Children, parent area, WhatsApp (Phase 4)
+- Up to `CONFIG.maxProfiles` children; each has an `AVATARS` animal and an optional first name (max 20 chars).
+  `Store.addProfile / updateProfile / removeProfile / resetProgress / useProfile / setSetting`. The last child
+  cannot be removed. Removing a child deletes their progress (the parent's choice, after a confirm box).
+- Start-up: more than one child → `#/who` ("Who's playing?"); otherwise straight to home.
+- Parent area `#/parent` opens only through `Parent.lockButton` (hold `parentHoldSeconds`); `gateOpen` in app.js
+  is cleared on any other route, so a reload or the back button never reopens it without the hold.
+- WhatsApp: `https://wa.me/<WHATSAPP_NUMBER>?text=<WHATSAPP_MESSAGE>` with `window.open(url, '_system')` in the
+  app. The number is always shown under the button too (WhatsApp not installed). Placeholder number = "not set".
+  Phase 6: check on a phone that the link leaves to WhatsApp (or the browser), without any extra plugin.
+- `PRIVACY.md` (Tamil + English) and `privacyShort` in phrases.js must stay true: the app collects/sends nothing.
 
 ## Stroke data and tracing rules
 - `STROKES[letter] = [stroke, ...]` in writing order; stroke = points `[x, y]` start→end; one point = a dot
@@ -153,6 +166,6 @@ Bump `versionCode`/`versionName` and `CONFIG.VERSION`/`package.json` version for
    (also English A–Z capitals and 0–9 strokes, lesson back button, word tracing of learned letters only)
 3. Full 5-step flow for Tamil vowels (guided tracing, flat SVG pictures). **Done (0.3.0)**
    (also: shape-match percentage, centre lines fitted to the font)
-4. Profiles, parent area, WhatsApp, PRIVACY.md.
+4. Profiles, parent area, WhatsApp, PRIVACY.md. **Done (0.4.0)**
 5. English (A–Z, a–z) and numbers in the same flow.
 6. Android: Capacitor, icon, splash, offline test, signed .aab.

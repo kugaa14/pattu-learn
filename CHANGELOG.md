@@ -2,6 +2,18 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.4.0 (versionCode 7) - 2026-12-07
+Phase 4: children, parent area, WhatsApp contact, privacy page.
+- Up to 4 children on one phone, each with an animal picture, an optional first name and their own progress.
+  With more than one child the app asks "யார் விளையாடுகிறீர்கள்? · Who's playing?" at the start; the animal at the
+  top of the home screen changes the child.
+- Parent area: hold the small lock for 3 seconds (a quick tap only shows a hint). Add, change, start over or remove
+  a child; sound on/off; tracing Easy/Normal; Contact us on WhatsApp; about and privacy.
+- WhatsApp: opens a ready-made message to `WHATSAPP_NUMBER` (still the placeholder); the number is shown too in case
+  WhatsApp is not installed. The note says the number is only used to share new lessons.
+- New `PRIVACY.md` (Tamil + English): no data collected, progress only on the phone, WhatsApp optional and started by
+  the parent; owner's duties under Sri Lanka's Personal Data Protection Act (from 1 January 2027).
+
 ## 0.3.0 (versionCode 6) - 2026-12-07
 Phase 3: the 5-step flow for the Tamil vowels.
 - Shape match switched off for now (`CONFIG.match.on`): no percentage after tracing; letters finish by

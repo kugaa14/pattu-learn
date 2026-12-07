@@ -6,6 +6,7 @@
   const { el, bi } = U;
   const root = () => document.getElementById('app');
   let player = null;
+  let gateOpen = false;   // true only after the lock was held; the parent area needs it
 
   // Give every item what the screens and activities need (id, colour, sounds...).
   function prepareContent() {
@@ -49,9 +50,36 @@
         bi(s.title.ta, s.title.en),
         el('span.stars-count', null, '★ ' + st.got + ' / ' + st.max));
     });
+    // top row: the child playing now (tap to change, when there are several) and the parents' lock
+    const st = Store.state, me = Store.profile();
+    const chip = st.profiles.length > 1
+      ? el('button.who-chip', { 'aria-label': 'Change child', onclick: () => go('#/who') },
+        el('span.who-avatar', null, avatar(me)), me.name ? el('span.who-name', null, me.name) : null)
+      : el('span.who-chip.only', null, el('span.who-avatar', null, avatar(me)), me.name ? el('span.who-name', null, me.name) : null);
+    const lock = Parent.lockButton(() => { gateOpen = true; go('#/parent'); });
     root().replaceChildren(el('div.home', null,
+      el('div.home-top', null, chip, lock),
       el('h1.app-title', null, CONFIG.APP_NAME),
       el('div.sections', null, sections)));
+  }
+
+  const avatar = (p) => (CONFIG.AVATARS || {})[p.avatar] || '🙂';
+
+  // "Who's playing?": one big button per child
+  function whoScreen() {
+    const p = U.phrase('whoPlaying');
+    const kids = Store.state.profiles.map((pr) => el('button.who-card' + (pr.id === Store.state.currentProfile ? '.on' : ''), {
+      onclick: () => { Store.useProfile(pr.id); location.replace('#/home'); },
+    }, el('span.who-avatar', null, avatar(pr)), pr.name ? el('span.who-name', null, pr.name) : null));
+    root().replaceChildren(el('div.who', null,
+      el('h1.who-title', null, bi(p.ta, p.en)),
+      el('div.who-grid', null, kids)));
+    Sound.say(p, { show: false });
+  }
+
+  function parentScreen() {
+    if (!gateOpen) return home();   // never without the lock
+    Parent.screen(root(), () => { gateOpen = false; location.replace('#/home'); });
   }
 
   function sectionScreen(id) {
@@ -95,7 +123,12 @@
     if (player) { player.destroy(); player = null; }
     Sound.stop();
     const parts = (location.hash || '#/home').slice(2).split('/');
-    if (parts[0] === 's') sectionScreen(parts[1]);
+    if (parts[0] !== 'parent') gateOpen = false;
+    U.hideToast();
+    document.querySelectorAll('.modal').forEach((m) => m.remove());
+    if (parts[0] === 'who') whoScreen();
+    else if (parts[0] === 'parent') parentScreen();
+    else if (parts[0] === 's') sectionScreen(parts[1]);
     else if (parts[0] === 'l') lesson(parts[1], decodeURIComponent(parts[2] || ''));
     else home();
     window.scrollTo(0, 0);
@@ -117,6 +150,12 @@
     SECTIONS = prepareContent();
     document.addEventListener('pointerdown', () => Sound.unlock(), { once: true });
     window.addEventListener('hashchange', route);
+    // several children on this device: ask who is playing when the app starts
+    if (Store.state.profiles.length > 1 && !/^#\/(s|l)\//.test(location.hash)) {
+      history.replaceState(null, '', '#/home');
+      location.hash = '#/who';
+      return;
+    }
     route();
   }
 

@@ -23,6 +23,10 @@ npm test
 ## Changing things
 See **docs/HOW-TO-CHANGE.md**. For Claude Code, see **CLAUDE.md**.
 
+## Parent area and privacy
+Hold the small lock on the home screen for 3 seconds. Put your WhatsApp number in `www/data/config.js`
+(`WHATSAPP_NUMBER`). The app collects and sends no data: see [PRIVACY.md](PRIVACY.md).
+
 ## Android app
 Coming in Phase 6 (Capacitor setup, icon, signed .aab, step-by-step for Windows).
 

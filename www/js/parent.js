@@ -1,0 +1,145 @@
+// Parent area: opened only by holding the lock for CONFIG.parentHoldSeconds (parental gate).
+// Children (profiles), start over, sound, tracing difficulty, WhatsApp contact, about and privacy.
+// This is the ONLY place where the app can leave itself (the WhatsApp link).
+(function () {
+  'use strict';
+  const { el, bi } = U;
+  const ph = (id, vars) => { const p = U.phrase(id, vars); return bi(p.ta, p.en); };
+  const avatarOf = (p) => (CONFIG.AVATARS || {})[p.avatar] || '🙂';
+  const nameOf = (p, i) => p.name || '#' + (i + 1);
+
+  // ---------- the lock: press and hold; a ring fills up; letting go early cancels
+  function lockButton(onOpen) {
+    const secs = CONFIG.parentHoldSeconds || 3;
+    const ring = el('span.lock-ring', { html:
+      '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" /></svg>' });
+    const btn = el('button.lock', { 'aria-label': 'Parent area (hold 3 seconds)' }, ring, el('span.lock-icon', null, '🔒'));
+    let timer = 0, startedAt = 0;
+    const cancel = () => {
+      if (!timer) return;
+      clearTimeout(timer); timer = 0;
+      btn.classList.remove('holding');
+      if (Date.now() - startedAt < 800) {   // a quick tap: tell the parent what to do
+        const p = U.phrase('parentHold');
+        U.toast(p.ta, p.en, 3000);
+      }
+    };
+    btn.style.setProperty('--hold', secs + 's');
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      try { btn.setPointerCapture(e.pointerId); } catch (err) { /* old WebView */ }
+      startedAt = Date.now();
+      btn.classList.add('holding');
+      timer = setTimeout(() => { timer = 0; btn.classList.remove('holding'); onOpen(); }, secs * 1000);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => btn.addEventListener(t, cancel));
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());   // no long-press menu
+    return btn;
+  }
+
+  // ---------- a simple dialog box; resolves true (yes) or false
+  function ask(text, yesId) {
+    return new Promise((resolve) => {
+      const close = (v) => { box.remove(); resolve(v); };
+      const box = el('div.modal', null, el('div.modal-card', null,
+        el('p.modal-text', null, text),
+        el('div.modal-buttons', null,
+          el('button.btn-big.secondary', { onclick: () => close(false) }, ph('cancel')),
+          el('button.btn-big.danger', { onclick: () => close(true) }, ph(yesId || 'yes')))));
+      document.body.appendChild(box);
+    });
+  }
+
+  // ---------- add or change a child: first name (optional) and an animal picture
+  function editChild(profile) {
+    return new Promise((resolve) => {
+      let avatar = profile ? profile.avatar : Object.keys(CONFIG.AVATARS)[Store.state.profiles.length % 8];
+      const input = el('input.name-input', { type: 'text', maxlength: 20, autocomplete: 'off', value: profile ? profile.name : '' });
+      const pics = Object.keys(CONFIG.AVATARS).map((k) => el('button.avatar-pick' + (k === avatar ? '.on' : ''), {
+        'aria-label': k,
+        onclick: (e) => { avatar = k; pics.forEach((b) => b.classList.toggle('on', b === e.currentTarget)); },
+      }, CONFIG.AVATARS[k]));
+      const close = (ok) => { box.remove(); resolve(ok ? { name: input.value, avatar } : null); };
+      const box = el('div.modal', null, el('div.modal-card', null,
+        el('label.field', null, ph('childName'), input),
+        el('div.field', null, ph('choosePic'), el('div.avatar-grid', null, pics)),
+        el('div.modal-buttons', null,
+          el('button.btn-big.secondary', { onclick: () => close(false) }, ph('cancel')),
+          el('button.btn-big', { onclick: () => close(true) }, ph('done')))));
+      document.body.appendChild(box);
+    });
+  }
+
+  // ---------- WhatsApp: the parent chooses to message us; the app sends nothing itself
+  function whatsAppNumber() {
+    const n = String(CONFIG.WHATSAPP_NUMBER || '');
+    return /^\d{8,15}$/.test(n) ? n : null;   // still the placeholder (94XXXXXXXXX) = not set
+  }
+  function openWhatsApp(info) {
+    const num = whatsAppNumber();
+    if (!num) { info.replaceChildren(ph('waNoNumber')); return; }
+    const url = 'https://wa.me/' + num + '?text=' + encodeURIComponent(CONFIG.WHATSAPP_MESSAGE || '');
+    // In the Android app the link goes to the WhatsApp app, or to the browser if WhatsApp is missing.
+    try { window.open(url, U.isNative() ? '_system' : '_blank'); } catch (e) { console.warn(e); }
+    // Always show the number too, in case nothing opened (no WhatsApp, no browser).
+    info.replaceChildren(ph('waFallback', { number: '+' + num }));
+  }
+
+  // ---------- the parent area screen
+  function screen(root, onClose) {
+    const draw = () => {
+      const s = Store.state;
+      const kids = s.profiles.map((p, i) => el('div.child-card', null,
+        el('span.child-avatar', null, avatarOf(p)),
+        el('span.child-name', null, nameOf(p, i)),
+        el('div.child-buttons', null,
+          el('button.small-btn', { onclick: async () => {
+            const r = await editChild(p); if (r) { Store.updateProfile(p.id, r); draw(); }
+          } }, ph('edit')),
+          el('button.small-btn', { onclick: async () => {
+            const name = nameOf(p, i);
+            if (await ask(ph('confirmReset', { name }), 'resetChild')) { Store.resetProgress(p.id); draw(); }
+          } }, ph('resetChild')),
+          s.profiles.length > 1 ? el('button.small-btn.warn', { onclick: async () => {
+            const name = nameOf(p, i);
+            if (await ask(ph('confirmRemove', { name }), 'removeChild')) { Store.removeProfile(p.id); draw(); }
+          } }, ph('removeChild')) : null)));
+      const canAdd = s.profiles.length < Store.maxProfiles();
+      const add = canAdd
+        ? el('button.btn-big.add-child', { onclick: async () => {
+          const r = await editChild(null); if (r) { Store.addProfile(r.name, r.avatar); draw(); }
+        } }, '+ ', ph('newChild'))
+        : el('p.note', null, ph('maxChildren', { n: Store.maxProfiles() }));
+
+      const seg = (key, value, options, apply) => el('div.seg', null, options.map((o) => el('button' + (o.v === value ? '.on' : ''), {
+        'aria-pressed': o.v === value ? 'true' : 'false',
+        onclick: () => { apply(o.v); draw(); },
+      }, ph(o.id))));
+      const info = el('p.note.wa-info');
+
+      root.replaceChildren(el('div.parent', null,
+        el('div.parent-top', null,
+          el('h1', null, ph('parentArea')),
+          el('button.btn-big.secondary.close', { onclick: onClose }, ph('close'))),
+        el('section.panel', null, el('h2', null, ph('children')), el('div.child-list', null, kids), add),
+        el('section.panel', null,
+          el('div.setting', null, el('h2', null, ph('sound')),
+            seg('sound', s.settings.sound !== false, [{ v: true, id: 'on' }, { v: false, id: 'off' }], (v) => {
+              Store.setSetting('sound', v); if (!v) Sound.stop();
+            })),
+          el('div.setting', null, el('h2', null, ph('tracing')),
+            seg('difficulty', Store.difficulty(), [{ v: 'easy', id: 'easy' }, { v: 'normal', id: 'normal' }], (v) => Store.setSetting('difficulty', v)))),
+        el('section.panel', null,
+          el('button.btn-big.whatsapp', { onclick: () => openWhatsApp(info) }, el('span.wa-icon', null, '✆'), ph('contactUs')),
+          el('p.note', null, ph('waNote')),
+          info),
+        el('section.panel', null,
+          el('h2', null, ph('about')),
+          el('p', null, CONFIG.APP_NAME + ' · ' + U.phrase('version').ta + ' / ' + U.phrase('version').en + ' ' + CONFIG.VERSION),
+          el('p.note', null, ph('privacyShort')))));
+    };
+    draw();
+  }
+
+  window.Parent = { lockButton, screen, ask, whatsAppNumber };
+})();
