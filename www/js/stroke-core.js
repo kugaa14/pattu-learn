@@ -23,12 +23,20 @@
     for (const run of runs) {
       if (run.length === 1) { if (!out.length) out.push(run[0].slice()); continue; }
       for (let i = 0; i < run.length - 1; i++) {
-        const p0 = run[i - 1] || run[i], p1 = run[i], p2 = run[i + 1], p3 = run[i + 2] || run[i + 1];
+        const p1 = run[i], p2 = run[i + 1];
+        // end points: mirror the neighbour, so the curve leaves/arrives straight
+        const p0 = run[i - 1] || [2 * p1[0] - p2[0], 2 * p1[1] - p2[1]];
+        const p3 = run[i + 2] || [2 * p2[0] - p1[0], 2 * p2[1] - p1[1]];
+        // centripetal Catmull-Rom: no overshoot or loops where short and long segments meet
+        const tj = (a, b) => Math.max(1e-4, Math.sqrt(dist(a, b)));
+        const t1 = tj(p0, p1), t2 = t1 + tj(p1, p2), t3 = t2 + tj(p2, p3);
         const n = Math.max(1, Math.ceil(dist(p1, p2) / step));
+        const lerp = (a, b, ta, tb, t) => { const u = (t - ta) / (tb - ta); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
         for (let k = i === 0 && out.length ? 1 : 0; k < n; k++) {
-          const t = k / n, t2 = t * t, t3 = t2 * t;
-          const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
-          out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+          const t = t1 + ((t2 - t1) * k) / n;
+          const A1 = lerp(p0, p1, 0, t1, t), A2 = lerp(p1, p2, t1, t2, t), A3 = lerp(p2, p3, t2, t3, t);
+          const B1 = lerp(A1, A2, 0, t2, t), B2 = lerp(A2, A3, t1, t3, t);
+          out.push(lerp(B1, B2, t1, t2, t));
         }
       }
       out.push(run[run.length - 1].slice());

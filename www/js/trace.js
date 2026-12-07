@@ -14,7 +14,8 @@
   const GRID_EM = 1.2;          // 100 grid units = 1.2 em (see strokes.js)
   const BASE = 70;              // baseline in grid units
   const BLINK_HZ = 1.5;         // never faster than 3 flashes a second
-  const STEM = 11.6;            // stem width of the bold fonts in grid units (colour fill width)
+  const STEM = 11.6;            // stem width of the bold fonts in grid units
+  const INK = 0.38;             // the child's line (and the demo line) is this part of STEM wide
 
   function font(script, px) {
     return script === 'ta' ? `700 ${px}px "Noto Sans Tamil"` : `700 ${px}px "Andika"`;
@@ -82,6 +83,17 @@
     fitted[key] = { raw, out };
     return out;
   }
+  function simplify(pts, eps) {   // Ramer-Douglas-Peucker
+    if (pts.length < 3) return pts.slice();
+    const a = pts[0], b = pts[pts.length - 1], L = StrokeCore.dist(a, b) || 1e-9;
+    let bi = 0, bd = 0;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const p = pts[i], d = Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / L;
+      if (d > bd) { bd = d; bi = i; }
+    }
+    if (bd <= eps) return [a, b];
+    return simplify(pts.slice(0, bi + 1), eps).slice(0, -1).concat(simplify(pts.slice(bi), eps));
+  }
   function fitOne(stroke, m) {
     const { D, W, H, box } = m;
     const R = Math.round(STEM * 0.75 * FIT_K);       // how far a point may move (mask px)
@@ -122,12 +134,20 @@
     const median = (v) => { const s2 = v.slice().sort((x, y) => x - y); return s2[s2.length >> 1]; };
     const mean = (v) => v.reduce((x, y) => x + y, 0) / v.length;
     const moves = filt(filt(off, 5, median), 3, mean);
-    const sm = src.map((p, i) => {
-      if (isCorner.has(p[0] + ',' + p[1])) return snap(p, Math.round(R * 0.8));  // sharp corner: corner of the centre lines
-      return [p[0] + moves[i][0], p[1] + moves[i][1]];
-    });
-    const pts = [sm[0]];
-    for (let i = 1; i < sm.length; i++) if (StrokeCore.dist(sm[i], pts[pts.length - 1]) >= 1 || i === sm.length - 1) pts.push(sm[i]);
+    const corner = src.map((p) => isCorner.has(p[0] + ',' + p[1]));
+    const sm = src.map((p, i) => corner[i] ? snap(p, Math.round(R * 0.8))   // sharp corner: corner of the centre lines
+      : [p[0] + moves[i][0], p[1] + moves[i][1]]);
+    // 3. keep only the points that matter (removes pixel wiggles; the app smooths between them),
+    //    sharp corners are kept twice so they stay sharp
+    const pts = [];
+    let from = 0;
+    for (let i = 1; i < sm.length; i++) if (corner[i] || i === sm.length - 1) {
+      const part = simplify(sm.slice(from, i + 1), 0.35);
+      if (pts.length) part.shift();
+      pts.push(...part);
+      if (corner[i] && i < sm.length - 1) pts.push(sm[i].slice());
+      from = i;
+    }
     return pts.length > 1 ? pts : stroke;
   }
 
@@ -190,8 +210,11 @@
     t.strokes.forEach((st, i) => { if (i >= t.idx && !st.dot) { this.path(ctx, st, 0, Math.max(0, st.len - k * 0)); ctx.stroke(); } });
     ctx.restore();
     t.strokes.forEach((st, i) => { if (i >= t.idx && !st.dot) this.arrow(ctx, st, st.len, 'rgba(27,47,107,0.7)', Math.max(7, k * 2.6)); });
-    // numbered start dots (the current one is drawn blinking on the fx layer)
-    t.strokes.forEach((st, i) => { if (i > t.idx) this.badge(ctx, st.start, i + 1, CONFIG.colors.ink); });
+    // the numbered start dots are drawn on the fx layer (drawBadges), above the child's line
+  };
+  // Numbered start dots of strokes from `from` on (the first one in `color`), above the ink.
+  StrokeTarget.prototype.drawBadges = function (ctx, from, color) {
+    this.tracer.strokes.forEach((st, i) => { if (i >= from) this.badge(ctx, st.start, i + 1, i === from && color ? color : CONFIG.colors.ink); });
   };
   StrokeTarget.prototype.arrow = function (ctx, st, s, color, size) {
     const { p, dir } = StrokeCore.pointAt(st, s);
@@ -374,10 +397,15 @@
     this.targets.forEach((t, i) => t.drawTrack(ctx, i === this.active ? 'active' : (t.isDone && t.isDone()) ? 'done' : 'todo', this.opts.color));
   };
   Slate.prototype.frame = function (time) {
+    if (this.needClip) { this.needClip = false; this.clipProgress(); }
     const ctx = this.cv.fx.getContext('2d');
     ctx.clearRect(0, 0, this.w, this.h);
     const t = this.targets[this.active];
-    if (t && !this.opts.demo && !this.finished) t.drawFx(ctx, time, this.opts.color, this.finger);
+    if (t && !this.opts.demo && !this.finished) { t.drawBadges(ctx, t.tracer.idx + 1); t.drawFx(ctx, time, this.opts.color, this.finger); }
+    if (this.opts.demo) {   // before the demo starts every start dot shows; during it, the ones still to come
+      const dt = this.demoTarget || this.targets.find((x) => x.drawBadges && x.tracer);
+      if (dt) dt.drawBadges(ctx, this.demoTarget ? this.demoFrom : 0, this.opts.color);
+    }
     if (this.opts.demo && this.demoDot) {
       ctx.beginPath(); ctx.arc(this.demoDot.x, this.demoDot.y, this.demoDot.r, 0, Math.PI * 2);
       ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = this.opts.color; ctx.stroke();
@@ -459,10 +487,10 @@
   Slate.prototype.handle = function (t, r, a, b) {
     // The child's own line: grey underneath, and the same line in colour clipped to the letter,
     // so it is coloured inside the letter and grey only where it goes outside.
-    const seg = { a, b, w: r.free ? t.brush : Math.max(5, STEM * (t.k || 1) * 0.38) };
+    const seg = { a, b, w: r.free ? t.brush : Math.max(5, STEM * (t.k || 1) * INK) };
     if (t.segs) t.segs.push(seg);
     this.drawSeg(seg);
-    this.clipProgress();
+    this.needClip = true;   // trimmed to the letters once per frame (frame()), not on every finger move
     if (r.hint) this.hint(t, r);
     if (r.strokeDone) { Sound.fx.pop(); this.drawTracks(); }
     if (r.letterDone) { this.targetDone(); return true; }
@@ -530,13 +558,9 @@
     const tr = t.tracer, speed = 70;   // grid units per second
     let i = 0, s = 0, last = null, pause = 0.5;
     const tw = t.cfg.trackWidth * t.k;
-    // show every numbered start dot
-    const showBadges = () => {
-      const ctx = this.cv.track.getContext('2d');
-      tr.strokes.forEach((st, n) => { if (n >= i) t.badge(ctx, st.start, n + 1, n === i ? this.opts.color : CONFIG.colors.ink); });
-    };
+    // every numbered start dot still to come is shown (drawn by frame() above the line)
+    this.demoTarget = t; this.demoFrom = 0;
     t.drawTrack(this.cv.track.getContext('2d'), 'active', this.opts.color);
-    showBadges();
     const step = (now) => {
       if (!this.alive) return;
       const dt = last == null ? 0 : Math.min(0.12, (now - last) / 1000); last = now;   // keeps speed on slow phones
@@ -545,17 +569,16 @@
         const st = tr.strokes[i];
         const s0 = s;
         s = st.dot ? st.len : Math.min(st.len, s + speed * dt);
-        ink.lineCap = 'round'; ink.lineJoin = 'round'; ink.lineWidth = STEM * t.k * 1.2; ink.strokeStyle = this.opts.color;
-        t.path(ink, st, s0, Math.max(s, s0 + 0.01)); ink.stroke();
-        this.clipProgress();
+        ink.lineCap = 'round'; ink.lineJoin = 'round'; ink.lineWidth = Math.max(5, STEM * t.k * INK); ink.strokeStyle = this.opts.color;
+        t.path(ink, st, s0, Math.max(s, s0 + 0.01)); ink.stroke();   // thin centre line: stays inside, no clipping
         const p = StrokeCore.pointAt(st, s).p;
-        this.demoDot = { x: t.X(p), y: t.Y(p), r: Math.max(9, tw * 0.45) };
+        this.demoDot = { x: t.X(p), y: t.Y(p), r: Math.max(8, tw * 0.3) };
         if (s >= st.len) {
           Sound.fx.tick();
           i++; s = 0; pause = 0.45;
           this.drawTracks(); t.drawTrack(this.cv.track.getContext('2d'), 'active', this.opts.color);
+          this.demoFrom = i;
           if (i >= tr.strokes.length) { this.demoDot = null; onEnd && onEnd(); return; }
-          showBadges();
         }
       }
       this.demoRaf = requestAnimationFrame(step);

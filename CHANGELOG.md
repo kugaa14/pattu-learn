@@ -10,6 +10,11 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
   70% and every stroke and dot of the letter is drawn; stars come from the match (90% = 3, 80% = 2).
   A whole letter's worth of scribble that does not match says the percentage and "try again".
 - Following the dots: stars as before, but never more than the match deserves.
+- Smoother paths and dot movement in every letter: curves use centripetal Catmull-Rom (no bulge where a
+  short and a long segment meet, e.g. the bend at the bottom of ஊ); the fitted centre line drops pixel
+  wiggles (only the points that matter are kept). The Watch demo draws the same thin line as the child,
+  without per-frame clipping (smoother on cheap phones); the child's line is clipped once per frame.
+- Numbered start dots are drawn above the coloured line, so the line never hides a number.
 - The child's line is thinner (about a third of the letter's stroke), so touching the start dot makes a
   small dot where the finger is, not a big blob.
 - When the finger is lifted mid-stroke, the "carry on here" point is a small white ring with a smaller glow,
