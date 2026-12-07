@@ -71,7 +71,7 @@ Phase 2: guided tracing with stroke order (fixes "finished before it was traced"
 - Stroke data for 31 Tamil letters (12 vowels, ஃ, 18 consonants) converted from the tracing PDFs' data;
   English A–Z capitals and numbers 0–9 in school print order. ஃ's dots are tapped.
 - Word tracing: only letters the child has learned are traced; the others are grey.
-- Word tracing on every screen: the word at the top, one big letter to trace below, one at a time.
+- Word tracing on every screen: one box with the word at its top and one big letter to trace below.
 - Lesson end screen: the stars sit above the letter (they covered it on phones); fits a sideways phone.
 - Back button (‹) in lessons: goes to the previous step.
 - Letter and word sounds no longer pop up as text over the screen when no voice is available.

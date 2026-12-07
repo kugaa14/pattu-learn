@@ -33,12 +33,15 @@ registerActivity('traceWord', (function () {
       };
 
       // Tamil words are split into whole letters (e.g. ம் with its dot, மா); English letter by letter.
+      // one box: the word at the top, the big letter to trace below it
+      const box = U.el('div.word-box');
       const area = U.el('div.slate-area');
-      screen.appendChild(area);
+      box.appendChild(area);
+      screen.appendChild(box);
       const strip = U.el('div.word-strip', { class: 'word-strip script-' + item.script });
       const cells = gs.map((g, i) => U.el('span', { class: traced[i] ? 'todo' : 'skip' }, g));
       strip.append(...cells);
-      screen.insertBefore(strip, area);
+      box.insertBefore(strip, area);
       const order = gs.map((g, i) => i).filter((i) => traced[i]);
       const results = [];
       const next = (n) => {
