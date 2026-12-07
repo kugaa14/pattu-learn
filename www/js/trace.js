@@ -272,7 +272,7 @@
     ctx.beginPath(); ctx.moveTo(size * 0.6, 0); ctx.lineTo(-size * 0.5, -size * 0.55); ctx.lineTo(-size * 0.5, size * 0.55); ctx.closePath();
     ctx.fillStyle = color; ctx.fill(); ctx.restore();
   };
-  StrokeTarget.prototype.badgeR = function () { return Math.max(13, this.cfg.trackWidth * this.k * 0.55); };
+  StrokeTarget.prototype.badgeR = function () { return Math.max(10, this.cfg.trackWidth * this.k * 0.55); };
   StrokeTarget.prototype.badge = function (ctx, g, n, color, scale) {
     const r = this.badgeR() * (scale || 1), x = this.X(g), y = this.Y(g);
     ctx.beginPath(); ctx.arc(x, y, r + 2.5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
@@ -443,6 +443,18 @@
   Slate.prototype.drawTracks = function () {
     const ctx = this.cv.track.getContext('2d');
     ctx.clearRect(0, 0, this.w, this.h);
+    // in a word: a soft box behind the letter to trace now
+    const cur = this.targets[this.active];
+    if (cur && this.targets.length > 1 && cur.px) {
+      const adv = cur.advance(ctx, cur.px), pad = cur.px * 0.08;
+      ctx.save();
+      ctx.globalAlpha = 0.16; ctx.fillStyle = this.opts.color;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(cur.penX - pad, cur.base - cur.px * 1.02, adv + pad * 2, cur.px * 1.36, cur.px * 0.12);
+      else ctx.rect(cur.penX - pad, cur.base - cur.px * 1.02, adv + pad * 2, cur.px * 1.36);
+      ctx.fill();
+      ctx.restore();
+    }
     this.targets.forEach((t, i) => t.drawTrack(ctx, i === this.active ? 'active' : (t.isDone && t.isDone()) ? 'done' : 'todo', this.opts.color));
   };
   Slate.prototype.frame = function (time) {

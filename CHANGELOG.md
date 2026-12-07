@@ -2,6 +2,17 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.3.0 (versionCode 6) - 2026-12-07
+Phase 3: the 5-step flow for the Tamil vowels.
+- New flat colour pictures in one style for all 12 vowel words: அம்மா (mother), ஆடு (goat), இலை (leaf),
+  ஈ (fly), உப்பு (salt), ஊசி (needle), எலி (mouse), ஏணி (ladder), ஐந்து (an open hand, five fingers),
+  ஒட்டகம் (camel), ஓடம் (sailing boat), ஔவை (an old woman with a walking stick).
+  The goat, leaf and boat replace the old black-and-white drawings (English Goat and number 7 use them too).
+- Trace the word: a soft coloured box shows which letter to trace now.
+- Find the picture: the round dots sit under the instruction (the Next button covered them); the spoken
+  instruction no longer also pops up as a text bubble over the same words.
+- Smaller numbered dots on small letters (word tracing on a phone).
+
 ## 0.2.3 (versionCode 5) - 2026-12-07
 - Shape match: after tracing, the child's own drawing is compared with the letter and the result shows a
   percentage ("பொருத்தம் 87% / Match 87%"). Size and position do not matter: a big ஆ, a small one or one

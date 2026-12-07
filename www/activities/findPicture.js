@@ -16,10 +16,10 @@ registerActivity('findPicture', (function () {
       const rounds = options.rounds || CONFIG.games.findPictureRounds;
       const nChoices = options.choices || CONFIG.games.findPictureChoices;
       const p = U.phrase('findPicture', { letter: item.letter, key: item.key, section: item.section.id });
-      const ask = U.el('button.instruction.ask', { onclick: () => Sound.say(p) }, U.bi(p.ta, p.en));
+      const ask = U.el('button.instruction.ask', { onclick: () => Sound.say(p, { show: false }) }, U.bi(p.ta, p.en));
       const roundDots = U.el('div.round-dots');
       const grid = U.el('div.choices');
-      screen.append(ask, grid, roundDots);
+      screen.append(ask, roundDots, grid);   // round dots at the top: the Next button covers the bottom
       let round = 0;
       const play = () => {
         roundDots.replaceChildren(...Array.from({ length: rounds }, (_, i) => U.el('span.dot' + (i < round ? '.done' : i === round ? '.now' : ''))));
@@ -42,7 +42,7 @@ registerActivity('findPicture', (function () {
           });
           return b;
         }));
-        Sound.say(p);
+        Sound.say(p, { show: false });   // the words are already on screen
       };
       t.after(300, play);
     },

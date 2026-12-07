@@ -28,6 +28,10 @@ Then run `npm run checklist` to add the new recordings to `audio-recording-check
 Put the new file (SVG is best; PNG also works, keep it under 100 KB) in `www/images/pictures/` and write
 its name in the item's `picture:` in `content.js`.
 
+The pictures for the Tamil vowels share one style, so new ones should match it: a square `viewBox="0 0 120 120"`,
+flat colours, a dark outline (`#2B2240`, 3 wide, round corners), no text inside the picture, a white or
+transparent background. Open one of them (for example `mother.svg`) in a text editor and copy its style.
+
 ## Change or add a recording
 Record an MP3 and save it with the name shown in `audio-recording-checklist.csv`, for example
 `www/audio/tamil/aa.mp3` (the letter ஆ) or `www/audio/tamil/word-aa.mp3` (the word ஆடு).

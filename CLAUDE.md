@@ -148,7 +148,8 @@ Bump `versionCode`/`versionName` and `CONFIG.VERSION`/`package.json` version for
 1. Restructure, storage, lesson player, flow.js, fonts, docs, git. **Done (0.1.0)**
 2. Stroke engine + `tools/stroke-maker.html`, Tamil stroke data from `reference/`. **Done (0.2.0)**
    (also English A–Z capitals and 0–9 strokes, lesson back button, word tracing of learned letters only)
-3. Full 5-step flow for Tamil vowels (guided tracing, flat SVG pictures).
+3. Full 5-step flow for Tamil vowels (guided tracing, flat SVG pictures). **Done (0.3.0)**
+   (also: shape-match percentage, centre lines fitted to the font)
 4. Profiles, parent area, WhatsApp, PRIVACY.md.
 5. English (A–Z, a–z) and numbers in the same flow.
 6. Android: Capacitor, icon, splash, offline test, signed .aab.
