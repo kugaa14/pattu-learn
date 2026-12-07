@@ -8,7 +8,8 @@ Tracing lines that left parts of a letter out, checked on every letter.
   the font; they now run all the way round.
 - Small a, d, g, q: the bowl is a full circle, so the top next to the stem is traced too.
 - Lexend shapes: 3 has a flat top (bar, slant, bowl); W's middle goes up to the top.
-- The English line now runs down the middle of Lexend's wider strokes (it could sit off to one side).
+- The dashed line is now exactly in the middle between the two outline edges, as a smooth curve (it used to
+  wobble in thick round parts, e.g. the bowl of a). Where two parts join, it keeps the shape of the stroke data.
 - Tamil க, ங, த: short strokes had been turned into tap-dots by the one-time generator; they are strokes again
   (taken from the reference data). Only ஃ keeps its three dots.
 - Checked every letter (all 93): the middle of the letter is covered, the line stays on the letter, and a

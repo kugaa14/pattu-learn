@@ -123,27 +123,56 @@
     const cs = corners(stroke), isCorner = new Set();
     for (let i = 1; i < cs.length; i++) if (cs[i][0] === cs[i - 1][0] && cs[i][1] === cs[i - 1][1]) isCorner.add(cs[i][0] + ',' + cs[i][1]);
     const src = StrokeCore.smooth(cs, 1.2), n = src.length;
-    // 1. how far to move each point sideways (across the path) to reach the middle of the letter
+    const loop = n > 8 && StrokeCore.dist(src[0], src[n - 1]) < 1.5;   // closed bowl (O, o, 0): smooth all round
+    // 1. the middle of the letter: look across the path (along the normal) for the two outline edges and take
+    //    the point halfway between them. Where the edges are much further apart than one stroke (a join, e.g.
+    //    the bowl of a running into its stem), the middle is unknown there and the neighbours decide.
+    const SCAN = Math.round(CAP * 2.4), WIDE = CAP * 2.7;
+    const inside = (p, nx, ny, o) => depth(Math.round((p[0] - box.x0) * FIT_K + o * nx), Math.round((p[1] - box.y0) * FIT_K + o * ny)) > 0;
+    const along = [0];   // distance along the path (the rounded stroke ends give no true middle)
+    for (let i = 1; i < n; i++) along.push(along[i - 1] + StrokeCore.dist(src[i - 1], src[i]));
+    const endGap = loop ? -1 : CAP / FIT_K;
     const off = src.map((p, i) => {
+      if (along[i] < endGap || along[n - 1] - along[i] < endGap) return null;
       const a = src[Math.max(0, i - 1)], b = src[Math.min(n - 1, i + 1)];
       const L = StrokeCore.dist(a, b) || 1, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L;
-      let best = 0, bestScore = -1;
-      for (let o = -R; o <= R; o++) {
-        const v = depth(Math.round((p[0] - box.x0) * FIT_K + o * nx), Math.round((p[1] - box.y0) * FIT_K + o * ny));
-        if (!v) continue;
-        const score = Math.min(v, CAP) - 0.12 * Math.abs(o);   // wide places: far enough from every edge is enough
-        if (score > bestScore) { bestScore = score; best = o; }
-      }
-      return [(best * nx) / FIT_K, (best * ny) / FIT_K];
+      let c = null;                                   // nearest inside point along the normal
+      for (let o = 0; o <= R && c === null; o++) { if (inside(p, nx, ny, o)) c = o; else if (inside(p, nx, ny, -o)) c = -o; }
+      if (c === null) return null;
+      let lo = c, hi = c;
+      while (hi - c < SCAN && inside(p, nx, ny, hi + 1)) hi++;
+      while (c - lo < SCAN && inside(p, nx, ny, lo - 1)) lo--;
+      if (hi - lo > WIDE || hi - c >= SCAN || c - lo >= SCAN) return null;   // keeps the stroke data's place
+      const mid = (lo + hi) / 2;
+      return [(mid * nx) / FIT_K, (mid * ny) / FIT_K];
     });
-    // 2. smooth the moves (median, then average) so joins between letter parts make no kinks
+    // unknown places: straight between the known ones on both sides (or the nearest known one)
+    const known = off.map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
+    if (!known.length) off.fill([0, 0]);
+    else {
+      const fixed = off.slice();
+      for (let i = 0; i < n; i++) if (!off[i]) {
+        let p = null, q = null;                     // known neighbours before and after
+        for (const k of known) { if (k < i) p = k; else { q = k; break; } }
+        if (loop) { if (p === null) p = known[known.length - 1] - n; if (q === null) q = known[0] + n; }
+        if (p === null) { fixed[i] = off[q].slice(); continue; }
+        if (q === null) { fixed[i] = off[p].slice(); continue; }
+        const P = off[(p + n) % n], Q = off[q % n], t = (i - p) / (q - p);
+        fixed[i] = [P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t];
+      }
+      off.splice(0, n, ...fixed);
+    }
+    // 2. smooth the moves (median, then average) so the line is a smooth curve without kinks
     const filt = (arr, r, f) => arr.map((_, i) => {
-      const w = arr.slice(Math.max(0, i - r), Math.min(arr.length, i + r + 1));
+      const w = [];
+      for (let k = i - r; k <= i + r; k++) {
+        if (loop) w.push(arr[((k % n) + n) % n]); else if (k >= 0 && k < n) w.push(arr[k]);
+      }
       return [f(w.map((v) => v[0])), f(w.map((v) => v[1]))];
     });
     const median = (v) => { const s2 = v.slice().sort((x, y) => x - y); return s2[s2.length >> 1]; };
     const mean = (v) => v.reduce((x, y) => x + y, 0) / v.length;
-    const moves = filt(filt(off, 5, median), 3, mean);
+    const moves = filt(filt(filt(off, 4, median), 5, mean), 5, mean);
     const corner = src.map((p) => isCorner.has(p[0] + ',' + p[1]));
     const sm = src.map((p, i) => [p[0] + moves[i][0], p[1] + moves[i][1]]);
     // a sharp corner goes where the two (centred) sides meet when extended
