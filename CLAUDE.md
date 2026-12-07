@@ -89,6 +89,9 @@ and add a case to `tests/storage-migrate.js`. Never delete old progress.
 - `STROKES[letter] = [stroke, ...]` in writing order; stroke = points `[x, y]` start→end; one point = a dot
   (tap it); a repeated point = sharp corner. Same grid as the font (1 unit = 12 font units at size 1000,
   x from the pen position, baseline y = 70), so a traced letter lines up with the font in a word.
+- On screen the paths are fitted to the font (`fitStrokes` in trace.js): each point moves sideways onto the
+  middle of the glyph, sharp turns (> 55°) become corners. So strokes.js only needs the right order,
+  direction, start and end; small position errors are corrected. The tracer uses the fitted paths.
 - Tamil came from `reference/stroke_data.json` (the data behind the Tamil tracing PDFs in `reference/`).
   English capitals and digits were written by hand in `tools/make-strokes.js`, fitted to Andika Bold.
   Fix single letters with `tools/stroke-maker.html` and paste into `strokes.js`; do not re-run make-strokes.

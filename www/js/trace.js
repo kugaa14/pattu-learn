@@ -21,10 +21,120 @@
   }
   const hasStrokes = (ch) => !!(window.STROKES && STROKES[ch]);
 
+  // ---------- Fit the stroke data to the font
+  // The stroke data gives the order, direction and rough path. The dashed line must run down the middle of
+  // the font letter, so each path is pulled onto the centre line of the glyph: draw the glyph once into a
+  // small mask, measure how far each inside pixel is from the edge, and move every path point to the
+  // "deepest" pixel nearby. Straight stems stay straight and corners become sharp like the font.
+  const fitted = {};
+  const FIT_K = 4;                                  // mask pixels per grid unit
+  function corners(points) {                        // repeat points where the path turns sharply (> 55°)
+    const out = [points[0]];
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1], b = points[i], c = points[i + 1];
+      out.push(b);
+      if (!c || (a[0] === b[0] && a[1] === b[1]) || (b[0] === c[0] && b[1] === c[1])) continue;
+      const t1 = Math.atan2(b[1] - a[1], b[0] - a[0]), t2 = Math.atan2(c[1] - b[1], c[0] - b[0]);
+      let d = Math.abs(t2 - t1); if (d > Math.PI) d = 2 * Math.PI - d;
+      if (d > 0.96) out.push(b);
+    }
+    return out;
+  }
+  function distanceMap(letter, script, box) {
+    const W = Math.ceil((box.x1 - box.x0) * FIT_K), H = Math.ceil((box.y1 - box.y0) * FIT_K);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    const px = (100 * FIT_K) / GRID_EM;
+    g.font = font(script, px); g.fillStyle = '#000';
+    g.fillText(letter, -box.x0 * FIT_K, (BASE - box.y0) * FIT_K);
+    const a = g.getImageData(0, 0, W, H).data;
+    const D = new Float32Array(W * H), INF = 1e9;
+    for (let i = 0; i < W * H; i++) D[i] = a[i * 4 + 3] > 127 ? INF : 0;
+    // two-pass chamfer distance (in mask pixels)
+    const s2 = Math.SQRT2;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x; if (!D[i]) continue;
+      let v = D[i];
+      if (x > 0) v = Math.min(v, D[i - 1] + 1);
+      if (y > 0) { v = Math.min(v, D[i - W] + 1); if (x > 0) v = Math.min(v, D[i - W - 1] + s2); if (x < W - 1) v = Math.min(v, D[i - W + 1] + s2); }
+      D[i] = v === INF ? 1 : v;
+    }
+    for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) {
+      const i = y * W + x; if (!D[i]) continue;
+      let v = D[i];
+      if (x < W - 1) v = Math.min(v, D[i + 1] + 1);
+      if (y < H - 1) { v = Math.min(v, D[i + W] + 1); if (x < W - 1) v = Math.min(v, D[i + W + 1] + s2); if (x > 0) v = Math.min(v, D[i + W - 1] + s2); }
+      D[i] = v;
+    }
+    let filled = 0; for (let i = 0; i < W * H; i++) if (D[i]) filled++;
+    return filled > 20 ? { D, W, H, box } : null;
+  }
+  function fitStrokes(letter, script) {
+    const key = script + letter;
+    const raw = STROKES[letter];
+    if (fitted[key] && fitted[key].raw === raw) return fitted[key].out;
+    let out = raw;
+    try {
+      const b = StrokeCore.bbox(raw), pad = 12;
+      const m = distanceMap(letter, script, { x0: b.x0 - pad, y0: b.y0 - pad, x1: b.x1 + pad, y1: b.y1 + pad });
+      if (m) out = raw.map((s) => fitOne(s, m));
+    } catch (e) { out = raw; }
+    fitted[key] = { raw, out };
+    return out;
+  }
+  function fitOne(stroke, m) {
+    const { D, W, H, box } = m;
+    const R = Math.round(STEM * 0.75 * FIT_K);       // how far a point may move (mask px)
+    const depth = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : D[y * W + x]);
+    const snap = (p, reach) => {
+      const cx = Math.round((p[0] - box.x0) * FIT_K), cy = Math.round((p[1] - box.y0) * FIT_K);
+      let best = null, bestScore = -1;
+      for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) {
+        const d2 = dx * dx + dy * dy; if (d2 > reach * reach) continue;
+        const v = depth(cx + dx, cy + dy); if (!v) continue;
+        const score = v - 0.12 * Math.sqrt(d2);
+        if (score > bestScore) { bestScore = score; best = [cx + dx, cy + dy]; }
+      }
+      return best ? [best[0] / FIT_K + box.x0, best[1] / FIT_K + box.y0] : p.slice();
+    };
+    if (stroke.length === 1) return [snap(stroke[0], R)];
+    const cs = corners(stroke), isCorner = new Set();
+    for (let i = 1; i < cs.length; i++) if (cs[i][0] === cs[i - 1][0] && cs[i][1] === cs[i - 1][1]) isCorner.add(cs[i][0] + ',' + cs[i][1]);
+    const src = StrokeCore.smooth(cs, 1.2), n = src.length;
+    // 1. how far to move each point sideways (across the path) to reach the middle of the letter
+    const off = src.map((p, i) => {
+      const a = src[Math.max(0, i - 1)], b = src[Math.min(n - 1, i + 1)];
+      const L = StrokeCore.dist(a, b) || 1, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L;
+      let best = 0, bestScore = -1;
+      for (let o = -R; o <= R; o++) {
+        const v = depth(Math.round((p[0] - box.x0) * FIT_K + o * nx), Math.round((p[1] - box.y0) * FIT_K + o * ny));
+        if (!v) continue;
+        const score = v - 0.12 * Math.abs(o);
+        if (score > bestScore) { bestScore = score; best = o; }
+      }
+      return [(best * nx) / FIT_K, (best * ny) / FIT_K];
+    });
+    // 2. smooth the moves (median, then average) so joins between letter parts make no kinks
+    const filt = (arr, r, f) => arr.map((_, i) => {
+      const w = arr.slice(Math.max(0, i - r), Math.min(arr.length, i + r + 1));
+      return [f(w.map((v) => v[0])), f(w.map((v) => v[1]))];
+    });
+    const median = (v) => { const s2 = v.slice().sort((x, y) => x - y); return s2[s2.length >> 1]; };
+    const mean = (v) => v.reduce((x, y) => x + y, 0) / v.length;
+    const moves = filt(filt(off, 5, median), 3, mean);
+    const sm = src.map((p, i) => {
+      if (isCorner.has(p[0] + ',' + p[1])) return snap(p, Math.round(R * 0.8));  // sharp corner: corner of the centre lines
+      return [p[0] + moves[i][0], p[1] + moves[i][1]];
+    });
+    const pts = [sm[0]];
+    for (let i = 1; i < sm.length; i++) if (StrokeCore.dist(sm[i], pts[pts.length - 1]) >= 1 || i === sm.length - 1) pts.push(sm[i]);
+    return pts.length > 1 ? pts : stroke;
+  }
+
   // ---------- StrokeTarget
   function StrokeTarget(letter, script) {
     this.text = letter; this.script = script; this.traceable = true;
-    this.data = STROKES[letter];
+    this.data = fitStrokes(letter, script);
     this.bbox = StrokeCore.bbox(this.data);
   }
   StrokeTarget.prototype.reset = function (cfg) {
@@ -420,5 +530,5 @@
     for (const t of targets) { const a = t.advance(ctx, px); t.place(ctx, x, base, px); x += a; }
   }
 
-  window.Trace = { font, hasStrokes, StrokeTarget, TextTarget, FreeTarget, targetFor, Slate, layoutLetter, layoutRow };
+  window.Trace = { font, hasStrokes, fitStrokes, StrokeTarget, TextTarget, FreeTarget, targetFor, Slate, layoutLetter, layoutRow };
 })();

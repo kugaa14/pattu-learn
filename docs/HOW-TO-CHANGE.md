@@ -67,6 +67,10 @@ Change the words between the quotes. **Always use the respectful form (-ங்�
 4. Copy the line from the box under the letter into `www/data/strokes.js`, replacing that letter's line.
 5. Run `npm test`.
 
+You do not need to draw exactly in the middle of the letter: the app moves the dashed line onto the
+middle of the font letter by itself. What matters is the order, the direction, and where each stroke
+starts and ends.
+
 ## Which letters are traced in a word
 When a child traces a word, only the letters they have already learned are traced (the letter of this
 lesson, and letters they finished before in the same section). The other letters are shown in grey.

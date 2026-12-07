@@ -2,6 +2,12 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.2.2 (versionCode 4) - 2026-12-07
+- The dashed line now runs down the middle of the font letter, with sharp corners where the font has them
+  (e.g. ஈ). The app fits the stroke data to the font glyph when a letter is shown (`fitStrokes` in trace.js);
+  order, start points and directions still come from strokes.js.
+- Find the picture: the three cards fit on a narrow phone (the ஆடு picture was squeezed to a dot).
+
 ## 0.2.1 (versionCode 3) - 2026-12-07
 - The tracing track is now the real letter from the font (Noto Sans Tamil / Andika), with smooth edges,
   exactly like the printed tracing pages; the dashed line, numbers and arrows sit on top.
