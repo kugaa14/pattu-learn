@@ -3,9 +3,9 @@
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
 ## 0.3.0 (versionCode 6) - 2026-12-07
+Phase 3: the 5-step flow for the Tamil vowels.
 - Shape match switched off for now (`CONFIG.match.on`): no percentage after tracing; letters finish by
   following the dots; stars from the tracing rules. A better matching method will come later.
-Phase 3: the 5-step flow for the Tamil vowels.
 - New flat colour pictures in one style for all 12 vowel words: அம்மா (mother), ஆடு (goat), இலை (leaf),
   ஈ (fly), உப்பு (salt), ஊசி (needle), எலி (mouse), ஏணி (ladder), ஐந்து (an open hand, five fingers),
   ஒட்டகம் (camel), ஓடம் (sailing boat), ஔவை (an old woman with a walking stick).
