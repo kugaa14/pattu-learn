@@ -510,7 +510,7 @@
     const t = this.targets[this.active];
     if (!t || this.finished) return;
     t.onUp();
-    if (!t.isDone() && t.drawn) this.checkShape(t);
+    if (!t.isDone() && t.drawn && (CONFIG.match || {}).on) this.checkShape(t);
     if (t.isDone()) this.targetDone();
   };
   // The child drew without following the dots: if the drawing looks like the letter, the letter is done;
@@ -590,7 +590,7 @@
       let m = 0, d = 0, o = 0, sum = 0, n = 0, free = false;
       for (const t of this.targets) if (t.traceable) {
         const s = t.stats(); m += s.mistakes; d += s.drawLen; o += s.offLen;
-        if (t.match) { sum += t.freeMatch != null ? t.freeMatch : t.match(); n++; if (t.freeMatch != null) free = true; }
+        if (t.match && (CONFIG.match || {}).on) { sum += t.freeMatch != null ? t.freeMatch : t.match(); n++; if (t.freeMatch != null) free = true; }
       }
       const off = d ? o / d : 0;
       const match = n ? Math.round(sum / n) : null;

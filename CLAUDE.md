@@ -100,6 +100,8 @@ and add a case to `tests/storage-migrate.js`. Never delete old progress.
   the end of the current stroke = "otherEnd" hint (+1 mistake); touching a later stroke's start =
   "wrongOrder" (+1 mistake); elsewhere = "startAtDot" (no mistake); going far off = "stayOnLine"
   (+1 mistake per wander). Stars from `CONFIG.stars` (never 0).
+- Shape match: **OFF for now** (`CONFIG.match.on = false`; needs a better method). While off: no percentage,
+  no free finish, no "try again" restart, stars from the tracer rules only. When on:
 - Shape match (`StrokeCore.shapeScore`, `CONFIG.match`): the child's drawing and the letter are both scaled
   into the same box (so size/position do not matter), then recall (letter drawn) and precision (drawing on
   the letter) give a 0–100 score, cut down for scribbles (far more line than the letter). Shown after

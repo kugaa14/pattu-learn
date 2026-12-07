@@ -50,7 +50,9 @@ window.CONFIG = {
   // Shape match: the child's drawing is compared with the letter (size and position do not matter)
   // and gets a percentage. Shown after tracing. A child who draws the whole letter well without
   // following the dots still finishes the letter if the match is at least `pass`.
+  // OFF for now (on: false): no percentage, letters finish only by following the dots.
   match: {
+    on: false,                // true = use the shape match
     tolerance: 0.05,          // how close counts as "on the letter" (part of the letter's size; bigger = easier)
     pass: 70,                 // % needed to finish a letter drawn freely
     stars3: 90,               // % for 3 stars (free drawing), 80 for 2, otherwise 1

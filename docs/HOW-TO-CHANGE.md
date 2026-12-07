@@ -76,6 +76,10 @@ middle of the font letter by itself. What matters is the order, the direction, a
 starts and ends.
 
 ## The match percentage
+**Switched off for now** (`on: false` in `www/data/config.js`, `match`): it is not accurate enough yet.
+While it is off, no percentage is shown and a letter is finished only by following the dots.
+Put `on: true` to use it again.
+
 After tracing, the child sees how well their drawing matches the letter (for example 87%). The size and
 place do not matter: a big letter or one drawn a little to the side still matches. A child who draws the
 whole letter well without following the dots also finishes it. Change the rules in `www/data/config.js`,
