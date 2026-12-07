@@ -1,0 +1,9 @@
+{
+  "appId": "lk.pattulearn.app",
+  "appName": "Pattu Learn",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {}
+}

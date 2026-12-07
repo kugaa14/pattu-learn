@@ -1,0 +1,164 @@
+/* Pattu Learn styles. Colours come from data/config.js (--bg, --ink, --section). */
+
+/* ---------- bundled fonts (SIL Open Font License, see fonts/OFL-*.txt) */
+@font-face { font-family: "Noto Sans Tamil"; src: url(../fonts/NotoSansTamil-Regular.ttf) format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Noto Sans Tamil"; src: url(../fonts/NotoSansTamil-Bold.ttf) format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Andika"; src: url(../fonts/Andika-Regular.ttf) format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Andika"; src: url(../fonts/Andika-Bold.ttf) format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Baloo Thambi 2"; src: url(../fonts/BalooThambi2.ttf) format("truetype"); font-weight: 400 800; font-display: block; }
+
+:root {
+  --bg: #FFE27A;
+  --ink: #1B2F6B;
+  --section: #F2694B;
+  --radius: 22px;
+  --tap: 64px;          /* touch targets: at least 56px */
+  --ui: "Baloo Thambi 2", "Noto Sans Tamil", "Andika", sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--ui); }
+body { overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#app { min-height: 100%; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+.script-ta { font-family: "Noto Sans Tamil", var(--ui); font-weight: 700; }
+.script-en { font-family: "Andika", var(--ui); font-weight: 700; }
+
+/* Two-line label: Tamil first, English second */
+.bi { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.bi .ta { font-weight: 700; font-size: 1.15em; }
+.bi .en { font-family: "Andika", var(--ui); font-size: 0.72em; opacity: 0.8; }
+
+.btn-icon {
+  width: var(--tap); height: var(--tap); border-radius: 50%; background: #fff;
+  font-size: 32px; line-height: 1; box-shadow: 0 4px 0 rgba(0,0,0,0.12); flex: none;
+}
+.btn-big {
+  min-height: 72px; padding: 10px 28px; border-radius: 40px; background: var(--section); color: #fff;
+  font-size: 26px; display: inline-flex; align-items: center; gap: 14px; box-shadow: 0 6px 0 rgba(0,0,0,0.18);
+}
+.btn-big.secondary { background: #fff; color: var(--ink); font-size: 30px; }
+.btn-big .arrow { font-size: 34px; }
+.btn-big:active, .btn-icon:active, .tile:active, .section-card:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.18); }
+
+/* ---------- home */
+.home { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 20px 16px 28px; gap: 16px; }
+.app-title { margin: 6px 0 0; font-size: clamp(34px, 8vw, 56px); letter-spacing: 0.5px; }
+.sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; width: 100%; max-width: 980px; }
+.section-card {
+  border-radius: 28px; color: #fff; padding: 18px 14px 16px; min-height: 180px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 7px 0 rgba(0,0,0,0.18); font-size: 26px;
+}
+.section-card .sample { font-size: 54px; line-height: 1.1; }
+.stars-count { background: rgba(255,255,255,0.25); border-radius: 20px; padding: 2px 14px; font-size: 20px; }
+
+/* ---------- section (letter grid) */
+.section-screen { padding: 12px 14px 30px; }
+.topbar { display: flex; align-items: center; gap: 14px; }
+.topbar h1 { margin: 0; font-size: 30px; color: var(--section); }
+.hint { text-align: center; font-size: 22px; margin: 8px 0 4px; }
+.group-title { font-size: 22px; margin: 18px 4px 10px; text-align: center; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px; }
+.tile {
+  position: relative; aspect-ratio: 1; border-radius: var(--radius); background: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.12); border: 4px solid transparent; min-height: 96px;
+}
+.tile.done { border-color: var(--section); }
+.tile-letter { font-size: 52px; line-height: 1.1; color: var(--section); }
+.tile-stars { font-size: 16px; color: #F5A800; letter-spacing: 1px; }
+.tick { position: absolute; top: -8px; right: -8px; width: 32px; height: 32px; border-radius: 50%; background: var(--section); color: #fff; font-size: 20px; display: grid; place-items: center; }
+
+/* ---------- lesson */
+.lesson { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+.lesson-top { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
+.dots, .round-dots { flex: 1; display: flex; justify-content: center; gap: 10px; }
+.dot { width: 18px; height: 18px; border-radius: 50%; background: rgba(27,47,107,0.18); }
+.dot.done { background: var(--section); }
+.dot.now { background: #fff; border: 4px solid var(--section); transform: scale(1.25); }
+.lesson-letter { width: var(--tap); text-align: center; font-size: 34px; font-weight: 700; color: var(--section); font-family: "Noto Sans Tamil", "Andika", sans-serif; }
+.screen { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.step { flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 0; padding: 0 12px 12px; }
+.instruction { font-size: 24px; text-align: center; margin: 2px 0 8px; background: none; }
+button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; padding: 8px 22px; min-height: 56px; }
+
+/* watch */
+.watch-letter { flex: 1; display: grid; place-items: center; width: 100%; cursor: pointer; }
+.watch-letter .glyph { font-size: min(60vh, 70vw); line-height: 1; animation: grow 0.9s ease-out both; }
+@keyframes grow { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* tracing slate */
+.slate-area { flex: 1; width: 100%; max-width: 900px; min-height: 0; display: flex; }
+.slate-area.wide { max-width: none; }
+.slate { position: relative; flex: 1; background: rgba(255,255,255,0.45); border-radius: 30px; overflow: hidden; touch-action: none; }
+.slate canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+
+/* meet the word */
+.meet { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; animation: slide-in 0.6s ease-out both; }
+@keyframes slide-in { from { transform: translateX(60%); opacity: 0; } to { transform: none; opacity: 1; } }
+.word-card { background: #fff; border-radius: 34px; padding: 18px; box-shadow: 0 8px 0 rgba(0,0,0,0.12); }
+.word-card .pic { width: min(48vh, 70vw); height: min(48vh, 70vw); }
+.word-text { font-size: clamp(44px, 11vw, 88px); line-height: 1.1; }
+.word-text .rest { color: #9AA0AE; }
+
+/* pictures */
+.pic { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.pic.placeholder { border-radius: 24px; display: grid; place-items: center; color: #fff; font-size: 30px; font-weight: 700; padding: 8px; text-align: center; font-family: "Noto Sans Tamil", "Andika", sans-serif; }
+
+/* find the picture */
+.choices { flex: 1; width: 100%; max-width: 900px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: center; }
+.choice { aspect-ratio: 1; background: #fff; border-radius: 28px; padding: 12px; box-shadow: 0 6px 0 rgba(0,0,0,0.12); }
+.choice.right { animation: bounce 0.6s ease 2; outline: 6px solid var(--section); }
+.choice.wobble { animation: wobble 0.5s ease; }
+@keyframes bounce { 0%,100% { transform: none; } 40% { transform: translateY(-22px) scale(1.06); } 70% { transform: translateY(4px); } }
+@keyframes wobble { 0%,100% { transform: none; } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+.word-card.bounce { animation: bounce 0.6s ease; }
+.round-dots { flex: none; padding: 10px; }
+
+/* count objects */
+.count-number { font-size: 70px; font-weight: 700; min-height: 84px; line-height: 1.2; font-family: "Andika", sans-serif; }
+.count-field { flex: 1; width: 100%; max-width: 900px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 14px; }
+.count-item { position: relative; width: clamp(80px, 22vw, 140px); aspect-ratio: 1; background: #fff; border-radius: 24px; padding: 10px; box-shadow: 0 5px 0 rgba(0,0,0,0.12); }
+.count-item.counted { outline: 5px solid var(--section); }
+.count-item .badge { position: absolute; top: -10px; right: -10px; width: 40px; height: 40px; border-radius: 50%; background: var(--section); color: #fff; font-size: 24px; display: grid; place-items: center; font-family: "Andika", sans-serif; }
+.empty-plate { width: 220px; height: 220px; border-radius: 50%; border: 10px dashed rgba(27,47,107,0.3); background: #fff; }
+
+/* between steps / finish */
+.between { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 26px; pointer-events: none; }
+.between > * { pointer-events: auto; }
+.celebrate { position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: flex; justify-content: center; align-items: flex-start; }
+.stars-big { margin-top: 6%; font-size: clamp(56px, 13vw, 110px); display: flex; gap: 8px; z-index: 2; }
+.stars-big .star { color: rgba(255,255,255,0.75); text-shadow: 0 3px 0 rgba(0,0,0,0.15); animation: star-in 0.5s ease-out both; }
+.stars-big .star.on { color: #FFB400; }
+@keyframes star-in { from { transform: scale(0); } to { transform: none; } }
+.confetti { position: absolute; top: -20px; width: 12px; height: 18px; border-radius: 3px; animation: fall linear both; }
+@keyframes fall { to { top: 105%; transform: rotate(540deg); } }
+.finish { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding-top: 120px; }
+.finish-letter { font-size: 140px; line-height: 1; font-weight: 700; font-family: "Noto Sans Tamil", "Andika", sans-serif; }
+.finish-praise { font-size: 32px; }
+.finish-buttons { display: flex; gap: 16px; z-index: 2; }
+
+/* hint bubble */
+#toast {
+  position: fixed; left: 50%; top: 78px; transform: translate(-50%, -30px); opacity: 0; transition: transform 0.25s ease, opacity 0.25s ease;
+  background: var(--ink); color: #fff; padding: 12px 26px; border-radius: 30px; font-size: 24px; z-index: 50;
+  max-width: 92vw; text-align: center; pointer-events: none;
+}
+#toast.show { transform: translate(-50%, 0); opacity: 0.95; }
+
+/* landscape phones: use the width */
+@media (orientation: landscape) and (max-height: 500px) {
+  .lesson-top { padding: 4px 10px; }
+  .instruction { font-size: 19px; margin: 0 0 4px; }
+  .meet { flex-direction: row; }
+  .word-card .pic { width: 55vh; height: 55vh; }
+  .finish { padding-top: 60px; }
+  .finish-letter { font-size: 90px; }
+}
+
+/* children's devices often ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

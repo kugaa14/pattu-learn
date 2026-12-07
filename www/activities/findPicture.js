@@ -1,0 +1,51 @@
+// Step 5 - Find the picture that starts with the letter (3 rounds by default).
+// Right answer: bounce and cheer. Wrong answer: a gentle wobble, no penalty.
+// Options: { rounds: 3, choices: 3 }
+registerActivity('findPicture', (function () {
+  let t = null;
+  function firstLetter(it) { return U.graphemes(it.word || '')[0] || ''; }
+  function wrongChoices(item, n) {
+    const others = item.section.items.filter((o) => o !== item && o.word && firstLetter(o) !== firstLetter(item));
+    const chosen = (item.game || []).map((k) => others.find((o) => o.key === k)).filter(Boolean);
+    return chosen.concat(U.shuffle(others.filter((o) => !chosen.includes(o)))).slice(0, n);
+  }
+  return {
+    skip(item) { return !item.word || item.section.items.length < 3; },
+    start(screen, item, options, done) {
+      t = U.timers();
+      const rounds = options.rounds || CONFIG.games.findPictureRounds;
+      const nChoices = options.choices || CONFIG.games.findPictureChoices;
+      const p = U.phrase('findPicture', { letter: item.letter, key: item.key, section: item.section.id });
+      const ask = U.el('button.instruction.ask', { onclick: () => Sound.say(p) }, U.bi(p.ta, p.en));
+      const roundDots = U.el('div.round-dots');
+      const grid = U.el('div.choices');
+      screen.append(ask, grid, roundDots);
+      let round = 0;
+      const play = () => {
+        roundDots.replaceChildren(...Array.from({ length: rounds }, (_, i) => U.el('span.dot' + (i < round ? '.done' : i === round ? '.now' : ''))));
+        const opts = U.shuffle([item].concat(wrongChoices(item, nChoices - 1)));
+        let locked = false;
+        grid.replaceChildren(...opts.map((o) => {
+          const b = U.el('button.choice', { 'aria-label': o.word }, U.picture(o.picture, o.word, o.color));
+          b.addEventListener('click', () => {
+            if (locked) return;
+            if (o === item) {
+              locked = true;
+              b.classList.add('right');
+              Sound.fx.cheer();
+              Sound.say(round % 2 ? U.phrase('wonderful') : U.phrase('veryGood'), { show: false });
+              t.after(1300, () => { round++; if (round >= rounds) done({}); else play(); });
+            } else {
+              b.classList.remove('wobble'); void b.offsetWidth; b.classList.add('wobble');
+              Sound.fx.soft();
+            }
+          });
+          return b;
+        }));
+        Sound.say(p);
+      };
+      t.after(300, play);
+    },
+    stop() { if (t) t.clear(); },
+  };
+})());

@@ -1,0 +1,156 @@
+﻿file,tamil,english,type,recorded
+tamil/a.mp3,அ,அ,letter,no
+tamil/word-a.mp3,அம்மா,mother,word,no
+tamil/aa.mp3,ஆ,ஆ,letter,no
+tamil/word-aa.mp3,ஆடு,goat,word,no
+tamil/i.mp3,இ,இ,letter,no
+tamil/word-i.mp3,இலை,leaf,word,no
+tamil/ii.mp3,ஈ,ஈ,letter,no
+tamil/word-ii.mp3,ஈ,fly,word,no
+tamil/u.mp3,உ,உ,letter,no
+tamil/word-u.mp3,உப்பு,salt,word,no
+tamil/uu.mp3,ஊ,ஊ,letter,no
+tamil/word-uu.mp3,ஊசி,needle,word,no
+tamil/e.mp3,எ,எ,letter,no
+tamil/word-e.mp3,எலி,mouse,word,no
+tamil/ee.mp3,ஏ,ஏ,letter,no
+tamil/word-ee.mp3,ஏணி,ladder,word,no
+tamil/ai.mp3,ஐ,ஐ,letter,no
+tamil/word-ai.mp3,ஐந்து,five,word,no
+tamil/o.mp3,ஒ,ஒ,letter,no
+tamil/word-o.mp3,ஒட்டகம்,camel,word,no
+tamil/oo.mp3,ஓ,ஓ,letter,no
+tamil/word-oo.mp3,ஓடம்,boat,word,no
+tamil/au.mp3,ஔ,ஔ,letter,no
+tamil/word-au.mp3,ஔவை,Avvaiyar (poet),word,no
+english/a.mp3,A,A,letter,no
+english/word-a.mp3,Apple,Apple,word,no
+english/b.mp3,B,B,letter,no
+english/word-b.mp3,Banana,Banana,word,no
+english/c.mp3,C,C,letter,no
+english/word-c.mp3,Cow,Cow,word,no
+english/d.mp3,D,D,letter,no
+english/word-d.mp3,Dog,Dog,word,no
+english/e.mp3,E,E,letter,no
+english/word-e.mp3,Egg,Egg,word,no
+english/f.mp3,F,F,letter,no
+english/word-f.mp3,Fish,Fish,word,no
+english/g.mp3,G,G,letter,no
+english/word-g.mp3,Goat,Goat,word,no
+english/h.mp3,H,H,letter,no
+english/word-h.mp3,Hen,Hen,word,no
+english/i.mp3,I,I,letter,no
+english/word-i.mp3,Ink,Ink,word,no
+english/j.mp3,J,J,letter,no
+english/word-j.mp3,Jackfruit,Jackfruit,word,no
+english/k.mp3,K,K,letter,no
+english/word-k.mp3,Kite,Kite,word,no
+english/l.mp3,L,L,letter,no
+english/word-l.mp3,Lotus,Lotus,word,no
+english/m.mp3,M,M,letter,no
+english/word-m.mp3,Mango,Mango,word,no
+english/n.mp3,N,N,letter,no
+english/word-n.mp3,Nest,Nest,word,no
+english/o.mp3,O,O,letter,no
+english/word-o.mp3,Orange,Orange,word,no
+english/p.mp3,P,P,letter,no
+english/word-p.mp3,Pot,Pot,word,no
+english/q.mp3,Q,Q,letter,no
+english/word-q.mp3,Queen,Queen,word,no
+english/r.mp3,R,R,letter,no
+english/word-r.mp3,Rabbit,Rabbit,word,no
+english/s.mp3,S,S,letter,no
+english/word-s.mp3,Star,Star,word,no
+english/t.mp3,T,T,letter,no
+english/word-t.mp3,Tuk-tuk,Tuk-tuk,word,no
+english/u.mp3,U,U,letter,no
+english/word-u.mp3,Umbrella,Umbrella,word,no
+english/v.mp3,V,V,letter,no
+english/word-v.mp3,Van,Van,word,no
+english/w.mp3,W,W,letter,no
+english/word-w.mp3,Watch,Watch,word,no
+english/x.mp3,X,X,letter,no
+english/word-x.mp3,Xylophone,Xylophone,word,no
+english/y.mp3,Y,Y,letter,no
+english/word-y.mp3,Yo-yo,Yo-yo,word,no
+english/z.mp3,Z,Z,letter,no
+english/word-z.mp3,Zebra,Zebra,word,no
+numbers/0.mp3,பூச்சியம்,zero,number,no
+numbers/1.mp3,ஒன்று,one,number,no
+numbers/2.mp3,இரண்டு,two,number,no
+numbers/3.mp3,மூன்று,three,number,no
+numbers/4.mp3,நான்கு,four,number,no
+numbers/5.mp3,ஐந்து,five,number,no
+numbers/6.mp3,ஆறு,six,number,no
+numbers/7.mp3,ஏழு,seven,number,no
+numbers/8.mp3,எட்டு,eight,number,no
+numbers/9.mp3,ஒன்பது,nine,number,no
+phrases/next.mp3,அடுத்து,Next,phrase,no
+phrases/who-playing.mp3,யார் விளையாடுகிறீர்கள்?,Who's playing?,phrase,no
+phrases/choose-letter.mp3,ஓர் எழுத்தைத் தொடுங்கள்,Touch a letter,instruction,no
+phrases/watch.mp3,கவனமாகப் பாருங்கள்,Watch carefully,instruction,no
+phrases/trace-letter.mp3,எழுத்தின் மேலே வரையுங்கள்,Trace the letter,instruction,no
+phrases/start-at-dot.mp3,மின்னும் புள்ளியில் தொடங்குங்கள்,Start at the blinking dot,instruction,no
+phrases/first-do-1.mp3,முதலில் 1-இலிருந்து தொடங்குங்கள்,First do number 1,instruction,no
+phrases/first-do-2.mp3,முதலில் 2-இலிருந்து தொடங்குங்கள்,First do number 2,instruction,no
+phrases/first-do-3.mp3,முதலில் 3-இலிருந்து தொடங்குங்கள்,First do number 3,instruction,no
+phrases/first-do-4.mp3,முதலில் 4-இலிருந்து தொடங்குங்கள்,First do number 4,instruction,no
+phrases/first-do-5.mp3,முதலில் 5-இலிருந்து தொடங்குங்கள்,First do number 5,instruction,no
+phrases/other-end.mp3,மறுமுனையில் தொடங்குங்கள்,Start from the other end,instruction,no
+phrases/stay-on-line.mp3,கோட்டின் மேலே வரையுங்கள்,Stay on the line,instruction,no
+phrases/try-again.mp3,மீண்டும் முயலுங்கள்,Try again,instruction,no
+phrases/very-good.mp3,மிகவும் நன்று!,Very good!,phrase,no
+phrases/wonderful.mp3,அருமை!,Wonderful!,phrase,no
+phrases/tap-picture.mp3,படத்தைத் தொட்டுக் கேளுங்கள்,Touch the picture and listen,instruction,no
+phrases/trace-word.mp3,சொல்லின் மேலே வரையுங்கள்,Trace the word,instruction,no
+tamil/find-a.mp3,அ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with அ,instruction,no
+tamil/find-aa.mp3,ஆ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஆ,instruction,no
+tamil/find-i.mp3,இ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with இ,instruction,no
+tamil/find-ii.mp3,ஈ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஈ,instruction,no
+tamil/find-u.mp3,உ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with உ,instruction,no
+tamil/find-uu.mp3,ஊ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஊ,instruction,no
+tamil/find-e.mp3,எ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with எ,instruction,no
+tamil/find-ee.mp3,ஏ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஏ,instruction,no
+tamil/find-ai.mp3,ஐ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஐ,instruction,no
+tamil/find-o.mp3,ஒ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஒ,instruction,no
+tamil/find-oo.mp3,ஓ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஓ,instruction,no
+tamil/find-au.mp3,ஔ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஔ,instruction,no
+english/find-a.mp3,A-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with A,instruction,no
+english/find-b.mp3,B-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with B,instruction,no
+english/find-c.mp3,C-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with C,instruction,no
+english/find-d.mp3,D-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with D,instruction,no
+english/find-e.mp3,E-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with E,instruction,no
+english/find-f.mp3,F-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with F,instruction,no
+english/find-g.mp3,G-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with G,instruction,no
+english/find-h.mp3,H-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with H,instruction,no
+english/find-i.mp3,I-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with I,instruction,no
+english/find-j.mp3,J-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with J,instruction,no
+english/find-k.mp3,K-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with K,instruction,no
+english/find-l.mp3,L-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with L,instruction,no
+english/find-m.mp3,M-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with M,instruction,no
+english/find-n.mp3,N-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with N,instruction,no
+english/find-o.mp3,O-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with O,instruction,no
+english/find-p.mp3,P-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with P,instruction,no
+english/find-q.mp3,Q-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with Q,instruction,no
+english/find-r.mp3,R-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with R,instruction,no
+english/find-s.mp3,S-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with S,instruction,no
+english/find-t.mp3,T-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with T,instruction,no
+english/find-u.mp3,U-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with U,instruction,no
+english/find-v.mp3,V-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with V,instruction,no
+english/find-w.mp3,W-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with W,instruction,no
+english/find-x.mp3,X-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with X,instruction,no
+english/find-y.mp3,Y-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with Y,instruction,no
+english/find-z.mp3,Z-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with Z,instruction,no
+phrases/count-tap.mp3,ஒவ்வொன்றையும் தொட்டு எண்ணுங்கள்,Touch each one and count,instruction,no
+phrases/zero-nothing.mp3,ஒன்றுமே இல்லை!,Nothing at all!,phrase,no
+numbers/count-0.mp3,பூச்சியம்,zero,counting,no
+numbers/count-1.mp3,ஒன்று,one,counting,no
+numbers/count-2.mp3,இரண்டு,two,counting,no
+numbers/count-3.mp3,மூன்று,three,counting,no
+numbers/count-4.mp3,நான்கு,four,counting,no
+numbers/count-5.mp3,ஐந்து,five,counting,no
+numbers/count-6.mp3,ஆறு,six,counting,no
+numbers/count-7.mp3,ஏழு,seven,counting,no
+numbers/count-8.mp3,எட்டு,eight,counting,no
+numbers/count-9.mp3,ஒன்பது,nine,counting,no
+numbers/count-10.mp3,பத்து,ten,counting,no

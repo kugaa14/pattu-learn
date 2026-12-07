@@ -1,0 +1,12 @@
+{
+  "name": "pattu-learn",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pattu Learn: offline Tamil, English and numbers tracing app for children",
+  "scripts": {
+    "test": "node tests/run-all.js",
+    "checklist": "node tools/make-checklist.js",
+    "serve": "node tools/serve.js"
+  },
+  "license": "UNLICENSED"
+}

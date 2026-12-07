@@ -1,0 +1,75 @@
+# How to change Pattu Learn
+
+Most changes are made in the files in **`www/data/`**. You can open them in Notepad (or VS Code).
+Keep the commas, quotes and brackets exactly as they are. After a change:
+
+1. Open a terminal in the project folder and run `npm test`. It tells you if something is missing.
+2. Run `npm run serve` and open **http://localhost:8080** in Chrome to try it.
+3. Save the change in git: `git add -A` then `git commit -m "what I changed"`.
+
+If anything breaks, `git checkout -- www/data/content.js` (for example) brings back the last saved version.
+
+---
+
+## Add a letter or word
+Open `www/data/content.js`. Find the section and copy one line, for example:
+```js
+{ key: 'aa', group: 'uyir', letter: 'ஆ', word: 'ஆடு', en: 'goat', picture: 'goat.svg' },
+```
+Change it:
+- `key`: a short name in English letters, different from the others in the section (it names the sound files).
+- `letter`: the letter to trace. `word`: the picture word. `en`: the English meaning (for you).
+- `picture`: the picture file in `www/images/pictures/`, or `null` for a coloured card until you have a picture.
+- Optional `game: ['i', 'oo']`: the keys of the wrong pictures in "find the picture".
+
+Then run `npm run checklist` to add the new recordings to `audio-recording-checklist.csv`.
+
+## Change a picture
+Put the new file (SVG is best; PNG also works, keep it under 100 KB) in `www/images/pictures/` and write
+its name in the item's `picture:` in `content.js`.
+
+## Change or add a recording
+Record an MP3 and save it with the name shown in `audio-recording-checklist.csv`, for example
+`www/audio/tamil/aa.mp3` (the letter ஆ) or `www/audio/tamil/word-aa.mp3` (the word ஆடு).
+Then run **`npm run checklist`**: the app only plays recordings that are in its list.
+Until a recording exists, Chrome uses its own voice, and the Android app shows the words on screen.
+
+## Change the order of steps
+Open `www/data/flow.js`:
+```js
+default: ['watch', 'traceLetter', 'meetWord', 'traceWord', { step: 'findPicture', rounds: 3 }],
+```
+Move the names around, remove one, or change `rounds: 3` to `rounds: 5`.
+Steps: `watch`, `traceLetter`, `meetWord`, `traceWord`, `findPicture`, `countObjects`.
+
+One letter can have its own steps: add `flow: ['watch', 'traceLetter']` to its line in `content.js`.
+
+## Switch a step off everywhere
+Open `www/data/config.js`, find `steps:` and change `traceWord: true` to `traceWord: false`.
+
+## Switch a section off
+In `config.js`, `sections:` → change `english: { on: true, ...}` to `on: false`.
+
+## Change wording
+Open `www/data/phrases.js`. Each phrase has Tamil (`ta`), English (`en`) and its sound file (`audio`):
+```js
+stayOnLine: { ta: 'கோட்டின் மேலே வரையுங்கள்', en: 'Stay on the line', audio: 'phrases/stay-on-line', instruction: true },
+```
+Change the words between the quotes. **Always use the respectful form (-ங்கள்)** for instructions.
+`npm test` will complain if an instruction is missing it. If you change the words, record the sound again.
+
+## Make tracing easier or harder
+`config.js` → `tracing:`. `easy` and `normal` each have:
+- `trackWidth`: how wide the letter track is,
+- `offTrack`: how far outside the track still counts as on it,
+- `coverage`: how much of the letter must be coloured in (0.70 = 70%),
+- `brush`: how thick the child's finger line is.
+
+`defaultDifficulty: 'normal'` chooses which one is used (the parent area will let parents switch).
+
+## Change the stars
+`config.js` → `stars:`. A child always gets at least 1 star.
+
+## Change colours or the app name
+`config.js` → `colors:`, `sections:` (one colour per section) and `APP_NAME`.
+For the app name also change `appName` in `capacitor.config.json` and `name` in `www/manifest.webmanifest`.

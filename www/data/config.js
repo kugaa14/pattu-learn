@@ -1,0 +1,56 @@
+// Pattu Learn: everything you may want to tune lives here.
+// After changing this file, reload the app (Chrome) or rebuild (Android).
+window.CONFIG = {
+  // App name: used on the home screen and page title.
+  // (Also change "appName" in capacitor.config.json and "name" in www/manifest.webmanifest.)
+  APP_NAME: 'Pattu Learn',
+  VERSION: '0.1.0',
+
+  // Your WhatsApp number in international format, digits only (94 = Sri Lanka).
+  WHATSAPP_NUMBER: '94XXXXXXXXX',
+
+  // Sections: switch one off with on: false. Colours are used for cards and the drawing ink.
+  sections: {
+    tamil:   { on: true, color: '#F2694B' },   // coral
+    english: { on: true, color: '#2F7DE1' },   // blue
+    numbers: { on: true, color: '#0FA39A' },   // teal
+  },
+
+  // Switch a step off everywhere (it is skipped in every flow), e.g. traceWord: false
+  steps: {
+    watch: true, traceLetter: true, meetWord: true, traceWord: true,
+    findPicture: true, countObjects: true,
+  },
+
+  colors: {
+    background: '#FFE27A',   // sunny yellow
+    ink: '#1B2F6B',          // deep blue text
+    track: '#FFFFFF',
+    trackEdge: '#C9B26A',
+  },
+
+  // Tracing difficulty. The parent area chooses which one is used.
+  tracing: {
+    defaultDifficulty: 'normal',
+    easy:   { trackWidth: 15, offTrack: 1.9, coverage: 0.55, brush: 1.0 },
+    normal: { trackWidth: 11, offTrack: 1.5, coverage: 0.70, brush: 0.85 },
+    // trackWidth = track width in % of the letter box; offTrack = how far outside the
+    // track still counts as "on" (x half the track width); coverage = how much of a
+    // free-traced letter must be coloured in.
+  },
+
+  // Star rules (1 to 3 stars, never 0).
+  stars: {
+    offTrackLose1: 0.20,      // more than 20% of the drawing off the track: lose 1 star
+    offTrackLose2: 0.40,      // more than 40% off the track: lose 1 more
+    mistakesLose2: 3,         // 3 or more mistakes: lose 1 more
+  },
+
+  games: {
+    findPictureRounds: 3,
+    findPictureChoices: 3,
+  },
+
+  // Language used to count objects aloud in the Numbers section: 'ta' or 'en'.
+  countLanguage: 'ta',
+};
