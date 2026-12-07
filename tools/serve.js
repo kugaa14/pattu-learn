@@ -8,7 +8,7 @@ const PORT = Number(process.env.PORT) || 8080;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.ttf': 'font/ttf', '.json': 'application/json',
   '.webmanifest': 'application/manifest+json' };
-http.createServer((req, res) => {
+const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
   const file = path.normalize(path.join(ROOT, p));
@@ -18,4 +18,19 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(data);
   });
-}).listen(PORT, () => console.log('Pattu Learn running at http://localhost:' + PORT));
+});
+
+// If the port is busy (e.g. the app is already running in another window), try the next one.
+let port = PORT;
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE' && port < PORT + 20) {
+    console.log('Port ' + port + ' is busy, trying ' + (port + 1) + '...');
+    port++;
+    server.listen(port);
+  } else {
+    console.error('Could not start the server: ' + err.message);
+    process.exit(1);
+  }
+});
+server.on('listening', () => console.log('Pattu Learn running at http://localhost:' + port + '   (Ctrl+C to stop)'));
+server.listen(port);
