@@ -175,7 +175,27 @@
       if (corner[i] && i < sm.length - 1) pts.push(sm[i].slice());
       from = i;
     }
-    return pts.length > 1 ? pts : stroke;
+    if (pts.length < 2) return stroke;
+    closeLoop(pts);
+    return pts;
+  }
+  // A stroke that starts with a round loop (அ, ஆ, ...) comes back past its start point. Put the start point
+  // exactly on that returning line, so the dashed circle is closed at the number 1.
+  function closeLoop(pts) {
+    const P = pts[0];
+    let run = 0, best = null, bestD = 6;   // only if the line comes back within 6 units
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      run += StrokeCore.dist(a, b);
+      if (run < 25) continue;              // skip the start of the stroke itself
+      const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1e-9;
+      const u = Math.max(0, Math.min(1, ((P[0] - a[0]) * dx + (P[1] - a[1]) * dy) / L2));
+      const q = [a[0] + dx * u, a[1] + dy * u], d = StrokeCore.dist(P, q);
+      if (d < bestD) { bestD = d; best = q; }
+    }
+    if (!best) return;
+    pts[0] = best;
+    while (pts.length > 2 && StrokeCore.dist(pts[1], best) < 1.5) pts.splice(1, 1);
   }
 
   // ---------- StrokeTarget
