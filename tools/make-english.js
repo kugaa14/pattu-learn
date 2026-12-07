@@ -95,14 +95,16 @@ const dot = (x, y) => [P(x, y)];
 // Lexend Bold: x-height 531 (round letters 547), ascender 750, descender -219/-234, i/j dot top 813.
 // Line ends stop 70 inside the ink; stems are measured centres (e.g. b, h, k, n, p, r stem at x = 151).
 const XT = 461, B0 = 70, AT = 680, DB = -149, DG = -164, DOT = 728, CY = 265, RY = 201;
+// a d g q: the bowl measured in Lexend Bold (middle of the ink: left side, top, bottom, stem); the "c" starts
+// and ends where the bowl runs into the stem (45 and -42 degrees), so its round ends do not stick out of the stem.
 const LOWER = {
-  a: [arc(311, CY, 199, RY, 25, 335), line([510, XT], [510, B0])],
+  a: [arc(311, 268, 199, 207, 45, 318), line([510, XT], [510, B0])],
   b: [line([149, AT], [149, B0]), arc(347, CY, 198, RY, 160, -160)],
   c: [arc(291, CY, 182, RY, 40, 320)],
-  d: [arc(312, CY, 199, RY, 25, 335), line([511, AT], [511, B0])],
+  d: [arc(312, 266, 199, 208, 45, 318), line([511, AT], [511, B0])],
   e: [[...line([111, 276]), ...C(483, 276), ...arc(297, CY, 186, RY, 15, 322).slice(1)]],
   f: [line([380, 672], [320, 682], [252, 672], [204, 632], [187, 560], [185, B0]), line([76, XT], [370, XT])],
-  g: [arc(318, CY, 204, RY, 25, 335), [...line([522, XT], [522, -40]), ...arc(330, -40, 192, 120, 0, -165).slice(1)]],
+  g: [arc(318, 271, 205, 203, 45, 318), [...line([522, XT], [522, -40]), ...arc(330, -40, 192, 120, 0, -165).slice(1)]],
   h: [line([151, AT], [151, B0]), line([151, 300], [190, 410], [280, 467], [390, 462], [460, 410], [491, 330], [491, B0])],
   i: [line([162, XT], [162, B0]), dot(160, DOT)],
   j: [line([162, XT], [162, -60], [145, -120], [100, -150], [30, -150]), dot(164, DOT)],
@@ -114,7 +116,7 @@ const LOWER = {
   n: [line([151, XT], [151, B0]), line([151, 300], [190, 410], [280, 467], [390, 462], [460, 410], [491, 330], [491, B0])],
   o: [arc(320, CY, 209, RY, 90, 450)],
   p: [line([151, XT], [151, DB]), arc(348, CY, 197, RY, 160, -160)],
-  q: [arc(311, CY, 199, RY, 25, 335), line([506, XT], [506, DB])],
+  q: [arc(310, 267, 198, 206, 45, 318), line([506, XT], [506, DB])],
   r: [line([151, XT], [151, B0]), line([151, 300], [190, 410], [270, 467], [360, 467], [420, 450])],
   s: [[...arc(250, 372, 155, 95, 25, 270), ...arc(250, 160, 168, 96, 90, -150).slice(1)]],
   t: [line([195, 620], [195, B0]), line([86, XT], [331, XT])],

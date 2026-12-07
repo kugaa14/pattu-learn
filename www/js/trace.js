@@ -79,7 +79,7 @@
     try {
       const b = StrokeCore.bbox(raw), pad = 12;
       const m = distanceMap(letter, script, { x0: b.x0 - pad, y0: b.y0 - pad, x1: b.x1 + pad, y1: b.y1 + pad });
-      if (m) out = fixEnds(joinLines(raw, raw.map((s) => fitOne(s, m))), m);
+      if (m) out = fixEnds(reachLines(joinLines(raw, raw.map((s) => fitOne(s, m)))), m);
     } catch (e) { out = raw; }
     // keep it only once the app font is loaded (fitted to a fallback font the centre line would be wrong)
     const ready = !document.fonts || !document.fonts.check || document.fonts.check(font(script, 40), letter);
@@ -111,6 +111,36 @@
       });
     });
     return res;
+  }
+  // A curved stroke that ends close to a straight stroke (the "c" of a d g q beside its stem) is carried on in
+  // the direction it is going until it meets the middle of that stroke: a smooth join, no gap and no bump.
+  function reachLines(out) {
+    return out.map((s, i) => {
+      if (s.length < 3) return s;
+      let pts = s.map((p) => p.slice());
+      for (const atEnd of [false, true]) {
+        if (atEnd) pts.reverse();
+        const b = pts[0];
+        let a = null, run = 0;
+        for (let k = 1; k < pts.length; k++) { run += StrokeCore.dist(pts[k - 1], pts[k]); if (run >= 3) { a = pts[k]; break; } }
+        if (a) {
+          const L = StrokeCore.dist(a, b), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+          let best = null;
+          out.forEach((o, j) => {
+            if (j === i || o.length !== 2) return;
+            const [c, d] = o, dx = d[0] - c[0], dy = d[1] - c[1];
+            const den = ux * dy - uy * dx;
+            if (Math.abs(den) < 0.2 * Math.hypot(dx, dy)) return;   // (nearly) parallel
+            const t = ((c[0] - b[0]) * dy - (c[1] - b[1]) * dx) / den;          // along our direction
+            const u = ((c[0] - b[0]) * uy - (c[1] - b[1]) * ux) / den;          // along the line (0..1 = on it)
+            if (t > 0.5 && t < 8 && u > -0.05 && u < 1.05 && (!best || t < best)) best = t;
+          });
+          if (best) pts[0] = [b[0] + ux * best, b[1] + uy * best];
+        }
+        if (atEnd) pts.reverse();
+      }
+      return pts;
+    });
   }
   // The ends of a stroke sit just inside the end of the letter (so the finished letter is whole and nothing
   // sticks out): an end outside or at the very edge is cut back, an end that stops well short of a free end of

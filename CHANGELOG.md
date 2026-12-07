@@ -2,6 +2,12 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.5.5 (versionCode 13) - 2026-12-07
+Small a, d, g, q: the "c" meets the stem smoothly.
+- The bowl is measured from Lexend Bold (it is a little taller than before), so the line is in the middle all round.
+- The "c" starts and ends where the bowl runs into the stem, and is carried on in its own direction until it
+  touches the middle of the stem: no gap, and no round end sticking out of the stem.
+
 ## 0.5.4 (versionCode 12) - 2026-12-07
 Every finished letter now looks like the real letter (checked on all 93 letters, drawn as the child sees them).
 - Straight strokes (stems, bars, slants) stay one straight line in the middle of the letter (the stem of a was bent).
