@@ -91,6 +91,7 @@
   function sectionScreen(id) {
     const s = findSection(id);
     if (!s) return go('#/home');
+    U.setOnly(s.onlyEnglish ? 'en' : null);   // the English section is in English only
     const p = U.phrase('chooseLetter');
     const groups = s.groups.map((g) => el('div.group', null,
       el('h2.group-title', null, bi(g.title.ta, g.title.en)),
@@ -113,6 +114,7 @@
     const s = findSection(sectionId);
     const item = s && s.items.find((it) => it.key === key);
     if (!item) return go('#/home');
+    U.setOnly(s.onlyEnglish ? 'en' : null);
     const host = el('div');
     root().replaceChildren(host);
     const idx = s.items.indexOf(item);
@@ -131,6 +133,7 @@
     const parts = (location.hash || '#/home').slice(2).split('/');
     if (parts[0] !== 'parent') gateOpen = false;
     U.hideToast();
+    U.setOnly(null);
     document.querySelectorAll('.modal').forEach((m) => m.remove());
     if (parts[0] === 'who') whoScreen();
     else if (parts[0] === 'parent') parentScreen();

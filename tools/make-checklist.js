@@ -22,16 +22,24 @@ for (const s of W.CONTENT.sections) {
     if (it.word && s.id !== 'numbers') add(s.id + '/word-' + it.key, it.word, it.en || it.word, 'word');
   }
 }
+// Phrases in Tamil, and (file en/...) in English for the English section, which is English only.
+// addP(file, ta, en, type, tamil, english): tamil/english = which recordings are needed
+const addP = (file, ta, en, type, tamil, english) => {
+  if (tamil) add(file, ta, en, type);
+  if (english) add('en/' + file, '', en, 'english ' + type);
+};
+const enOn = W.CONTENT.sections.some((s) => s.onlyEnglish && !(W.CONFIG.sections[s.id] && W.CONFIG.sections[s.id].on === false));
 for (const [id, p] of Object.entries(W.PHRASES)) {
   if (!p.audio) continue;
-  if (p.per === 'n') for (const n of p.list) add(fill(p.audio, { n }), fill(p.ta, { n }), fill(p.en, { n }), 'instruction');
+  const type = p.instruction ? 'instruction' : 'phrase';
+  if (p.per === 'n') for (const n of p.list) addP(fill(p.audio, { n }), fill(p.ta, { n }), fill(p.en, { n }), 'instruction', true, enOn);
   else if (p.per === 'item') {
     for (const s of W.CONTENT.sections) for (const it of s.items) {
       if (!it.word || it.like || s.id === 'numbers') continue;
       const v = { letter: it.letter, key: it.key, section: s.id };
-      add(fill(p.audio, v), fill(p.ta, v), fill(p.en, v), 'instruction');
+      addP(fill(p.audio, v), fill(p.ta, v), fill(p.en, v), 'instruction', !s.onlyEnglish, !!s.onlyEnglish);
     }
-  } else add(p.audio, p.ta, p.en, p.instruction ? 'instruction' : 'phrase');
+  } else addP(p.audio, p.ta, p.en, type, true, enOn && id !== 'whoPlaying');
 }
 W.COUNT_WORDS.ta.forEach((ta, n) => add('numbers/count-' + n, ta, W.COUNT_WORDS.en[n], 'counting'));
 

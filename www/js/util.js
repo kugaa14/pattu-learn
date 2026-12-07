@@ -29,15 +29,29 @@
     return String(text).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
   }
 
-  // A phrase from phrases.js with its placeholders filled: { ta, en, audio }
+  // English lessons are in English only (labels, hints and spoken instructions): setOnly('en').
+  // setOnly(null) = the usual Tamil + English. The router sets it for every screen.
+  let only = null;
+  function setOnly(lang) {
+    only = lang || null;
+    document.documentElement.classList.toggle('only-en', only === 'en');
+  }
+
+  // A phrase from phrases.js with its placeholders filled: { ta, en, audio }.
+  // English only: both lines are the English words, said in English (recording en/<audio>).
   function phrase(id, vars) {
     const p = window.PHRASES[id];
     if (!p) { console.warn('Missing phrase', id); return { ta: id, en: id, audio: null }; }
+    if (only === 'en') {
+      const en = fill(p.en, vars);
+      return { ta: en, en, audio: p.audio ? 'en/' + fill(p.audio, vars) : null, lang: 'en' };
+    }
     return { ta: fill(p.ta, vars), en: fill(p.en, vars), audio: p.audio ? fill(p.audio, vars) : null };
   }
 
-  // Two-line label: Tamil big, English small.
+  // Two-line label: Tamil big, English small (English only: just the English, big).
   function bi(ta, en, cls) {
+    if (only === 'en') return el('span.bi' + (cls ? '.' + cls : ''), null, el('span.ta', null, en || ta));
     return el('span.bi' + (cls ? '.' + cls : ''), null, el('span.ta', null, ta), en ? el('span.en', null, en) : null);
   }
 
@@ -99,5 +113,5 @@
 
   const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
-  window.U = { el, fill, phrase, bi, graphemes, shuffle, reducedMotion, toast, hideToast, picture, timers, isNative };
+  window.U = { el, fill, phrase, bi, setOnly, graphemes, shuffle, reducedMotion, toast, hideToast, picture, timers, isNative };
 })();

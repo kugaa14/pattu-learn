@@ -29,6 +29,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .bi { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; }
 .bi .ta { font-weight: 700; font-size: 1.15em; }
 .bi .en { font-family: "Lexend", var(--ui); font-size: 0.72em; opacity: 0.8; }
+.only-en .bi .ta { font-family: "Lexend", var(--ui); }   /* English section: English only */
 
 .btn-icon {
   width: var(--tap); height: var(--tap); border-radius: 50%; background: #fff;

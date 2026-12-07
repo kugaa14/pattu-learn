@@ -18,7 +18,9 @@ that letter. It is maintained by one teacher with a very low budget: keep everyt
    area (parental gate: hold the lock 3 s), e.g. the WhatsApp contact button.
 5. **Cheap phones:** Android 8+, 2 GB RAM, portrait and landscape, tablets. Keep canvas work light, small images,
    devicePixelRatio capped at 2.
-6. **Tamil first, English second** in every label. Spoken instructions over text.
+6. **Tamil first, English second** in every label. Spoken instructions over text. Exception: the English section
+   (`onlyEnglish: true` in content.js) is English only: `U.setOnly('en')` (set by the router) makes `U.phrase`
+   give the English words with the recording `en/<audio>`, `U.bi` show only the English, `Sound.say` speak English.
 7. **Respectful Tamil everywhere:** instructions use the -ங்கள் form (தொடுங்கள், தொடங்குங்கள், வரையுங்கள்,
    கேளுங்கள், மீண்டும் முயலுங்கள்). Never தொடு / வரை. Praise: மிகவும் நன்று!, அருமை!
    `tests/check-data.js` checks every phrase marked `instruction: true`.

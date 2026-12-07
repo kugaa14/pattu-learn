@@ -42,6 +42,9 @@ transparent background. Open one of them (for example `mother.svg`) in a text ed
 Record an MP3 and save it with the name shown in `audio-recording-checklist.csv`, for example
 `www/audio/tamil/aa.mp3` (the letter ஆ) or `www/audio/tamil/word-aa.mp3` (the word ஆடு).
 Then run **`npm run checklist`**: the app only plays recordings that are in its list.
+The English section is in English only (no Tamil words or voice), so its instructions are recorded in English:
+the files that start with `en/` (for example `www/audio/en/phrases/watch.mp3`). To show Tamil there again, remove
+`onlyEnglish: true` from the English section in `www/data/content.js`.
 Until a recording exists, Chrome uses its own voice, and the Android app shows the words on screen.
 
 ## Change the order of steps

@@ -43,14 +43,14 @@
     });
   }
 
-  // say({ ta, en, audio }, { lang: 'ta' | 'en', show: true })
+  // say({ ta, en, audio, lang }, { lang: 'ta' | 'en', show: true }); lang: the option, else the phrase's own, else Tamil
   // Resolves when finished. Shows the words as text if nothing could be heard.
   async function say(p, opts) {
     opts = opts || {};
     const my = gen;
     halt();
     if (!soundOn()) { if (opts.show !== false) U.toast(p.ta, p.en); return; }
-    const lang = opts.lang || 'ta';
+    const lang = opts.lang || p.lang || 'ta';
     if (await playClip(p.audio)) return;
     if (my !== gen) return;
     const heard = await speakText(lang === 'en' ? p.en : p.ta, lang);

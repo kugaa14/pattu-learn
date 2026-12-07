@@ -40,6 +40,7 @@ window.CONTENT = {
       id: 'english',
       title: { ta: 'ஆங்கிலம்', en: 'English' },
       script: 'en',
+      onlyEnglish: true,       // labels, hints and spoken instructions in English only (no Tamil)
       flow: 'default',
       groups: [
         { id: 'upper', title: { ta: 'பெரிய எழுத்துகள்', en: 'Capital letters' } },

@@ -2,6 +2,14 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.5.6 (versionCode 14) - 2026-12-07
+The English section is in English only.
+- In the English letter list and English lessons, every label, hint and spoken instruction is English only
+  ("Watch carefully", "Trace the letter", "Next", hints, praise). Tamil and Numbers stay Tamil + English.
+- Set per section: `onlyEnglish: true` in content.js.
+- English instruction recordings are new rows in the checklist (files `en/...`); until they are recorded,
+  Chrome says them with an English voice.
+
 ## 0.5.5 (versionCode 13) - 2026-12-07
 Small a, d, g, q: the "c" meets the stem smoothly.
 - The bowl is measured from Lexend Bold (it is a little taller than before), so the line is in the middle all round.
