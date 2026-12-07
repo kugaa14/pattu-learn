@@ -12,7 +12,7 @@ registerActivity('meetWord', (function () {
       let told = false;
       const listen = async () => {
         card.classList.remove('bounce'); void card.offsetWidth; card.classList.add('bounce');
-        await Sound.sayAll([item.letterSound, item.wordSound], { lang: item.lang });
+        await Sound.sayAll([item.letterSound, item.wordSound], { lang: item.lang, show: false });
         if (!told) { told = true; done({}); }
       };
       const card = U.el('button.word-card', { onclick: listen, 'aria-label': item.word },

@@ -37,18 +37,22 @@ www/
     flow.js             the learning flow (list of steps) per section
     content.js          sections, letters, words, pictures, game sets
     phrases.js          every spoken/written phrase (ta, en, audio file) + COUNT_WORDS
-    strokes.js          stroke-order data (0–100 grid), Phase 2
+    strokes.js          stroke-order data per letter (grid: baseline y=70, 100 units = 1.2 em)
   js/
     util.js             U.el (DOM helper), U.phrase, U.bi (Tamil+English label), U.graphemes, U.toast, U.picture, U.timers
     storage.js          Store: one saved object, dataVersion + migrate(), Preferences or localStorage
     sound.js            Sound.say (recording -> Chrome voice -> text), Sound.fx (Web Audio chimes/pops)
-    trace.js            Trace.Slate (canvas + finger input), Trace.FreeTarget (coverage tracing), Trace.stars
+    stroke-core.js      StrokeCore: stroke smoothing (Catmull-Rom) and the Tracer rules (order, direction,
+                        lifted finger, off-track, stars). No DOM, tested in Node.
+    trace.js            Trace.Slate (3 canvases + finger input + demo animation), StrokeTarget (guided),
+                        TextTarget (shown, not traced), FreeTarget (colour-in, only without stroke data)
     player.js           registerActivity(), lesson Player (dots row, Next button, saving, finish screen)
     app.js              start-up, screens (home, section grid, lesson), hash router
   activities/           one file per step type (see interface below)
   fonts/  images/pictures/  audio/{tamil,english,numbers,phrases}/  audio/recorded.js (generated)
 reference/              Tamil tracing PDFs (source of truth for stroke order) + their stroke data JSON
-tools/                  serve.js (local server), make-checklist.js, load-data.js (not shipped)
+tools/                  serve.js (local server, also serves /tools/), stroke-maker.html (draw/preview strokes),
+                        make-strokes.js (ONE-TIME: built strokes.js; --force overwrites), make-checklist.js, load-data.js
 tests/                  node tests: npm test
 docs/HOW-TO-CHANGE.md   the teacher's guide (simple English)
 ```
@@ -80,6 +84,21 @@ item progress = `{ done, stars, wordStars, attempts }`. One key: `pattu-learn-st
 **If you change the format:** raise `DATA_VERSION` in `js/storage.js`, add a migration step in `migrate()`,
 and add a case to `tests/storage-migrate.js`. Never delete old progress.
 
+## Stroke data and tracing rules
+- `STROKES[letter] = [stroke, ...]` in writing order; stroke = points `[x, y]` start→end; one point = a dot
+  (tap it); a repeated point = sharp corner. Same grid as the font (1 unit = 12 font units at size 1000,
+  x from the pen position, baseline y = 70), so a traced letter lines up with the font in a word.
+- Tamil came from `reference/stroke_data.json` (the data behind the Tamil tracing PDFs in `reference/`).
+  English capitals and digits were written by hand in `tools/make-strokes.js`, fitted to Andika Bold.
+  Fix single letters with `tools/stroke-maker.html` and paste into `strokes.js`; do not re-run make-strokes.
+- Tracer rules: touch within ~1 track width of the blinking point to start; progress only moves forward and
+  only up to a short look-ahead (no skipping); lifting keeps progress and the stop point blinks; touching
+  the end of the current stroke = "otherEnd" hint (+1 mistake); touching a later stroke's start =
+  "wrongOrder" (+1 mistake); elsewhere = "startAtDot" (no mistake); going far off = "stayOnLine"
+  (+1 mistake per wander). Stars from `CONFIG.stars` (never 0).
+- traceWord traces only letters the child has learned (this item's letter + letters of finished items in
+  the section) that have stroke data; the rest of the word is grey and skipped.
+
 ## Sound
 `Sound.say({ta, en, audio})`: plays `www/audio/<audio>.mp3` if listed in `www/audio/recorded.js`; otherwise Chrome's
 speech voice for that language; otherwise (Android app, or no voice) shows the words in a bubble.
@@ -101,7 +120,9 @@ and `www/audio/recorded.js`).
 - `npm test` (Node only, no install): data checks, respectful-Tamil check, storage migration.
 - `npm run serve` then open http://localhost:8080 in Chrome; use DevTools device mode (phone sizes, both
   orientations). Check the console has no errors.
-- Tracing tests that simulate correct / reversed / wrong-order / lifted-finger tracing come with the stroke engine (Phase 2).
+- `tests/trace-engine.js` simulates correct, wobbly, reversed, wrong-order, lifted-finger, skipping and
+  off-track tracing on every letter in strokes.js and checks hints and stars. Add a case when fixing a bug.
+- Stroke maker: `npm run serve`, then http://localhost:8080/tools/stroke-maker.html ("All letters" = contact sheet).
 
 ## Android build
 Phase 6 (not set up yet): Capacitor + `@capacitor/preferences`, app icon/splash, signed `.aab`; steps go in README.md.
@@ -115,7 +136,8 @@ Bump `versionCode`/`versionName` and `CONFIG.VERSION`/`package.json` version for
 
 ## Build phases (status)
 1. Restructure, storage, lesson player, flow.js, fonts, docs, git. **Done (0.1.0)**
-2. Stroke engine + `tools/stroke-maker.html`, Tamil stroke data from `reference/`.
+2. Stroke engine + `tools/stroke-maker.html`, Tamil stroke data from `reference/`. **Done (0.2.0)**
+   (also English A–Z capitals and 0–9 strokes, lesson back button, word tracing of learned letters only)
 3. Full 5-step flow for Tamil vowels (guided tracing, flat SVG pictures).
 4. Profiles, parent area, WhatsApp, PRIVACY.md.
 5. English (A–Z, a–z) and numbers in the same flow.

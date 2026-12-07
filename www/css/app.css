@@ -34,6 +34,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   width: var(--tap); height: var(--tap); border-radius: 50%; background: #fff;
   font-size: 32px; line-height: 1; box-shadow: 0 4px 0 rgba(0,0,0,0.12); flex: none;
 }
+.btn-back { font-size: 44px; font-weight: 700; padding-bottom: 6px; }
 .btn-big {
   min-height: 72px; padding: 10px 28px; border-radius: 40px; background: var(--section); color: #fff;
   font-size: 26px; display: inline-flex; align-items: center; gap: 14px; box-shadow: 0 6px 0 rgba(0,0,0,0.18);
@@ -78,7 +79,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .dot { width: 18px; height: 18px; border-radius: 50%; background: rgba(27,47,107,0.18); }
 .dot.done { background: var(--section); }
 .dot.now { background: #fff; border: 4px solid var(--section); transform: scale(1.25); }
-.lesson-letter { width: var(--tap); text-align: center; font-size: 34px; font-weight: 700; color: var(--section); font-family: "Noto Sans Tamil", "Andika", sans-serif; }
+.lesson-letter { width: calc(var(--tap) * 2 + 12px); text-align: right; padding-right: 8px; font-size: 34px; font-weight: 700; color: var(--section); font-family: "Noto Sans Tamil", "Andika", sans-serif; }
 .screen { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .step { flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 0; padding: 0 12px 12px; }
 .instruction { font-size: 24px; text-align: center; margin: 2px 0 8px; background: none; }

@@ -2,6 +2,21 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.2.0 (versionCode 2) - 2026-12-07
+Phase 2: guided tracing with stroke order (fixes "finished before it was traced" and scribbles getting 3 stars).
+- New stroke engine (`www/js/stroke-core.js`): follow each stroke in order and direction; progress only moves
+  forward; lifting the finger keeps progress and the stop point blinks; hints for wrong stroke, wrong end,
+  wrong place and going off the line; stars by the rules in config.js.
+- The letter shows a wide track with a dashed centre line, numbered start dots and arrows, like the PDFs.
+- Watch step: an animated dot demonstrates the strokes in order (touch to replay).
+- Stroke data for 31 Tamil letters (12 vowels, ஃ, 18 consonants) converted from the tracing PDFs' data;
+  English A–Z capitals and numbers 0–9 in school print order. ஃ's dots are tapped.
+- Word tracing: only letters the child has learned are traced; the others are grey.
+- Back button (‹) in lessons: goes to the previous step.
+- Letter and word sounds no longer pop up as text over the screen when no voice is available.
+- `tools/stroke-maker.html`: preview, contact sheet of all letters, and drawing new strokes.
+- Tests: simulated tracing of every letter (correct, reversed, wrong order, lifted finger, off track).
+
 ## 0.1.0 (versionCode 1) - 2026-12-07
 Phase 1: the project structure.
 - New project built from scratch (no earlier prototype was found).

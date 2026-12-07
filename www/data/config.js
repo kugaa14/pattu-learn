@@ -4,7 +4,7 @@ window.CONFIG = {
   // App name: used on the home screen and page title.
   // (Also change "appName" in capacitor.config.json and "name" in www/manifest.webmanifest.)
   APP_NAME: 'Pattu Learn',
-  VERSION: '0.1.0',
+  VERSION: '0.2.0',
 
   // Your WhatsApp number in international format, digits only (94 = Sri Lanka).
   WHATSAPP_NUMBER: '94XXXXXXXXX',
@@ -34,9 +34,10 @@ window.CONFIG = {
     defaultDifficulty: 'normal',
     easy:   { trackWidth: 15, offTrack: 1.9, coverage: 0.55, brush: 1.0 },
     normal: { trackWidth: 11, offTrack: 1.5, coverage: 0.70, brush: 0.85 },
-    // trackWidth = track width in % of the letter box; offTrack = how far outside the
-    // track still counts as "on" (x half the track width); coverage = how much of a
-    // free-traced letter must be coloured in.
+    // trackWidth = width of the letter track (grid units; the letters are about 60-90 units tall)
+    // offTrack   = how far from the centre line still counts as on the track (x half the track width)
+    // coverage   = only for a letter with no stroke data yet: how much must be coloured in
+    // brush      = (no longer used)
   },
 
   // Star rules (1 to 3 stars, never 0).

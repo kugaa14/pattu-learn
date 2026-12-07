@@ -1,5 +1,6 @@
 // Tiny local web server for testing in Chrome (no install needed):
 //   node tools/serve.js      then open http://localhost:8080
+//   stroke maker:            http://localhost:8080/tools/stroke-maker.html
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -11,8 +12,11 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
-  const file = path.normalize(path.join(ROOT, p));
-  if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  // /tools/... is served from the project's tools folder (stroke maker); everything else from www/
+  const isTool = p.startsWith('/tools/');
+  const base = isTool ? path.join(ROOT, '..', 'tools') : ROOT;
+  const file = path.normalize(path.join(base, isTool ? p.slice(6) : p));
+  if (!file.startsWith(base)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end('Not found'); }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });

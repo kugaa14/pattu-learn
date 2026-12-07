@@ -1,5 +1,5 @@
-// Step 2 - Trace the letter.
-// Phase 1: free tracing (colour in the letter). Phase 2 adds stroke order and direction.
+// Step 2 - Trace the letter with stroke order and direction (stroke-core.js does the checking).
+// The start point blinks, an arrow shows the way, wrong starts get a gentle hint.
 registerActivity('traceLetter', (function () {
   let slate = null, t = null;
   return {
@@ -14,10 +14,10 @@ registerActivity('traceLetter', (function () {
         color: item.color,
         onDone(result) {
           done({ stars: result.stars, saveAs: 'stars' });
-          t.after(900, () => Sound.say(item.letterSound, { lang: item.lang }));
+          t.after(900, () => Sound.say(item.letterSound, { lang: item.lang, show: false }));
         },
       });
-      slate.setTargets([new Trace.FreeTarget(item.letter, item.script)], Trace.layoutRow);
+      slate.setTargets([Trace.targetFor(item.letter, item.script, true)], Trace.layoutLetter);
     },
     stop() { if (t) t.clear(); if (slate) slate.destroy(); slate = null; },
   };

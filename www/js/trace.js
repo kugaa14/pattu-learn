@@ -1,238 +1,403 @@
-// Tracing engine: a drawing slate plus "targets" (letters to trace).
+// Tracing on screen: a slate (canvases + finger input) and "targets" laid out on it.
 //
-//   FreeTarget  = trace by colouring in the letter shape (coverage check). Used when a
-//                 letter has no stroke data yet. (Stroke-order tracing is added in Phase 2.)
+//   StrokeTarget  guided tracing with stroke order (data/strokes.js): wide track, dashed centre line,
+//                 numbered start dots, arrows; the start point blinks; logic in stroke-core.js
+//   TextTarget    a letter shown in grey but not traced (letters the child has not learned yet)
+//   FreeTarget    colour-in tracing, only for a letter that has no stroke data yet
 //
-// A target object has: layout box (x, y, size), drawTrack(ctx, mode), hit(x, y, r) -> onTrack,
-// progress() 0..1, done(). The slate handles canvases, finger input and ink.
+// Three canvases: track (redrawn when a stroke finishes), ink (what the child coloured in),
+// fx (blinking dot and moving arrow, redrawn every frame).
 (function () {
   'use strict';
+  const GRID_EM = 1.2;          // 100 grid units = 1.2 em (see strokes.js)
+  const BASE = 70;              // baseline in grid units
+  const BLINK_HZ = 1.5;         // never faster than 3 flashes a second
 
-  // Stars from mistakes and the share of drawing that was off the track (1..3, never 0).
-  function stars(mistakes, offRatio) {
-    const r = CONFIG.stars;
-    let s = 3;
-    if (mistakes > 0) s--;
-    if (offRatio > r.offTrackLose1) s--;
-    if (mistakes >= r.mistakesLose2 || offRatio > r.offTrackLose2) s--;
-    return Math.max(1, s);
-  }
-
-  // CSS font for tracing a script ('ta' or 'en').
   function font(script, px) {
     return script === 'ta' ? `700 ${px}px "Noto Sans Tamil"` : `700 ${px}px "Andika"`;
   }
+  const hasStrokes = (ch) => !!(window.STROKES && STROKES[ch]);
 
-  // ---- FreeTarget: one letter (grapheme) traced by colouring it in.
-  // cx = centre x, base = baseline y, px = font size.
-  function FreeTarget(text, script) {
-    this.text = text; this.script = script;
-    this.covered = null; this.total = 0;
+  // ---------- StrokeTarget
+  function StrokeTarget(letter, script) {
+    this.text = letter; this.script = script; this.traceable = true;
+    this.data = STROKES[letter];
+    this.bbox = StrokeCore.bbox(this.data);
   }
-  FreeTarget.prototype.place = function (ctx, cx, base, px, tol) {
-    this.cx = cx; this.base = base; this.px = px;
+  StrokeTarget.prototype.reset = function (cfg) {
+    this.cfg = cfg;
+    this.tracer = new StrokeCore.Tracer(this.data, { track: cfg.trackWidth, offTrack: cfg.offTrack, rules: CONFIG.stars });
+    this.painted = { idx: 0, s: 0 };
+  };
+  // penX, base: where the font would draw this letter; px: font size
+  StrokeTarget.prototype.place = function (ctx, penX, base, px) {
+    this.penX = penX; this.base = base; this.px = px;
+    this.k = (px * GRID_EM) / 100;
+  };
+  StrokeTarget.prototype.advance = function (ctx, px) { ctx.font = font(this.script, px); return ctx.measureText(this.text).width; };
+  StrokeTarget.prototype.X = function (g) { return this.penX + g[0] * this.k; };
+  StrokeTarget.prototype.Y = function (g) { return this.base + (g[1] - BASE) * this.k; };
+  StrokeTarget.prototype.toGrid = function (p) { return [(p.x - this.penX) / this.k, (p.y - this.base) / this.k + BASE]; };
+  StrokeTarget.prototype.path = function (ctx, st, s0, s1) {
+    ctx.beginPath();
+    if (st.dot) { ctx.moveTo(this.X(st.start), this.Y(st.start)); ctx.lineTo(this.X(st.start) + 0.01, this.Y(st.start)); return; }
+    const a = StrokeCore.pointAt(st, s0).p;
+    ctx.moveTo(this.X(a), this.Y(a));
+    for (let i = 0; i < st.pts.length; i++) if (st.cum[i] > s0 && st.cum[i] < s1) ctx.lineTo(this.X(st.pts[i]), this.Y(st.pts[i]));
+    const b = StrokeCore.pointAt(st, s1).p;
+    ctx.lineTo(this.X(b) + 0.01, this.Y(b));
+  };
+  StrokeTarget.prototype.drawTrack = function (ctx, mode, color) {
+    const k = this.k, tw = this.cfg.trackWidth * k, t = this.tracer;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const st of t.strokes) { this.path(ctx, st, 0, st.len); ctx.lineWidth = tw + 5; ctx.strokeStyle = CONFIG.colors.trackEdge; ctx.stroke(); }
+    for (const st of t.strokes) { this.path(ctx, st, 0, st.len); ctx.lineWidth = tw; ctx.strokeStyle = mode === 'todo' ? '#FBF3DA' : CONFIG.colors.track; ctx.stroke(); }
+    if (mode === 'done') {
+      for (const st of t.strokes) { this.path(ctx, st, 0, st.len); ctx.lineWidth = tw * 0.72; ctx.strokeStyle = color; ctx.stroke(); }
+      return;
+    }
+    if (mode !== 'active') return;
+    // dashed centre line + an arrowhead at the end of each stroke
+    ctx.save();
+    ctx.setLineDash([Math.max(5, k * 2.6), Math.max(4, k * 2.2)]);
+    ctx.lineWidth = Math.max(2, k * 0.9); ctx.strokeStyle = 'rgba(27,47,107,0.55)';
+    t.strokes.forEach((st, i) => { if (i >= t.idx && !st.dot) { this.path(ctx, st, 0, Math.max(0, st.len - k * 0)); ctx.stroke(); } });
+    ctx.restore();
+    t.strokes.forEach((st, i) => { if (i >= t.idx && !st.dot) this.arrow(ctx, st, st.len, 'rgba(27,47,107,0.7)', Math.max(7, k * 2.6)); });
+    // numbered start dots (the current one is drawn blinking on the fx layer)
+    t.strokes.forEach((st, i) => { if (i > t.idx) this.badge(ctx, st.start, i + 1, CONFIG.colors.ink); });
+  };
+  StrokeTarget.prototype.arrow = function (ctx, st, s, color, size) {
+    const { p, dir } = StrokeCore.pointAt(st, s);
+    const x = this.X(p), y = this.Y(p);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(dir);
+    ctx.beginPath(); ctx.moveTo(size * 0.6, 0); ctx.lineTo(-size * 0.5, -size * 0.55); ctx.lineTo(-size * 0.5, size * 0.55); ctx.closePath();
+    ctx.fillStyle = color; ctx.fill(); ctx.restore();
+  };
+  StrokeTarget.prototype.badgeR = function () { return Math.max(13, this.cfg.trackWidth * this.k * 0.55); };
+  StrokeTarget.prototype.badge = function (ctx, g, n, color, scale) {
+    const r = this.badgeR() * (scale || 1), x = this.X(g), y = this.Y(g);
+    ctx.beginPath(); ctx.arc(x, y, r + 2.5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+    if (n) {
+      ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.round(r * 1.25)}px "Andika", sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(n), x, y + r * 0.05);
+      ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+    }
+  };
+  // Colour in the part of the track traced since last time.
+  StrokeTarget.prototype.paintProgress = function (ctx, color) {
+    const t = this.tracer, tw = this.cfg.trackWidth * this.k * 0.72;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = tw; ctx.strokeStyle = color;
+    while (this.painted.idx < t.idx || (this.painted.idx === t.idx && this.painted.s < t.s)) {
+      const st = t.strokes[this.painted.idx];
+      if (!st) break;
+      const end = this.painted.idx < t.idx ? st.len : t.s;
+      if (end > this.painted.s || st.dot) { this.path(ctx, st, this.painted.s, end); ctx.stroke(); }
+      if (this.painted.idx < t.idx) { this.painted.idx++; this.painted.s = 0; } else { this.painted.s = end; break; }
+    }
+  };
+  // Blinking start / resume point and a small arrow running ahead along the path.
+  StrokeTarget.prototype.drawFx = function (ctx, time, color, fingerDown) {
+    const t = this.tracer;
+    if (t.done) return;
+    const st = t.current();
+    const rp = t.resumePoint();
+    const pulse = (Math.sin(time * 2 * Math.PI * BLINK_HZ) + 1) / 2;   // 0..1
+    const r = this.badgeR();
+    if (!fingerDown || !t.drawing) {
+      ctx.beginPath(); ctx.arc(this.X(rp), this.Y(rp), r * (1.35 + pulse * 0.65), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,180,0,${0.25 + pulse * 0.45})`; ctx.fill();
+      this.badge(ctx, rp, t.s === 0 ? t.idx + 1 : null, color, t.s === 0 ? 1 : 0.7);
+      if (!st.dot && !U.reducedMotion()) {
+        const run = (time % 1.4) / 1.4;
+        const span = Math.min(st.len - t.s, this.cfg.trackWidth * 3.2);
+        if (span > 2) this.arrow(ctx, st, t.s + r / this.k + span * run, `rgba(27,47,107,${0.9 - run * 0.6})`, Math.max(9, this.k * 3.2));
+      }
+    }
+  };
+  StrokeTarget.prototype.stats = function () { const t = this.tracer; return { mistakes: t.mistakes, drawLen: t.drawLen, offLen: t.offLen }; };
+  StrokeTarget.prototype.isDone = function () { return this.tracer.done; };
+  StrokeTarget.prototype.onDown = function (p) { return this.tracer.down(this.toGrid(p)); };
+  StrokeTarget.prototype.onMove = function (p) { return this.tracer.move(this.toGrid(p)); };
+  StrokeTarget.prototype.onUp = function () { this.tracer.up(); return {}; };
+  StrokeTarget.prototype.gridPoint = function (g) { return { x: this.X(g), y: this.Y(g) }; };
+
+  // ---------- TextTarget: shown, not traced
+  function TextTarget(text, script) { this.text = text; this.script = script; this.traceable = false; }
+  TextTarget.prototype.reset = function () {};
+  TextTarget.prototype.advance = function (ctx, px) { ctx.font = font(this.script, px); return ctx.measureText(this.text).width; };
+  TextTarget.prototype.place = function (ctx, penX, base, px) { this.penX = penX; this.base = base; this.px = px; };
+  TextTarget.prototype.drawTrack = function (ctx) {
+    ctx.font = font(this.script, this.px); ctx.fillStyle = 'rgba(27,47,107,0.28)';
+    ctx.fillText(this.text, this.penX, this.base);
+  };
+
+  // ---------- FreeTarget: colour in the letter (only if a letter has no stroke data yet).
+  function FreeTarget(text, script) { this.text = text; this.script = script; this.traceable = true; }
+  FreeTarget.prototype.reset = function (cfg) { this.cfg = cfg; this.m = 0; this.d = 0; this.off = 0; };
+  FreeTarget.prototype.advance = TextTarget.prototype.advance;
+  FreeTarget.prototype.place = function (ctx, penX, base, px) {
+    this.penX = penX; this.base = base; this.px = px;
     ctx.font = font(this.script, px);
     const m = ctx.measureText(this.text);
-    this.w = m.width;
-    const left = cx - m.width / 2;
-    this.left = left;
-    // bounding box of the ink
-    const bx0 = left - (m.actualBoundingBoxLeft > 0 ? m.actualBoundingBoxLeft : 0) - tol;
-    const by0 = base - (m.actualBoundingBoxAscent || px * 0.8) - tol;
-    const bx1 = left + (m.actualBoundingBoxRight || m.width) + tol;
-    const by1 = base + (m.actualBoundingBoxDescent || px * 0.2) + tol;
-    // low-resolution masks: "inside" (the letter) and "near" (letter + tolerance)
+    const tol = px * 0.03 * this.cfg.offTrack;
+    const bx0 = penX - Math.max(0, m.actualBoundingBoxLeft || 0) - tol, by0 = base - (m.actualBoundingBoxAscent || px) - tol;
+    const bx1 = penX + (m.actualBoundingBoxRight || m.width) + tol, by1 = base + (m.actualBoundingBoxDescent || px * 0.3) + tol;
     const cell = this.cell = Math.max(3, Math.round(px / 60));
-    const cw = Math.ceil((bx1 - bx0) / cell), ch = Math.ceil((by1 - by0) / cell);
-    this.ox = bx0; this.oy = by0; this.cw = cw; this.ch = ch;
+    const cw = this.cw = Math.ceil((bx1 - bx0) / cell), ch = this.ch = Math.ceil((by1 - by0) / cell);
+    this.ox = bx0; this.oy = by0;
     const mk = document.createElement('canvas'); mk.width = cw; mk.height = ch;
     const g = mk.getContext('2d', { willReadFrequently: true });
-    g.scale(1 / cell, 1 / cell); g.translate(-bx0, -by0);
-    g.font = font(this.script, px); g.textBaseline = 'alphabetic';
-    g.fillStyle = '#000'; g.fillText(this.text, left, base);
+    g.scale(1 / cell, 1 / cell); g.translate(-bx0, -by0); g.font = ctx.font;
+    g.fillText(this.text, penX, base);
     const inside = g.getImageData(0, 0, cw, ch).data;
-    g.lineWidth = tol * 2; g.lineJoin = 'round'; g.strokeStyle = '#000'; g.strokeText(this.text, left, base);
+    g.lineWidth = tol * 2; g.lineJoin = 'round'; g.strokeText(this.text, penX, base);
     const near = g.getImageData(0, 0, cw, ch).data;
-    this.inside = new Uint8Array(cw * ch); this.near = new Uint8Array(cw * ch);
-    let total = 0;
+    this.inside = new Uint8Array(cw * ch); this.near = new Uint8Array(cw * ch); this.covered = new Uint8Array(cw * ch);
+    this.total = 0; this.count = 0;
     for (let i = 0; i < cw * ch; i++) {
-      if (inside[i * 4 + 3] > 110) { this.inside[i] = 1; total++; }
+      if (inside[i * 4 + 3] > 110) { this.inside[i] = 1; this.total++; }
       if (near[i * 4 + 3] > 20 || this.inside[i]) this.near[i] = 1;
     }
-    this.total = total;
-    this.covered = new Uint8Array(cw * ch);
-    this.count = 0;
+    this.brush = px * 0.12;
   };
   FreeTarget.prototype.drawTrack = function (ctx, mode) {
     ctx.font = font(this.script, this.px);
-    ctx.lineJoin = 'round';
-    if (mode === 'active') {
-      ctx.lineWidth = Math.max(3, this.px * 0.035);
-      ctx.strokeStyle = CONFIG.colors.trackEdge; ctx.strokeText(this.text, this.left, this.base);
-      ctx.fillStyle = CONFIG.colors.track; ctx.fillText(this.text, this.left, this.base);
-    } else {
-      ctx.fillStyle = mode === 'done' ? 'rgba(255,255,255,0.55)' : 'rgba(27,47,107,0.13)';
-      ctx.fillText(this.text, this.left, this.base);
-    }
+    ctx.lineWidth = 5; ctx.strokeStyle = CONFIG.colors.trackEdge; ctx.lineJoin = 'round';
+    ctx.strokeText(this.text, this.penX, this.base);
+    ctx.fillStyle = mode === 'todo' ? '#FBF3DA' : CONFIG.colors.track; ctx.fillText(this.text, this.penX, this.base);
   };
-  // Mark letter cells under the brush; returns true if the point is on (or near) the letter.
-  FreeTarget.prototype.hit = function (x, y, r) {
-    const c = this.cell;
-    const gx = Math.floor((x - this.ox) / c), gy = Math.floor((y - this.oy) / c);
-    const rr = Math.ceil(r / c);
-    for (let j = gy - rr; j <= gy + rr; j++) {
-      if (j < 0 || j >= this.ch) continue;
-      for (let i = gx - rr; i <= gx + rr; i++) {
-        if (i < 0 || i >= this.cw) continue;
-        if ((i - gx) * (i - gx) + (j - gy) * (j - gy) > rr * rr) continue;
-        const k = j * this.cw + i;
-        if (this.inside[k] && !this.covered[k]) { this.covered[k] = 1; this.count++; }
-      }
+  FreeTarget.prototype.hit = function (x, y) {
+    const c = this.cell, gx = Math.floor((x - this.ox) / c), gy = Math.floor((y - this.oy) / c), rr = Math.ceil(this.brush / 2 / c);
+    for (let j = gy - rr; j <= gy + rr; j++) for (let i = gx - rr; i <= gx + rr; i++) {
+      if (i < 0 || j < 0 || i >= this.cw || j >= this.ch || (i - gx) ** 2 + (j - gy) ** 2 > rr * rr) continue;
+      const q = j * this.cw + i;
+      if (this.inside[q] && !this.covered[q]) { this.covered[q] = 1; this.count++; }
     }
-    if (gx < 0 || gy < 0 || gx >= this.cw || gy >= this.ch) return false;
-    return !!this.near[gy * this.cw + gx];
+    return gx >= 0 && gy >= 0 && gx < this.cw && gy < this.ch && !!this.near[gy * this.cw + gx];
   };
-  FreeTarget.prototype.progress = function () { return this.total ? this.count / this.total : 1; };
+  FreeTarget.prototype.onDown = function (p) { this.last = p; this.hit(p.x, p.y); return { ok: true }; };
+  FreeTarget.prototype.onMove = function (p) {
+    const a = this.last || p, d = Math.hypot(p.x - a.x, p.y - a.y);
+    const on = this.hit(p.x, p.y); this.d += d; if (!on) this.off += d;
+    this.last = p;
+    return { onTrack: on, free: true };
+  };
+  FreeTarget.prototype.onUp = function () { this.last = null; return {}; };
+  FreeTarget.prototype.isDone = function () { return !this.last && this.total && this.count / this.total >= this.cfg.coverage; };
+  FreeTarget.prototype.drawFx = function () {};
+  FreeTarget.prototype.stats = function () { return { mistakes: this.m, drawLen: this.d, offLen: this.off }; };
 
-  // ---- Slate: canvases + finger input. opts: { color, script, onDone(result), onProgress }
-  // slate.setTargets(list, layoutFn) ; layoutFn(ctx, w, h, targets, tol) must call target.place(...)
+  // Pick the right target for a letter.
+  function targetFor(letter, script, traceIt) {
+    if (!traceIt) return new TextTarget(letter, script);
+    return hasStrokes(letter) ? new StrokeTarget(letter, script) : new FreeTarget(letter, script);
+  }
+
+  // ---------- Slate. opts: { color, onDone(result), demo: true (no input) }
   function Slate(host, opts) {
     this.opts = opts;
-    this.host = host;
     this.wrap = U.el('div.slate');
-    this.trackCv = U.el('canvas.track');
-    this.inkCv = U.el('canvas.ink');
-    this.wrap.append(this.trackCv, this.inkCv);
+    this.cv = { track: U.el('canvas'), ink: U.el('canvas'), fx: U.el('canvas') };
+    this.wrap.append(this.cv.track, this.cv.ink, this.cv.fx);
     host.appendChild(this.wrap);
-    this.targets = []; this.active = 0;
-    this.reset();
-    this._down = this.down.bind(this); this._move = this.move.bind(this); this._up = this.up.bind(this);
-    this.inkCv.addEventListener('pointerdown', this._down);
-    this.inkCv.addEventListener('pointermove', this._move);
-    this.inkCv.addEventListener('pointerup', this._up);
-    this.inkCv.addEventListener('pointercancel', this._up);
+    this.targets = []; this.active = -1; this.flash = null; this.alive = true; this.finger = false;
+    if (!opts.demo) {
+      const c = this.cv.fx;
+      this._down = (e) => this.down(e); this._move = (e) => this.move(e); this._up = () => this.up();
+      c.addEventListener('pointerdown', this._down); c.addEventListener('pointermove', this._move);
+      c.addEventListener('pointerup', this._up); c.addEventListener('pointercancel', this._up);
+    }
     this._resize = () => { clearTimeout(this._rt); this._rt = setTimeout(() => this.relayout(), 150); };
     window.addEventListener('resize', this._resize);
+    const loop = (t) => { if (!this.alive) return; this.frame(t / 1000); this.raf = requestAnimationFrame(loop); };
+    this.raf = requestAnimationFrame(loop);
   }
-  Slate.prototype.reset = function () {
-    this.drawLen = 0; this.offLen = 0; this.mistakes = 0;
-    this.offRun = 0; this.last = null; this.finished = false;
-  };
   Slate.prototype.setTargets = function (targets, layoutFn) {
-    this.targets = targets; this.layoutFn = layoutFn; this.active = 0;
+    this.targets = targets; this.layoutFn = layoutFn || layoutRow;
     this.relayout();
   };
   Slate.prototype.relayout = function () {
     const r = this.wrap.getBoundingClientRect();
+    if (!r.width || !r.height) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     this.w = r.width; this.h = r.height;
-    for (const cv of [this.trackCv, this.inkCv]) {
+    for (const cv of Object.values(this.cv)) {
       cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
       cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    const t = Store.tracing();
-    const ctx = this.trackCv.getContext('2d');
-    this.layoutFn(ctx, this.w, this.h, this.targets, t);
-    this.brush = Math.max(8, (this.targets[0] ? this.targets[0].px : 200) * 0.07 * t.brush);
-    // a re-layout (e.g. phone rotated) starts this trace again
-    this.reset(); this.active = 0;
-    this.inkCv.getContext('2d').clearRect(0, 0, this.w, this.h);
+    const cfg = Store.tracing();
+    this.targets.forEach((t) => t.reset(cfg));   // a re-layout (phone turned) starts the trace again
+    this.layoutFn(this.cv.track.getContext('2d'), this.w, this.h, this.targets);
+    this.active = this.targets.findIndex((t) => t.traceable);
+    this.finished = false;
+    this.cv.ink.getContext('2d').clearRect(0, 0, this.w, this.h);
     this.drawTracks();
+    if (this.opts.onLayout) this.opts.onLayout();
   };
   Slate.prototype.drawTracks = function () {
-    const ctx = this.trackCv.getContext('2d');
+    const ctx = this.cv.track.getContext('2d');
     ctx.clearRect(0, 0, this.w, this.h);
-    this.targets.forEach((tg, i) => tg.drawTrack(ctx, i === this.active ? 'active' : i < this.active ? 'done' : 'todo'));
+    this.targets.forEach((t, i) => t.drawTrack(ctx, i === this.active ? 'active' : (t.isDone && t.isDone()) ? 'done' : 'todo', this.opts.color));
   };
-  Slate.prototype.pt = function (e) {
-    const r = this.inkCv.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  Slate.prototype.frame = function (time) {
+    const ctx = this.cv.fx.getContext('2d');
+    ctx.clearRect(0, 0, this.w, this.h);
+    const t = this.targets[this.active];
+    if (t && !this.opts.demo && !this.finished) t.drawFx(ctx, time, this.opts.color, this.finger);
+    if (this.opts.demo && this.demoDot) {
+      ctx.beginPath(); ctx.arc(this.demoDot.x, this.demoDot.y, this.demoDot.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = this.opts.color; ctx.stroke();
+    }
+    if (this.flash) {   // a wrong touch: the right point flashes twice
+      const age = time - (this.flash.t0 || (this.flash.t0 = time));
+      if (age > 1.3) this.flash = null;
+      else {
+        const on = Math.floor(age * 2.4) % 2 === 0;   // 1.2 flashes a second
+        if (on) { ctx.beginPath(); ctx.arc(this.flash.x, this.flash.y, this.flash.r, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = '#E5484D'; ctx.stroke(); }
+      }
+    }
   };
+  Slate.prototype.pt = function (e) { const r = this.cv.fx.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   Slate.prototype.down = function (e) {
-    if (this.finished) return;
+    const t = this.targets[this.active];
+    if (!t || this.finished) return;
     e.preventDefault();
-    try { this.inkCv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-    this.last = this.pt(e);
-    this.paint(this.last, this.last);
+    try { this.cv.fx.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    this.finger = true;
+    const p = this.pt(e);
+    this.lastPt = p;
+    this.handle(t, t.onDown(p), p, p);
   };
   Slate.prototype.move = function (e) {
-    if (!this.last || this.finished) return;
-    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-    for (const ev of (evs.length ? evs : [e])) {
+    if (!this.finger || this.finished) return;
+    const t = this.targets[this.active];
+    if (!t) return;
+    const evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+    for (const ev of evs.length ? evs : [e]) {
       const p = this.pt(ev);
-      this.paint(this.last, p);
-      this.last = p;
-      if (this.finished) break;
+      const a = this.lastPt || p;
+      this.lastPt = p;
+      if (this.handle(t, t.onMove(p), a, p)) break;
     }
   };
-  Slate.prototype.up = function () { this.last = null; this.offRun = 0; };
-
-  // Draw ink from a to b, test it against the active target, and update counters.
-  Slate.prototype.paint = function (a, b) {
-    const tg = this.targets[this.active];
-    if (!tg) return;
-    const d = Math.hypot(b.x - a.x, b.y - a.y);
-    const steps = Math.max(1, Math.ceil(d / (this.brush / 3)));
-    let onTrack = true;
-    for (let s = 1; s <= steps; s++) {
-      const x = a.x + ((b.x - a.x) * s) / steps, y = a.y + ((b.y - a.y) * s) / steps;
-      if (!tg.hit(x, y, this.brush * 0.6)) onTrack = false;
-    }
-    if (d === 0) onTrack = tg.hit(b.x, b.y, this.brush * 0.6);
-    this.drawLen += d || 1;
-    if (!onTrack) {
-      this.offLen += d || 1;
-      this.offRun += d || 1;
-      if (this.offRun > tg.px * 0.35) {   // wandered far off: one mistake per wander
-        this.offRun = -1e9;
-        this.mistakes++;
-        const p = U.phrase('stayOnLine'); U.toast(p.ta, p.en); Sound.say(p, { show: false });
-      }
-    } else if (this.offRun > 0) this.offRun = 0;
-
-    const ctx = this.inkCv.getContext('2d');
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.lineWidth = this.brush;
-    ctx.strokeStyle = onTrack ? this.opts.color : 'rgba(120,120,140,0.45)';
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x + 0.01, b.y); ctx.stroke();
-
-    if (this.opts.onProgress) this.opts.onProgress(this.active, tg.progress());
-    if (tg.progress() >= Store.tracing().coverage) this.next();
+  Slate.prototype.up = function () {
+    this.finger = false; this.lastPt = null;
+    const t = this.targets[this.active];
+    if (!t || this.finished) return;
+    t.onUp();
+    if (t.isDone()) this.targetDone();
   };
-  Slate.prototype.next = function () {
-    Sound.fx.pop();
-    this.active++;
-    this.last = null;
+  // React to what the target says. Returns true when the target is finished.
+  Slate.prototype.handle = function (t, r, a, b) {
+    const ink = this.cv.ink.getContext('2d');
+    if (r.free || (r.onTrack === false && !r.idle) || (r.idle && this.finger)) {
+      // finger ink: colour when colouring in, grey when off the track
+      ink.lineCap = 'round'; ink.lineWidth = r.free ? t.brush : Math.max(6, (t.k || 1) * 4);
+      ink.strokeStyle = r.free && r.onTrack ? this.opts.color : 'rgba(110,110,130,0.35)';
+      ink.beginPath(); ink.moveTo(a.x, a.y); ink.lineTo(b.x + 0.01, b.y); ink.stroke();
+    }
+    if (t.paintProgress) t.paintProgress(ink, this.opts.color);
+    if (r.hint) this.hint(t, r);
+    if (r.strokeDone) { Sound.fx.pop(); this.drawTracks(); }
+    if (r.letterDone) { this.targetDone(); return true; }
+    return false;
+  };
+  Slate.prototype.hint = function (t, r) {
+    const map = { wrongOrder: 'wrongOrder', otherEnd: 'otherEnd', startAtDot: 'startAtDot', stayOnLine: 'stayOnLine' };
+    const p = U.phrase(map[r.hint], { n: r.n });
+    U.toast(p.ta, p.en);
+    Sound.say(p, { show: false });
+    if (r.hint !== 'stayOnLine') Sound.fx.soft();
+    if (r.at && t.gridPoint) { const q = t.gridPoint(r.at); this.flash = { x: q.x, y: q.y, r: t.badgeR() * 1.8 }; }
+  };
+  Slate.prototype.targetDone = function () {
+    this.finger = false;
+    let next = this.active + 1;
+    while (next < this.targets.length && !this.targets[next].traceable) next++;
+    this.active = next < this.targets.length ? next : -1;
     this.drawTracks();
-    if (this.active >= this.targets.length) {
+    if (this.active === -1) {
       this.finished = true;
-      const off = this.drawLen ? this.offLen / this.drawLen : 0;
-      this.opts.onDone({ stars: stars(this.mistakes, off), mistakes: this.mistakes, offRatio: off });
-    } else if (this.opts.onActive) this.opts.onActive(this.active);
+      let m = 0, d = 0, o = 0;
+      for (const t of this.targets) if (t.traceable) { const s = t.stats(); m += s.mistakes; d += s.drawLen; o += s.offLen; }
+      const off = d ? o / d : 0;
+      this.opts.onDone({ stars: StrokeCore.stars(m, off, CONFIG.stars), mistakes: m, offRatio: off });
+    } else Sound.fx.pop();
   };
   Slate.prototype.destroy = function () {
-    window.removeEventListener('resize', this._resize);
+    this.alive = false;
+    cancelAnimationFrame(this.raf);
     clearTimeout(this._rt);
+    window.removeEventListener('resize', this._resize);
     this.wrap.remove();
   };
 
-  // Lay out a row of targets centred in the slate, as big as fits.
-  function layoutRow(ctx, w, h, targets, t) {
-    let px = Math.min(h * 0.72, w * 0.8);
-    const widthAt = (size) => targets.reduce((sum, tg) => { ctx.font = font(tg.script, size); return sum + ctx.measureText(tg.text).width; }, 0);
-    const gap = targets.length > 1 ? 0.06 : 0;
-    for (let i = 0; i < 30 && widthAt(px) * (1 + gap) > w * 0.92; i++) px *= 0.9;
-    const total = widthAt(px) * (1 + gap);
-    let x = (w - total) / 2;
-    const base = h / 2 + px * 0.3;
-    const tol = px * 0.035 * t.offTrack;
-    for (const tg of targets) {
-      ctx.font = font(tg.script, px);
-      const tw = ctx.measureText(tg.text).width;
-      tg.place(ctx, x + (tw * (1 + gap)) / 2, base, px, tol);
-      x += tw * (1 + gap);
-    }
+  // Animated demonstration of the strokes of one StrokeTarget. Calls onEnd when finished.
+  Slate.prototype.playDemo = function (onEnd) {
+    const t = this.targets.find((x) => x instanceof StrokeTarget);
+    if (!t) { onEnd && onEnd(); return; }
+    const ink = this.cv.ink.getContext('2d');
+    ink.clearRect(0, 0, this.w, this.h);
+    const tr = t.tracer, speed = 70;   // grid units per second
+    let i = 0, s = 0, last = null, pause = 0.5;
+    const tw = t.cfg.trackWidth * t.k;
+    // show every numbered start dot
+    const showBadges = () => {
+      const ctx = this.cv.track.getContext('2d');
+      tr.strokes.forEach((st, n) => { if (n >= i) t.badge(ctx, st.start, n + 1, n === i ? this.opts.color : CONFIG.colors.ink); });
+    };
+    t.drawTrack(this.cv.track.getContext('2d'), 'active', this.opts.color);
+    showBadges();
+    const step = (now) => {
+      if (!this.alive) return;
+      const dt = last == null ? 0 : Math.min(0.12, (now - last) / 1000); last = now;   // keeps speed on slow phones
+      if (pause > 0) { pause -= dt; }
+      else {
+        const st = tr.strokes[i];
+        const s0 = s;
+        s = st.dot ? st.len : Math.min(st.len, s + speed * dt);
+        ink.lineCap = 'round'; ink.lineJoin = 'round'; ink.lineWidth = tw * 0.72; ink.strokeStyle = this.opts.color;
+        t.path(ink, st, s0, Math.max(s, s0 + 0.01)); ink.stroke();
+        const p = StrokeCore.pointAt(st, s).p;
+        this.demoDot = { x: t.X(p), y: t.Y(p), r: Math.max(9, tw * 0.45) };
+        if (s >= st.len) {
+          Sound.fx.tick();
+          i++; s = 0; pause = 0.45;
+          this.drawTracks(); t.drawTrack(this.cv.track.getContext('2d'), 'active', this.opts.color);
+          if (i >= tr.strokes.length) { this.demoDot = null; onEnd && onEnd(); return; }
+          showBadges();
+        }
+      }
+      this.demoRaf = requestAnimationFrame(step);
+    };
+    cancelAnimationFrame(this.demoRaf);
+    this.demoRaf = requestAnimationFrame(step);
+  };
+
+  // ---------- layouts
+  // One letter, as big as fits (uses the stroke box so the track never touches the edge).
+  function layoutLetter(ctx, w, h, targets) {
+    const t = targets[0];
+    if (!(t instanceof StrokeTarget)) return layoutRow(ctx, w, h, targets);
+    const m = t.cfg.trackWidth;
+    const b = t.bbox, bw = b.x1 - b.x0 + m * 2, bh = b.y1 - b.y0 + m * 2;
+    const k = Math.min((w * 0.92) / bw, (h * 0.92) / bh);
+    const px = (k * 100) / GRID_EM;
+    const penX = (w - bw * k) / 2 - (b.x0 - m) * k;
+    const base = (h - bh * k) / 2 + (BASE - (b.y0 - m)) * k;
+    t.place(ctx, penX, base, px);
+  }
+  // A row of letters (a word) laid out with the font's own spacing.
+  function layoutRow(ctx, w, h, targets) {
+    let px = Math.min(h * 0.62, w * 0.8);
+    const width = (size) => targets.reduce((s, t) => s + t.advance(ctx, size), 0);
+    for (let i = 0; i < 40 && width(px) > w * 0.94; i++) px *= 0.92;
+    let x = (w - width(px)) / 2;
+    const base = h / 2 + px * 0.28;
+    for (const t of targets) { const a = t.advance(ctx, px); t.place(ctx, x, base, px); x += a; }
   }
 
-  window.Trace = { stars, font, FreeTarget, Slate, layoutRow };
+  window.Trace = { font, hasStrokes, StrokeTarget, TextTarget, FreeTarget, targetFor, Slate, layoutLetter, layoutRow };
 })();

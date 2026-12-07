@@ -58,12 +58,25 @@ stayOnLine: { ta: 'கோட்டின் மேலே வரையுங்�
 Change the words between the quotes. **Always use the respectful form (-ங்கள்)** for instructions.
 `npm test` will complain if an instruction is missing it. If you change the words, record the sound again.
 
+## Fix the stroke order of a letter
+1. Run `npm run serve` and open **http://localhost:8080/tools/stroke-maker.html**.
+2. Type the letter, choose the font (Tamil or English), press **Preview** and **▶ Play demo** to check it.
+   **All letters** shows every letter at once with its numbered starts and arrows.
+3. To change it: press **Draw new strokes** and draw each stroke with your finger or mouse, in order and
+   in the right direction (one stroke per touch; a quick tap makes a dot). Press ▶ to check.
+4. Copy the line from the box under the letter into `www/data/strokes.js`, replacing that letter's line.
+5. Run `npm test`.
+
+## Which letters are traced in a word
+When a child traces a word, only the letters they have already learned are traced (the letter of this
+lesson, and letters they finished before in the same section). The other letters are shown in grey.
+So in "Goat" a child who has learned only G traces G; later lessons add more.
+
 ## Make tracing easier or harder
 `config.js` → `tracing:`. `easy` and `normal` each have:
-- `trackWidth`: how wide the letter track is,
-- `offTrack`: how far outside the track still counts as on it,
-- `coverage`: how much of the letter must be coloured in (0.70 = 70%),
-- `brush`: how thick the child's finger line is.
+- `trackWidth`: how wide the letter track is (letters are about 60–90 units tall),
+- `offTrack`: how far from the dashed line still counts as on the track (bigger = easier),
+- `coverage`: only for a letter without stroke data: how much must be coloured in.
 
 `defaultDifficulty: 'normal'` chooses which one is used (the parent area will let parents switch).
 

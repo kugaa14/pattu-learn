@@ -62,7 +62,8 @@
     this.top = U.el('div.lesson-top');
     this.dots = U.el('div.dots', { 'aria-hidden': 'true' });
     this.top.append(
-      U.el('button.btn-icon.btn-home', { 'aria-label': 'Home', onclick: () => this.exit() }, '⌂'),
+      U.el('button.btn-icon.btn-home', { 'aria-label': 'Letters', onclick: () => this.exit() }, '⌂'),
+      U.el('button.btn-icon.btn-back', { 'aria-label': 'Back', onclick: () => this.back() }, '‹'),
       this.dots,
       U.el('div.lesson-letter', null, item.letter),
     );
@@ -123,6 +124,11 @@
     row.appendChild(U.el('button.btn-big.secondary', { 'aria-label': 'Letters', onclick: () => this.exit() }, '▦'));
     wrap.appendChild(row);
     this.screen.replaceChildren(wrap);
+  };
+  // Back: the previous step, or out of the lesson from the first step.
+  Player.prototype.back = function () {
+    if (this.index > 0) this.go(Math.min(this.index, this.steps.length) - 1);
+    else this.exit();
   };
   Player.prototype.exit = function () {
     this.stopCurrent();

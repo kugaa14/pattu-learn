@@ -8,7 +8,7 @@ registerActivity('countObjects', (function () {
       const lang = CONFIG.countLanguage || 'ta';
       const n = item.count;
       const words = window.COUNT_WORDS;
-      const sayNumber = (k) => Sound.say({ ta: words.ta[k], en: words.en[k], audio: 'numbers/count-' + k }, { lang });
+      const sayNumber = (k) => Sound.say({ ta: words.ta[k], en: words.en[k], audio: 'numbers/count-' + k }, { lang, show: false });
       const p = U.phrase(n === 0 ? 'zeroNothing' : 'countTap');
       const big = U.el('div.count-number', { style: { color: item.color } }, '');
       const field = U.el('div.count-field');
