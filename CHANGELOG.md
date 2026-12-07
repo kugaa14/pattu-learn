@@ -2,6 +2,15 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.5.4 (versionCode 12) - 2026-12-07
+Every finished letter now looks like the real letter (checked on all 93 letters, drawn as the child sees them).
+- Straight strokes (stems, bars, slants) stay one straight line in the middle of the letter (the stem of a was bent).
+- Straight strokes that meet, meet exactly: the points of A, M, N, V, W; k and K; the bars of E, F, H, T.
+- a, d, g, q: the "c" now runs all the way to the stem at the top and the bottom.
+- Stroke ends stay just inside the letter: ends that went past it are cut back (Tamil அ, ஆ, ஈ), ends that
+  stopped short are carried on to the end of the letter.
+- 9: the tail curves down to the left like the Lexend 9.
+
 ## 0.5.3 (versionCode 11) - 2026-12-07
 English stroke order now follows the English tracing workbook (English writing.pdf).
 - a, d, g, q: first a "c" (from the top right, round to the bottom), then the stem.

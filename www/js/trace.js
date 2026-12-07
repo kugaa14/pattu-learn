@@ -79,12 +79,83 @@
     try {
       const b = StrokeCore.bbox(raw), pad = 12;
       const m = distanceMap(letter, script, { x0: b.x0 - pad, y0: b.y0 - pad, x1: b.x1 + pad, y1: b.y1 + pad });
-      if (m) out = raw.map((s) => fitOne(s, m));
+      if (m) out = fixEnds(joinLines(raw, raw.map((s) => fitOne(s, m))), m);
     } catch (e) { out = raw; }
     // keep it only once the app font is loaded (fitted to a fallback font the centre line would be wrong)
     const ready = !document.fonts || !document.fonts.check || document.fonts.check(font(script, 40), letter);
     if (ready) fitted[key] = { raw, out };
     return out;
+  }
+  // Straight strokes that meet in the stroke data (the top of A, the points of M N V W, the arm of k on its stem,
+  // the bars of E H) meet exactly after fitting too: the end moves along its own line to where the lines cross.
+  function joinLines(raw, out) {
+    const res = out.map((s) => s.map((p) => p.slice()));
+    const onSeg = (p, a, b) => {   // distance from p to the segment a-b
+      const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1e-9;
+      const u = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2));
+      return Math.hypot(p[0] - a[0] - dx * u, p[1] - a[1] - dy * u);
+    };
+    raw.forEach((rs, i) => {
+      if (rs.length !== 2 || out[i].length !== 2) return;
+      [0, 1].forEach((e) => {
+        raw.forEach((ro, j) => {
+          if (j === i || ro.length !== 2 || out[j].length !== 2 || onSeg(rs[e], ro[0], ro[1]) > 1.5) return;
+          const [a, b] = out[i], [c, d] = out[j];
+          const d1 = [b[0] - a[0], b[1] - a[1]], d2 = [d[0] - c[0], d[1] - c[1]];
+          const den = d1[0] * d2[1] - d1[1] * d2[0];
+          if (Math.abs(den) < 1e-6 * Math.hypot(...d1) * Math.hypot(...d2) * 50) return;   // (nearly) parallel
+          const t = ((c[0] - a[0]) * d2[1] - (c[1] - a[1]) * d2[0]) / den;
+          const q = [a[0] + d1[0] * t, a[1] + d1[1] * t];
+          if (StrokeCore.dist(q, out[i][e]) < 4) res[i][e] = q;
+        });
+      });
+    });
+    return res;
+  }
+  // The ends of a stroke sit just inside the end of the letter (so the finished letter is whole and nothing
+  // sticks out): an end outside or at the very edge is cut back, an end that stops well short of a free end of
+  // the letter is carried on to it. Ends that touch another stroke (joins) are left alone.
+  function fixEnds(out, m) {
+    const { D, W, H, box } = m, IN = 3;   // grid units from the edge
+    const depth = (p) => {
+      const x = Math.round((p[0] - box.x0) * FIT_K), y = Math.round((p[1] - box.y0) * FIT_K);
+      return x < 0 || y < 0 || x >= W || y >= H ? 0 : D[y * W + x] / FIT_K;
+    };
+    const near = (p, i) => out.some((o, j) => j !== i && o.some((q, k) => {
+      if (o.length === 1 || !k) return o.length === 1 && StrokeCore.dist(p, q) < 6;
+      const a = o[k - 1], dx = q[0] - a[0], dy = q[1] - a[1], l2 = dx * dx + dy * dy || 1e-9;
+      const u = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2));
+      return Math.hypot(p[0] - a[0] - dx * u, p[1] - a[1] - dy * u) < 6;
+    }));
+    return out.map((s, i) => {
+      if (s.length < 2 || StrokeCore.dist(s[0], s[s.length - 1]) < 1.5) return s;   // dots and closed loops
+      let pts = s.map((p) => p.slice());
+      for (const atEnd of [false, true]) {
+        if (atEnd) pts.reverse();          // work on the start, then (reversed) on the end
+        const p0 = pts[0];
+        if (depth(p0) < IN) {              // cut back: walk in along the stroke to IN from the edge (at most 10)
+          let run = 0;
+          for (let k = 1; k < pts.length && run < 10; k++) {
+            const a = pts[k - 1], b = pts[k], L = StrokeCore.dist(a, b), n = Math.max(1, Math.ceil(L * 4));
+            let hit = null;
+            for (let t = 1; t <= n; t++) { const q = [a[0] + ((b[0] - a[0]) * t) / n, a[1] + ((b[1] - a[1]) * t) / n]; if (depth(q) >= IN) { hit = q; break; } }
+            if (hit) { pts = [hit].concat(pts.slice(k)); break; }
+            run += L;
+          }
+        } else if (!near(p0, i)) {         // carry on: the letter goes on past this end
+          let b = pts[0], a = null, run = 0;
+          for (let k = 1; k < pts.length; k++) { run += StrokeCore.dist(pts[k - 1], pts[k]); if (run >= 3) { a = pts[k]; break; } }
+          if (a) {
+            const L = StrokeCore.dist(a, b), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+            let go = 0;
+            while (go < 12 && depth([b[0] + ux * (go + 0.25), b[1] + uy * (go + 0.25)]) >= IN) go += 0.25;
+            if (go >= 4) pts[0] = [b[0] + ux * go, b[1] + uy * go];
+          }
+        }
+        if (atEnd) pts.reverse();
+      }
+      return pts;
+    });
   }
   function simplify(pts, eps) {   // Ramer-Douglas-Peucker
     if (pts.length < 3) return pts.slice();
@@ -102,6 +173,7 @@
     if (bd <= eps) return [a, b];
     return simplify(pts.slice(0, bi + 1), eps).slice(0, -1).concat(simplify(pts.slice(bi), eps));
   }
+  const mean2 = (ps, k) => ps.reduce((s, p) => s + p[k], 0) / ps.length;
   function fitOne(stroke, m) {
     const { D, W, H, box } = m;
     const R = Math.round(STEM * 0.75 * FIT_K);       // how far a point may move (mask px)
@@ -148,6 +220,17 @@
     });
     // unknown places: straight between the known ones on both sides (or the nearest known one)
     const known = off.map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
+    // a straight stroke (a stem, a bar, a slant) stays one straight line: the best line through the measured
+    // middles, from the start to the end of the stroke data
+    if (stroke.length === 2 && known.length >= 4) {
+      const ps = known.map((i) => [src[i][0] + off[i][0], src[i][1] + off[i][1]]);
+      const cx = mean2(ps, 0), cy = mean2(ps, 1);
+      let sxx = 0, syy = 0, sxy = 0;
+      for (const [x, y] of ps) { sxx += (x - cx) ** 2; syy += (y - cy) ** 2; sxy += (x - cx) * (y - cy); }
+      const ang = 0.5 * Math.atan2(2 * sxy, sxx - syy), ux = Math.cos(ang), uy = Math.sin(ang);
+      const proj = (p) => { const t = (p[0] - cx) * ux + (p[1] - cy) * uy; return [cx + ux * t, cy + uy * t]; };
+      return [proj(stroke[0]), proj(stroke[1])];
+    }
     if (!known.length) off.fill([0, 0]);
     else {
       const fixed = off.slice();
