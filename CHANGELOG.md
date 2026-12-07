@@ -2,6 +2,13 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.6.1 (versionCode 18) - 2026-12-08
+- Letter matching is stricter: a word has a Tamil letter only when the letter is written on its own (ட in குடம்,
+  ஓடம்) or with pulli (ட் in ஒட்டகம்), not with a vowel sign (டு in ஆடு is not ட). Each letter's own words
+  in content.js (இலை for ல) still count. Such words are never shown as wrong pictures either.
+- Picture tools: `node tools/codex-pictures.js` makes the painted pictures with the Codex CLI (transparent
+  background, style from `pictures-png/_style.png`); `npm run pictures` keeps the transparency.
+
 ## 0.6.0 (versionCode 17) - 2026-12-07
 Two paths: Learn and Play. Tamil consonants. Painted pictures.
 - Home: two big buttons, **Learn** (the sections, letters and lessons as before) and **Play**.

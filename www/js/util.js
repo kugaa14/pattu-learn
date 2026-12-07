@@ -116,20 +116,32 @@
   }
 
   // Where is a letter in a word? 'start' (the word starts with it: அணில், Apple / apple),
-  // 'has' (it is inside: ங in சிங்கம், as the first part of a written letter like ங்), or null.
-  // A Tamil letter with a vowel sign (சி) starts with its consonant (ச).
-  function letterIn(word, letter) {
+  // 'has' (it is inside: ங in சிங்கம்), or null.
+  // Strict (the games): a Tamil written letter counts only when it IS the letter (ட in குடம்) or the letter
+  // with pulli (ட் in ஒட்டகம்), never with a vowel sign: டு in ஆடு is not ட, மே in மேளம் does not start with ம.
+  // loose = true for a letter's OWN word (content.js decides it belongs, இலை for ல, ஞாயிறு for ஞ):
+  // then any written letter made from it counts.
+  const PULLI = '்';
+  function letterIn(word, letter, loose) {
     if (!word || !letter) return null;
     const w = word.toLowerCase(), l = letter.toLowerCase();
-    if (w.startsWith(l)) return 'start';
-    if (/[a-z0-9]/.test(l)) return null;   // English: only the first letter counts
-    return w.includes(l) ? 'has' : null;
+    if (/[a-z0-9]/.test(l)) return w.startsWith(l) ? 'start' : null;   // English: only the first letter counts
+    const gs = graphemes(w);
+    const same = (g) => g === l || g === l + PULLI;
+    if (same(gs[0])) return 'start';
+    if (gs.slice(1).some(same)) return 'has';
+    if (!loose) return null;
+    return w.startsWith(l) ? 'start' : w.includes(l) ? 'has' : null;
   }
-  // Which written letters of the word to colour: the first one, or every one that contains the letter.
+  // Which written letters of a letter's own word to colour: the first one, or the ones that are the letter
+  // (ங் in சிங்கம்; ன், ன in அன்னம்); if none is, the ones made from it (லை in இலை).
   function letterSpots(word, letter) {
     const gs = graphemes(word);
-    const how = letterIn(word, letter);
-    return gs.map((g, i) => (how === 'start' ? i === 0 : how === 'has' && g.startsWith(letter)));
+    const how = letterIn(word, letter, true);
+    if (how === 'start') return gs.map((g, i) => i === 0);
+    if (!how) return gs.map(() => false);
+    const exact = gs.map((g) => g === letter || g === letter + PULLI);
+    return exact.some(Boolean) ? exact : gs.map((g) => g.startsWith(letter));
   }
 
   // Run fn after ms, but let the caller cancel all pending timers at once (activities' stop()).

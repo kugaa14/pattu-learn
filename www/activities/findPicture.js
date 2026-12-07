@@ -6,7 +6,7 @@ registerActivity('findPicture', (function () {
   let t = null;
   // wrong pictures: words without the letter anywhere (A and a are the same letter: Apple / apple)
   function wrongChoices(item, n) {
-    const others = item.section.items.filter((o) => o !== item && o.word && !o.like && o.picture !== item.picture && !U.letterIn(o.word, item.letter));
+    const others = item.section.items.filter((o) => o !== item && o.word && !o.like && o.picture !== item.picture && !U.letterIn(o.word, item.letter, true));
     const chosen = (item.game || []).map((k) => others.find((o) => o.key === k)).filter(Boolean);
     // pictures first (a word still waiting for its picture is a coloured card with the word)
     const rest = U.shuffle(others.filter((o) => !chosen.includes(o))).sort((x, y) => !U.pictureSrc(x.picture) - !U.pictureSrc(y.picture));
@@ -18,7 +18,7 @@ registerActivity('findPicture', (function () {
       t = U.timers();
       const rounds = options.rounds || CONFIG.games.findPictureRounds;
       const nChoices = options.choices || CONFIG.games.findPictureChoices;
-      const has = U.letterIn(item.word, item.letter) === 'has';
+      const has = U.letterIn(item.word, item.letter, true) === 'has';
       const p = U.phrase(has ? 'findPictureHas' : 'findPicture', { letter: item.letter, key: item.soundKey || item.key, section: item.section.id });
       const ask = U.el('button.instruction.ask', { onclick: () => Sound.say(p, { show: false }) }, U.bi(p.ta, p.en));
       const roundDots = U.el('div.round-dots');

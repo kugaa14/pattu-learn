@@ -159,8 +159,11 @@ and `www/audio/recorded.js`).
   → `#/g/<sec>/<match|box|find>`. `Play.start()` returns `{ destroy }`, kept in `player` so the router stops it.
 - `it.words` (prepareContent): the main word, then `more` words, each `{ word, en, picture, sound, item }`;
   sounds `<sec>/word-<key>` and `<sec>/word-<key>-2`, `-3`... Learn uses only the main word.
-- `U.letterIn(word, letter)`: 'start' | 'has' | null (Tamil: code-point includes, so ங is in சிங்கம் as ங்;
-  English: first letter only, any case). `U.letterSpots` = which graphemes to colour (meetWord).
+- `U.letterIn(word, letter, loose)`: 'start' | 'has' | null. Strict (other words in games): a Tamil grapheme counts
+  only if it IS the letter or the letter + pulli (ட in ஓடம், ட் in ஒட்டகம்; never டு in ஆடு, மே in மேளம்).
+  `loose` for a letter's OWN word (content.js decides: இலை for ல, ஞாயிறு for ஞ): any grapheme made from it.
+  English: first letter only, any case. Wrong pictures exclude loose matches too. `U.letterSpots` = graphemes to
+  colour (meetWord). `tests/letter-match.js` checks the rules.
   findPicture and the box game say "has" (`findPictureHas`, `boxFindHas`) when the item's own word only has it.
   Wrong pictures never contain the letter. The checklist uses a phrase's `when: 'start'|'has'`.
 - Pictures: `picture` is a name (`'squirrel'`) or an old `'x.svg'`. `U.pictureSrc` looks in `PICTURES`

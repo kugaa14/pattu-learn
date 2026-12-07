@@ -26,7 +26,9 @@ Change it:
   Learn uses only `word`; Play uses all of them. Their recordings are `word-<key>-2.mp3`, `word-<key>-3.mp3` ...
 - Optional `game: ['i', 'oo']`: the keys of the wrong pictures in "find the picture".
 - A word does not have to start with its letter: சிங்கம் for ங. Then the app colours the letter inside the
-  word and asks for "the picture that has ங" instead of "starts with".
+  word and asks for "the picture that has ங" instead of "starts with". In the games, another word counts for a
+  letter only if the letter is written on its own (ட in ஓடம்) or with ் (ட் in ஒட்டகம்), not with a vowel sign
+  (டு in ஆடு is not ட).
 
 Then run `npm run checklist` to add the new recordings to `audio-recording-checklist.csv`.
 

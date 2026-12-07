@@ -23,10 +23,17 @@
       seen.add(w.word); return true;
     });
   }
-  // how the letter of an item is found in its words: 'start' or 'has' (ங in சிங்கம்)
-  const mode = (it) => U.letterIn(it.word, it.letter) || 'start';
-  // does word w belong with the letter of item it (in that letter's mode)?
-  const fits = (w, it) => { const m = U.letterIn(w.word, it.letter); return mode(it) === 'start' ? m === 'start' : !!m; };
+  // how the letter of an item is found in its own word: 'start' or 'has' (ங in சிங்கம்)
+  const mode = (it) => U.letterIn(it.word, it.letter, true) || 'start';
+  // does word w belong with the letter of item it? Its own words always (content.js says so); other words
+  // only when they really have the letter (ட in ஓடம், not டு in ஆடு), in that letter's mode
+  const fits = (w, it) => {
+    if (w.item === it) return true;
+    const m = U.letterIn(w.word, it.letter);
+    return mode(it) === 'start' ? m === 'start' : !!m;
+  };
+  // could a child think word w goes with the letter of it? (never show it as a wrong picture)
+  const near = (w, it) => fits(w, it) || !!U.letterIn(w.word, it.letter, true);
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
   function start(host, section, gameId, hooks) {
@@ -70,7 +77,7 @@
       const chosen = [];
       for (const it of U.shuffle(letters)) {
         const own = U.shuffle(pool.filter((w) => w.item === it || fits(w, it)));
-        const w = own.find((x) => !chosen.some((c) => fits(x, c.it) || fits(c.w, it)));
+        const w = own.find((x) => !chosen.some((c) => near(x, c.it) || near(c.w, it)));
         if (w) chosen.push({ it, w });
         if (chosen.length === 3) break;
       }
@@ -116,7 +123,7 @@
       const it = pick(multi.length ? multi : fresh.length ? fresh : letters);
       boxed.add(it);
       const right = U.shuffle(pool.filter((w) => fits(w, it))).slice(0, 3);
-      const wrong = U.shuffle(pool.filter((w) => !U.letterIn(w.word, it.letter) && !right.some((r) => r.picture === w.picture)));
+      const wrong = U.shuffle(pool.filter((w) => !near(w, it) && !right.some((r) => r.picture === w.picture)));
       const seen = new Set(right.map((w) => w.picture));
       const fill = [];
       for (const w of wrong) { if (!seen.has(w.picture)) { seen.add(w.picture); fill.push(w); } if (right.length + fill.length >= 6) break; }

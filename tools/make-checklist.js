@@ -7,7 +7,7 @@ const path = require('path');
 const W = require('./load-data')();
 const AUDIO = path.join(__dirname, '..', 'www', 'audio');
 const rows = [];
-// same as U.letterIn in www/js/util.js: 'start', 'has' (letter only inside the word) or null
+// same as U.letterIn(word, letter, true) in www/js/util.js for a letter's own word: 'start', 'has' or null
 const letterIn = (word, letter) => {
   const w = String(word).toLowerCase(), l = String(letter).toLowerCase();
   if (w.startsWith(l)) return 'start';
