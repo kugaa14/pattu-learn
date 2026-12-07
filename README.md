@@ -42,4 +42,4 @@ Coming in Phase 6 (Capacitor setup, icon, signed .aab, step-by-step for Windows)
 - `tools/`, `tests/`: helpers for building and checking (not in the app)
 
 ## Licences
-Fonts: Noto Sans Tamil, Andika, Baloo Thambi 2, SIL Open Font License (`www/fonts/OFL-*.txt`).
+Fonts: Noto Sans Tamil, Lexend, Baloo Thambi 2, SIL Open Font License (`www/fonts/OFL-*.txt`).

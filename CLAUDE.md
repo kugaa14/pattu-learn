@@ -54,8 +54,8 @@ www/
   fonts/  images/pictures/  audio/{tamil,english,numbers,phrases}/  audio/recorded.js (generated)
 reference/              Tamil tracing PDFs (source of truth for stroke order) + their stroke data JSON
 tools/                  serve.js (local server, also serves /tools/), stroke-maker.html (draw/preview strokes),
-                        make-strokes.js (ONE-TIME: built strokes.js; --force overwrites), make-lowercase.js
-                        (ONE-TIME: replaces only a-z in strokes.js), make-checklist.js, load-data.js
+                        make-strokes.js (ONE-TIME: built strokes.js; --force overwrites), make-english.js
+                        (rewrites only A-Z, a-z, 0-9 in strokes.js), make-checklist.js, load-data.js
 tests/                  node tests: npm test
 docs/HOW-TO-CHANGE.md   the teacher's guide (simple English)
 ```
@@ -107,9 +107,11 @@ and add a case to `tests/storage-migrate.js`. Never delete old progress.
   middle of the glyph, sharp turns (> 55°) become corners. So strokes.js only needs the right order,
   direction, start and end; small position errors are corrected. The tracer uses the fitted paths.
 - Tamil came from `reference/stroke_data.json` (the data behind the Tamil tracing PDFs in `reference/`).
-  English capitals and digits were written by hand in `tools/make-strokes.js`, fitted to Andika Bold.
-  Small letters a-z: `tools/make-lowercase.js` (font units, school print order; stem first, then the arch
-  for b h m n p r; bowl first, then the stem for a d g q; i/j dot last). Andika has school a and g.
+  English (A-Z, a-z, 0-9): `tools/make-english.js`, fitted to Lexend Bold (the English font). Capitals and
+  digits in a unit box mapped onto each glyph's measured box; small letters in font units (school print order;
+  stem first, then the arch for b h m n p r; bowl first, then the stem for a d g q; i/j dot last). Lexend has
+  school a and g, a serif I (3 strokes), a J with a top bar (2) and a 1 with a foot (2). Changing the English
+  font = measure the new glyph boxes, edit BOX/constants there, re-run it, check the contact sheet.
   Fix single letters with `tools/stroke-maker.html` and paste into `strokes.js`; do not re-run make-strokes.
 - Tracer rules: touch within ~1 track width of the blinking point to start; progress only moves forward and
   only up to a short look-ahead (no skipping); lifting keeps progress and the stop point blinks; touching
@@ -176,5 +178,6 @@ Bump `versionCode`/`versionName` and `CONFIG.VERSION`/`package.json` version for
 3. Full 5-step flow for Tamil vowels (guided tracing, flat SVG pictures). **Done (0.3.0)**
    (also: shape-match percentage, centre lines fitted to the font)
 4. Profiles, parent area, WhatsApp, PRIVACY.md. **Done (0.4.0)**
-5. English (A–Z, a–z) and numbers in the same flow. **Done (0.5.0)** (26 English pictures in the flat style)
+5. English (A–Z, a–z) and numbers in the same flow. **Done (0.5.0)** (26 English pictures in the flat style;
+   0.5.1: English font Lexend)
 6. Android: Capacitor, icon, splash, offline test, signed .aab.

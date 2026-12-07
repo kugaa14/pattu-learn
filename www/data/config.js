@@ -4,7 +4,7 @@ window.CONFIG = {
   // App name: used on the home screen and page title.
   // (Also change "appName" in capacitor.config.json and "name" in www/manifest.webmanifest.)
   APP_NAME: 'Pattu Learn',
-  VERSION: '0.5.0',
+  VERSION: '0.5.1',
 
   // Your WhatsApp number in international format, digits only (94 = Sri Lanka).
   WHATSAPP_NUMBER: '94XXXXXXXXX',

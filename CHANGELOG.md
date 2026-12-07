@@ -2,6 +2,12 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.5.1 (versionCode 9) - 2026-12-07
+English font changed to Lexend (SIL OFL), a clear, child-friendly print font; Andika removed.
+- All English stroke data (A–Z, a–z, 0–9) regenerated for Lexend by `tools/make-english.js` (replaces
+  make-lowercase.js). Lexend's I has bars (3 strokes), J has a top bar and 1 has a foot (2 strokes each).
+- Checked every English letter and digit: the line sits inside the letter and a correct trace gets 3 stars.
+
 ## 0.5.0 (versionCode 8) - 2026-12-07
 Phase 5: English small letters and new English pictures.
 - Small letters a–z in the English section (a new "சிறிய எழுத்துகள் · Small letters" group), with the same

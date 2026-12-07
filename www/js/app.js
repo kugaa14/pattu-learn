@@ -148,7 +148,7 @@
     try {
       await Promise.all([
         document.fonts.load('700 100px "Noto Sans Tamil"', 'அ'),
-        document.fonts.load('700 100px "Andika"', 'A'),
+        document.fonts.load('700 100px "Lexend"', 'A'),
         document.fonts.load('600 40px "Baloo Thambi 2"', 'அ'),
       ]);
     } catch (e) { console.warn('Font loading', e); }

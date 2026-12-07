@@ -3,8 +3,8 @@
 /* ---------- bundled fonts (SIL Open Font License, see fonts/OFL-*.txt) */
 @font-face { font-family: "Noto Sans Tamil"; src: url(../fonts/NotoSansTamil-Regular.ttf) format("truetype"); font-weight: 400; font-display: block; }
 @font-face { font-family: "Noto Sans Tamil"; src: url(../fonts/NotoSansTamil-Bold.ttf) format("truetype"); font-weight: 700; font-display: block; }
-@font-face { font-family: "Andika"; src: url(../fonts/Andika-Regular.ttf) format("truetype"); font-weight: 400; font-display: block; }
-@font-face { font-family: "Andika"; src: url(../fonts/Andika-Bold.ttf) format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lexend"; src: url(../fonts/Lexend-Regular.ttf) format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Lexend"; src: url(../fonts/Lexend-Bold.ttf) format("truetype"); font-weight: 700; font-display: block; }
 @font-face { font-family: "Baloo Thambi 2"; src: url(../fonts/BalooThambi2.ttf) format("truetype"); font-weight: 400 800; font-display: block; }
 
 :root {
@@ -13,7 +13,7 @@
   --section: #F2694B;
   --radius: 22px;
   --tap: 64px;          /* touch targets: at least 56px */
-  --ui: "Baloo Thambi 2", "Noto Sans Tamil", "Andika", sans-serif;
+  --ui: "Baloo Thambi 2", "Noto Sans Tamil", "Lexend", sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--ui); }
@@ -23,12 +23,12 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 
 .script-ta { font-family: "Noto Sans Tamil", var(--ui); font-weight: 700; }
-.script-en { font-family: "Andika", var(--ui); font-weight: 700; }
+.script-en { font-family: "Lexend", var(--ui); font-weight: 700; }
 
 /* Two-line label: Tamil first, English second */
 .bi { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; }
 .bi .ta { font-weight: 700; font-size: 1.15em; }
-.bi .en { font-family: "Andika", var(--ui); font-size: 0.72em; opacity: 0.8; }
+.bi .en { font-family: "Lexend", var(--ui); font-size: 0.72em; opacity: 0.8; }
 
 .btn-icon {
   width: var(--tap); height: var(--tap); border-radius: 50%; background: #fff;
@@ -150,7 +150,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .dot { width: 18px; height: 18px; border-radius: 50%; background: rgba(27,47,107,0.18); }
 .dot.done { background: var(--section); }
 .dot.now { background: #fff; border: 4px solid var(--section); transform: scale(1.25); }
-.lesson-letter { width: calc(var(--tap) * 2 + 12px); text-align: right; padding-right: 8px; font-size: 34px; font-weight: 700; color: var(--section); font-family: "Noto Sans Tamil", "Andika", sans-serif; }
+.lesson-letter { width: calc(var(--tap) * 2 + 12px); text-align: right; padding-right: 8px; font-size: 34px; font-weight: 700; color: var(--section); font-family: "Noto Sans Tamil", "Lexend", sans-serif; }
 .screen { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .step { flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 0; padding: 0 12px 12px; }
 .instruction { font-size: 24px; text-align: center; margin: 2px 0 8px; background: none; }
@@ -186,7 +186,7 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
 
 /* pictures */
 .pic { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-.pic.placeholder { border-radius: 24px; display: grid; place-items: center; color: #fff; font-size: clamp(14px, 4.6vw, 30px); font-weight: 700; padding: 6px; text-align: center; overflow-wrap: anywhere; min-width: 0; width: 100%; height: 100%; font-family: "Noto Sans Tamil", "Andika", sans-serif; }
+.pic.placeholder { border-radius: 24px; display: grid; place-items: center; color: #fff; font-size: clamp(14px, 4.6vw, 30px); font-weight: 700; padding: 6px; text-align: center; overflow-wrap: anywhere; min-width: 0; width: 100%; height: 100%; font-family: "Noto Sans Tamil", "Lexend", sans-serif; }
 
 /* find the picture */
 .choices { flex: 1; width: 100%; max-width: 900px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2.5vw, 16px); align-items: center; }
@@ -199,11 +199,11 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
 .round-dots { flex: none; padding: 10px; }
 
 /* count objects */
-.count-number { font-size: 70px; font-weight: 700; min-height: 84px; line-height: 1.2; font-family: "Andika", sans-serif; }
+.count-number { font-size: 70px; font-weight: 700; min-height: 84px; line-height: 1.2; font-family: "Lexend", sans-serif; }
 .count-field { flex: 1; width: 100%; max-width: 900px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 14px; }
 .count-item { position: relative; width: clamp(80px, 22vw, 140px); aspect-ratio: 1; background: #fff; border-radius: 24px; padding: 10px; box-shadow: 0 5px 0 rgba(0,0,0,0.12); }
 .count-item.counted { outline: 5px solid var(--section); }
-.count-item .badge { position: absolute; top: -10px; right: -10px; width: 40px; height: 40px; border-radius: 50%; background: var(--section); color: #fff; font-size: 24px; display: grid; place-items: center; font-family: "Andika", sans-serif; }
+.count-item .badge { position: absolute; top: -10px; right: -10px; width: 40px; height: 40px; border-radius: 50%; background: var(--section); color: #fff; font-size: 24px; display: grid; place-items: center; font-family: "Lexend", sans-serif; }
 .empty-plate { width: 220px; height: 220px; border-radius: 50%; border: 10px dashed rgba(27,47,107,0.3); background: #fff; }
 
 /* between steps / finish */
@@ -216,12 +216,12 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
 .stars-big .star.on { color: #FFB400; }
 .match-score { z-index: 2; flex-shrink: 0; margin-top: 6px; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.85);
   border-radius: 999px; padding: 6px 20px; color: var(--ink, #1B2F6B); animation: star-in 0.5s ease-out 0.7s both; }
-.match-score b { font-size: clamp(30px, 7vw, 48px); font-family: "Andika", sans-serif; }
+.match-score b { font-size: clamp(30px, 7vw, 48px); font-family: "Lexend", sans-serif; }
 @keyframes star-in { from { transform: scale(0); } to { transform: none; } }
 .confetti { position: absolute; top: -20px; width: 12px; height: 18px; border-radius: 3px; animation: fall linear both; }
 @keyframes fall { to { top: 105%; transform: rotate(540deg); } }
 .finish { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px 0; }
-.finish-letter { font-size: 140px; line-height: 1; font-weight: 700; font-family: "Noto Sans Tamil", "Andika", sans-serif; }
+.finish-letter { font-size: 140px; line-height: 1; font-weight: 700; font-family: "Noto Sans Tamil", "Lexend", sans-serif; }
 .finish-praise { font-size: 32px; }
 .finish-buttons { display: flex; gap: 16px; z-index: 2; }
 

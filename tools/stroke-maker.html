@@ -7,7 +7,7 @@
 <!-- Open with:  npm run serve   then  http://localhost:8080/tools/stroke-maker.html -->
 <link rel="stylesheet" href="/css/app.css">
 <style>
-  body { background: #FFF8DC; font-family: "Andika", "Noto Sans Tamil", sans-serif; color: #1B2F6B; }
+  body { background: #FFF8DC; font-family: "Lexend", "Noto Sans Tamil", sans-serif; color: #1B2F6B; }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 12px; }
   h1 { font-size: 24px; margin: 4px 0 10px; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
@@ -155,7 +155,7 @@ function addDrawLayer(t) {
       g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#2F7DE1';
       g.beginPath(); s.forEach((p, j) => (j ? g.lineTo : g.moveTo).call(g, t.X(p), t.Y(p))); if (s.length === 1) g.lineTo(t.X(s[0]) + 0.1, t.Y(s[0])); g.stroke();
       g.fillStyle = '#1B2F6B'; g.beginPath(); g.arc(t.X(s[0]), t.Y(s[0]), 12, 0, 7); g.fill();
-      g.fillStyle = '#fff'; g.font = '700 14px Andika'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, t.X(s[0]), t.Y(s[0]));
+      g.fillStyle = '#fff'; g.font = '700 14px Lexend'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, t.X(s[0]), t.Y(s[0]));
     });
     if (current) { g.strokeStyle = '#F2694B'; g.lineWidth = 4; g.beginPath(); current.forEach((p, j) => (j ? g.lineTo : g.moveTo).call(g, t.X(p), t.Y(p))); g.stroke(); }
   };
@@ -201,7 +201,7 @@ $('play').onclick = () => {
 $('letter').addEventListener('change', () => { drawn = []; if (mode !== 'sheet') build(); });
 $('script').addEventListener('change', () => { if (mode !== 'sheet') build(); });
 Store.load()
-  .then(() => Promise.all([document.fonts.load('700 100px "Noto Sans Tamil"', 'அ'), document.fonts.load('700 100px "Andika"', 'A')]))
+  .then(() => Promise.all([document.fonts.load('700 100px "Noto Sans Tamil"', 'அ'), document.fonts.load('700 100px "Lexend"', 'A')]))
   .catch(() => {}).then(build);
 </script>
 </body>

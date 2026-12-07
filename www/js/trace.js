@@ -18,7 +18,7 @@
   const INK = 0.38;             // the child's line (and the demo line) is this part of STEM wide
 
   function font(script, px) {
-    return script === 'ta' ? `700 ${px}px "Noto Sans Tamil"` : `700 ${px}px "Andika"`;
+    return script === 'ta' ? `700 ${px}px "Noto Sans Tamil"` : `700 ${px}px "Lexend"`;
   }
   const hasStrokes = (ch) => !!(window.STROKES && STROKES[ch]);
 
@@ -278,7 +278,7 @@
     ctx.beginPath(); ctx.arc(x, y, r + 2.5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
     if (n) {
-      ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.round(r * 1.25)}px "Andika", sans-serif`;
+      ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.round(r * 1.25)}px "Lexend", sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(n), x, y + r * 0.05);
       ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
     }
