@@ -53,6 +53,19 @@ registerActivity('traceWord', (function () {
         if (slate) { slate.destroy(); slate = null; }
         cells.forEach((c, i) => c.classList.toggle('now', i === order[n]));
         if (n >= order.length) {
+          // finished: the whole word big in the box (the traced letters in colour), never an empty box
+          const all = U.graphemes(item.word || '');
+          const big = U.el('div.word-done', { class: 'word-done script-' + item.script }, all.map((g) => {
+            const k = gs.indexOf(g);
+            return U.el('span', { style: { color: traced[k] ? item.color : null } }, g === ' ' ? ' ' : g);
+          }));
+          strip.style.visibility = 'hidden';
+          area.replaceChildren(big);
+          const fit = () => {   // as big as the box allows
+            const w = area.clientWidth, h = area.clientHeight;
+            big.style.fontSize = Math.max(40, Math.min(h * 0.62, (w * 0.92) / (all.length * 0.62))) + 'px';
+          };
+          fit();
           const stars = Math.min(...results.map((r) => r.stars));
           const ms = results.map((r) => r.match).filter((m) => m != null);
           finish({ stars, match: ms.length ? Math.round(ms.reduce((a, b) => a + b, 0) / ms.length) : null });

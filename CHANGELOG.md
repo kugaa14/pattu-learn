@@ -2,6 +2,15 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.5.8 (versionCode 16) - 2026-12-07
+Better on big screens (web version) and every screen size.
+- Letter grid: tiles keep one size and the grid sits in the middle (at most 13 a row: A-M, N-Z); a short last
+  row is centred.
+- The Next button never covers the letter: on a phone or tablet held upright there is room for it under the
+  letter; on wide screens and phones turned sideways it sits in the bottom right corner.
+- Trace the word: when it is finished the whole word is shown big (the traced letters in colour) instead of an
+  empty box.
+
 ## 0.5.7 (versionCode 15) - 2026-12-07
 Pictures: one style for all.
 - Redrawn: zebra (the whole animal, not only the head), camel (thicker legs and neck, a red saddle cloth),

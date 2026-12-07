@@ -128,17 +128,19 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .avatar-pick.on { border-color: var(--ink); }
 
 /* ---------- section (letter grid) */
-.section-screen { padding: 12px 14px 30px; }
+.section-screen { padding: 12px 14px 30px; max-width: 1760px; margin: 0 auto; }   /* wide screens: a block in the middle, at most 13 letters a row */
 .topbar { display: flex; align-items: center; gap: 14px; }
 .topbar h1 { margin: 0; font-size: 30px; color: var(--section); }
 .hint { text-align: center; font-size: 22px; margin: 8px 0 4px; }
 .group-title { font-size: 22px; margin: 18px 4px 10px; text-align: center; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px; }
+.grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }   /* a short last row stays in the middle */
 .tile {
   position: relative; aspect-ratio: 1; border-radius: var(--radius); background: #fff;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   box-shadow: 0 5px 0 rgba(0,0,0,0.12); border: 4px solid transparent; min-height: 96px;
+  width: clamp(96px, calc((100vw - 56px) / 3), 112px);
 }
+@media (min-width: 700px) { .tile { width: 120px; } }
 .tile.done { border-color: var(--section); }
 .tile-letter { font-size: 52px; line-height: 1.1; color: var(--section); }
 .tile-stars { font-size: 16px; color: #F5A800; letter-spacing: 1px; }
@@ -154,6 +156,8 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .lesson-letter { width: calc(var(--tap) * 2 + 12px); text-align: right; padding-right: 8px; font-size: 34px; font-weight: 700; color: var(--section); font-family: "Noto Sans Tamil", "Lexend", sans-serif; }
 .screen { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .step { flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 0; padding: 0 12px 12px; }
+/* room for the Next button under the letter, so it never covers it (wide screens: the button goes to the side) */
+.step { padding-bottom: calc(var(--tap) + 36px); }
 .instruction { font-size: 24px; text-align: center; margin: 2px 0 8px; background: none; }
 button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; padding: 8px 22px; min-height: 56px; }
 
@@ -174,6 +178,7 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
 .word-strip span.todo { color: var(--ink, #1B2F6B); }
 .word-strip span.now { padding: 0 4px; margin: 0 8px; background: rgba(255,255,255,0.8); box-shadow: 0 0 0 2px rgba(255,255,255,0.8), 0 0 0 5px currentColor; }  /* space only around the letter being written */
 .word-strip span.done { opacity: 1; }
+.word-done { flex: 1; display: flex; align-items: center; justify-content: center; line-height: 1.1; font-weight: 700; color: #B8B2A0; white-space: nowrap; }
 .slate { position: relative; flex: 1; background: rgba(255,255,255,0.45); border-radius: 30px; overflow: hidden; touch-action: none; }
 .slate canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 
@@ -250,4 +255,10 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
 /* children's devices often ask for less motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* wide screens and phones turned sideways: the Next button goes to the bottom right corner, beside the letter */
+@media (min-aspect-ratio: 3/2), (orientation: landscape) and (max-height: 500px) {
+  .step { padding-bottom: 12px; }
+  .between { align-items: flex-end; padding: 0 24px 20px; }
 }
