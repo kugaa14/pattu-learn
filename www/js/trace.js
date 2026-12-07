@@ -459,7 +459,7 @@
   Slate.prototype.handle = function (t, r, a, b) {
     // The child's own line: grey underneath, and the same line in colour clipped to the letter,
     // so it is coloured inside the letter and grey only where it goes outside.
-    const seg = { a, b, w: r.free ? t.brush : Math.max(8, STEM * (t.k || 1) * 0.7) };
+    const seg = { a, b, w: r.free ? t.brush : Math.max(5, STEM * (t.k || 1) * 0.38) };
     if (t.segs) t.segs.push(seg);
     this.drawSeg(seg);
     this.clipProgress();

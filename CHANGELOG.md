@@ -10,6 +10,8 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
   70% and every stroke and dot of the letter is drawn; stars come from the match (90% = 3, 80% = 2).
   A whole letter's worth of scribble that does not match says the percentage and "try again".
 - Following the dots: stars as before, but never more than the match deserves.
+- The child's line is thinner (about a third of the letter's stroke), so touching the start dot makes a
+  small dot where the finger is, not a big blob.
 - When the finger is lifted mid-stroke, the "carry on here" point is a small white ring with a smaller glow,
   not an orange blob in the ink colour (it looked like ink spreading outside the letter).
 - An old hint no longer covers the result; turning the phone after finishing keeps the letter finished.
