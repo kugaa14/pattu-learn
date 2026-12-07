@@ -71,6 +71,13 @@ You do not need to draw exactly in the middle of the letter: the app moves the d
 middle of the font letter by itself. What matters is the order, the direction, and where each stroke
 starts and ends.
 
+## The match percentage
+After tracing, the child sees how well their drawing matches the letter (for example 87%). The size and
+place do not matter: a big letter or one drawn a little to the side still matches. A child who draws the
+whole letter well without following the dots also finishes it. Change the rules in `www/data/config.js`,
+`match`: `tolerance` (bigger = easier), `pass` (the % needed to finish a letter drawn freely), `stars3`
+and `stars2` (the % needed for 3 or 2 stars).
+
 ## Which letters are traced in a word
 When a child traces a word, only the letters they have already learned are traced (the letter of this
 lesson, and letters they finished before in the same section). The other letters are shown in grey.

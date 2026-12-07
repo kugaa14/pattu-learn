@@ -13,7 +13,7 @@ registerActivity('traceLetter', (function () {
       slate = new Trace.Slate(area, {
         color: item.color,
         onDone(result) {
-          done({ stars: result.stars, saveAs: 'stars' });
+          done({ stars: result.stars, saveAs: 'stars', match: result.match });
           t.after(900, () => Sound.say(item.letterSound, { lang: item.lang, show: false }));
         },
       });

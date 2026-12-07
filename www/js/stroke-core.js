@@ -194,5 +194,61 @@
     return { x0, y0, x1, y1 };
   }
 
-  root.StrokeCore = { smooth, prepare, pointAt, dirAt, project, stars, Tracer, bbox, dist };
+  // ---------- Shape match: how much does the child's drawing look like the letter? (0..100)
+  // Size and position do not matter: both shapes are moved and scaled into the same box (keeping their
+  // proportions), so a big letter, a small one or one drawn a little to the side still matches.
+  // Then: how much of the letter was drawn (recall) and how much of the drawing lies on the letter
+  // (precision). Points close to the other shape count fully, points a bit further count half-way.
+  function resample(strokes, gap) {
+    const out = [];
+    for (const s of strokes) {
+      if (s.length === 1) { out.push(s[0]); continue; }
+      out.push(s[0]);
+      let carry = 0;
+      for (let i = 1; i < s.length; i++) {
+        const a = s[i - 1], b = s[i], L = dist(a, b);
+        let t = gap - carry;
+        while (t <= L) { out.push([a[0] + ((b[0] - a[0]) * t) / L, a[1] + ((b[1] - a[1]) * t) / L]); t += gap; }
+        carry = L - (t - gap);
+      }
+    }
+    return out;
+  }
+  function normalise(strokes) {
+    const b = bbox(strokes), size = Math.max(b.x1 - b.x0, b.y1 - b.y0) || 1;
+    const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+    return strokes.map((s) => s.map(([x, y]) => [(x - cx) / size, (y - cy) / size]));
+  }
+  function shapeScore(drawn, letter, tolerance) {
+    drawn = (drawn || []).filter((s) => s && s.length);
+    if (!drawn.length || !letter || !letter.length) return { score: 0, recall: 0, precision: 0, strokeMin: 0 };
+    const tol = tolerance || 0.05;
+    const A = resample(normalise(drawn), 0.012);
+    const Bs = normalise(letter.map((s) => smooth(s, 1))).map((s) => resample([s], 0.012)), B = [].concat(...Bs);
+    const credit = (pts, other) => {
+      let sum = 0;
+      for (const p of pts) {
+        let best = Infinity;
+        for (const q of other) { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (d < best) best = d; }
+        const d = Math.sqrt(best);
+        sum += d <= tol ? 1 : d <= 2 * tol ? (2 * tol - d) / tol : 0;
+      }
+      return sum / pts.length;
+    };
+    const recall = credit(B, A), precision = credit(A, B);
+    const strokeMin = Math.min(...Bs.map((s) => credit(s, A)));   // the worst-drawn stroke (or dot) of the letter
+    let score = recall + precision ? (2 * recall * precision) / (recall + precision) : 0;
+    // scribbling over everything: far more line than the letter has
+    const ratio = A.length / Math.max(1, B.length);
+    if (ratio > 2.2) score *= 2.2 / ratio;
+    return { score: Math.round(score * 100), recall, precision, strokeMin };
+  }
+  const shapeMatch = (drawn, letter, tolerance) => shapeScore(drawn, letter, tolerance).score;
+  function inkLength(strokes) {
+    let L = 0;
+    for (const s of strokes) for (let i = 1; i < s.length; i++) L += dist(s[i - 1], s[i]);
+    return L;
+  }
+
+  root.StrokeCore = { smooth, prepare, pointAt, dirAt, project, stars, Tracer, bbox, dist, shapeMatch, shapeScore, inkLength, normalise };
 })(typeof window !== 'undefined' ? window : globalThis);

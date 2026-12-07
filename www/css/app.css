@@ -129,10 +129,13 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
 /* between steps / finish */
 .between { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 26px; pointer-events: none; }
 .between > * { pointer-events: auto; }
-.celebrate { position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: flex; justify-content: center; align-items: flex-start; }
+.celebrate { position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; }
 .stars-big { margin-top: 6%; font-size: clamp(56px, 13vw, 110px); display: flex; gap: 8px; z-index: 2; }
 .stars-big .star { color: rgba(255,255,255,0.75); text-shadow: 0 3px 0 rgba(0,0,0,0.15); animation: star-in 0.5s ease-out both; }
 .stars-big .star.on { color: #FFB400; }
+.match-score { z-index: 2; flex-shrink: 0; margin-top: 6px; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.85);
+  border-radius: 999px; padding: 6px 20px; color: var(--ink, #1B2F6B); animation: star-in 0.5s ease-out 0.7s both; }
+.match-score b { font-size: clamp(30px, 7vw, 48px); font-family: "Andika", sans-serif; }
 @keyframes star-in { from { transform: scale(0); } to { transform: none; } }
 .confetti { position: absolute; top: -20px; width: 12px; height: 18px; border-radius: 3px; animation: fall linear both; }
 @keyframes fall { to { top: 105%; transform: rotate(540deg); } }

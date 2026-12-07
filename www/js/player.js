@@ -29,13 +29,17 @@
   }
 
   // Confetti + stars. Respects reduced motion.
-  function celebrate(host, starsWon) {
+  function celebrate(host, starsWon, match) {
     Sound.fx.chime();
     const box = U.el('div.celebrate');
     if (starsWon) {
       const row = U.el('div.stars-big');
       for (let i = 1; i <= 3; i++) row.appendChild(U.el('span.star' + (i <= starsWon ? '.on' : ''), { style: { animationDelay: i * 0.18 + 's' } }, '★'));
       box.appendChild(row);
+    }
+    if (match != null) {   // how well the drawing matched the letter
+      const p = U.phrase('match');
+      box.appendChild(U.el('div.match-score', null, U.el('b', null, match + '%'), U.bi(p.ta, p.en)));
     }
     if (!U.reducedMotion()) {
       const colors = ['#F2694B', '#2F7DE1', '#0FA39A', '#FFB400', '#9B5DE5'];
@@ -104,7 +108,7 @@
     this.results[i] = result;
     Store.record(this.item.id, result);
     const layer = U.el('div.between');
-    if (result.stars) celebrate(layer, result.stars);
+    if (result.stars) celebrate(layer, result.stars, result.match);
     const p = U.phrase('next');
     layer.appendChild(U.el('button.btn-big.next', { onclick: () => this.go(i + 1) }, U.bi(p.ta, p.en), U.el('span.arrow', null, '➜')));
     this.screen.appendChild(layer);

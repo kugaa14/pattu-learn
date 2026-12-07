@@ -142,5 +142,30 @@ check('stars 3 mistakes = 1', S(3, 0) === 1);
 check('stars 45% off = 1', S(0, 0.45) === 1);
 check('stars never 0', S(9, 0.9) === 1);
 
+// 9. shape match: size and position do not matter, wobble costs a little, scribbles score low
+{
+  const M = (d, ch) => StrokeCore.shapeMatch(d, STROKES[ch], CONFIG.match.tolerance);
+  const warp = (strokes, scale, rel, shift) => {
+    const b = StrokeCore.bbox(strokes), n = rel * Math.max(b.x1 - b.x0, b.y1 - b.y0) * scale;
+    return strokes.map((s, j) => StrokeCore.smooth(s, 1).map(([x, y], i) => [x * scale + shift + n * Math.sin(i * 0.13 + j), y * scale + n * Math.cos(i * 0.11 + j * 2)]));
+  };
+  for (const ch of LETTERS) {
+    check(`match ${ch}: exact = 100`, M(STROKES[ch].map((s) => StrokeCore.smooth(s, 1)), ch) === 100);
+    check(`match ${ch}: bigger and moved >= 95`, M(warp(STROKES[ch], 1.6, 0.01, 40), ch) >= 95, M(warp(STROKES[ch], 1.6, 0.01, 40), ch));
+  }
+  let wob = 0; for (const ch of LETTERS) wob += M(warp(STROKES[ch], 1, 0.03, 0), ch);
+  check('match: small wobble averages >= 90', wob / LETTERS.length >= 90, wob / LETTERS.length);
+  const sc = [[]]; for (let i = 0; i < 400; i++) sc[0].push([50 + 40 * Math.sin(i * 0.37), 40 + 35 * Math.cos(i * 0.23)]);
+  check('match: scribble < pass', M(sc, 'ஆ') < CONFIG.match.pass, M(sc, 'ஆ'));
+  check('match: only half of ஆ < pass', M([StrokeCore.smooth(STROKES['ஆ'][0], 1).slice(0, 40)], 'ஆ') < CONFIG.match.pass);
+  check('match: nothing = 0', M([], 'ஆ') === 0);
+  const SS = (d, ch) => StrokeCore.shapeScore(d, STROKES[ch], CONFIG.match.tolerance);
+  for (const ch of LETTERS) if (STROKES[ch].length > 1) {
+    const missing = STROKES[ch].slice(0, -1).map((s) => StrokeCore.smooth(s, 1));
+    check(`match ${ch}: last stroke missing is not finished`, SS(missing, ch).strokeMin < 0.8, SS(missing, ch).strokeMin);
+  }
+  check('match: whole letter, each stroke covered', SS(STROKES['ஆ'].map((s) => StrokeCore.smooth(s, 1)), 'ஆ').strokeMin === 1);
+}
+
 if (failures) { console.log(`trace-engine: FAIL (${failures} of ${checks} checks)`); process.exit(1); }
 console.log(`trace-engine: OK (${checks} checks, ${LETTERS.length} letters)`);

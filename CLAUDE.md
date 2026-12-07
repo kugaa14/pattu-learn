@@ -100,6 +100,12 @@ and add a case to `tests/storage-migrate.js`. Never delete old progress.
   the end of the current stroke = "otherEnd" hint (+1 mistake); touching a later stroke's start =
   "wrongOrder" (+1 mistake); elsewhere = "startAtDot" (no mistake); going far off = "stayOnLine"
   (+1 mistake per wander). Stars from `CONFIG.stars` (never 0).
+- Shape match (`StrokeCore.shapeScore`, `CONFIG.match`): the child's drawing and the letter are both scaled
+  into the same box (so size/position do not matter), then recall (letter drawn) and precision (drawing on
+  the letter) give a 0–100 score, cut down for scribbles (far more line than the letter). Shown after
+  tracing. On every finger lift the slate checks it: score >= `pass` and every stroke/dot >= 80% covered =
+  letter finished freely (stars from the score). A whole letter's worth of non-matching line = "try again"
+  with the percentage, that letter restarts (+1 mistake). Guided finish: stars = min(rules, match stars).
 - traceWord traces only letters the child has learned (this item's letter + letters of finished items in
   the section) that have stroke data; the rest of the word is grey and skipped.
 

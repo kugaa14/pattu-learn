@@ -26,7 +26,7 @@ registerActivity('traceWord', (function () {
       slate = new Trace.Slate(area, {
         color: item.color,
         onDone(result) {
-          done({ stars: result.stars, saveAs: 'wordStars' });
+          done({ stars: result.stars, saveAs: 'wordStars', match: result.match });
           t.after(900, () => Sound.say(item.wordSound, { lang: item.lang, show: false }));
         },
       });

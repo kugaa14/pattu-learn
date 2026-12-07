@@ -2,6 +2,16 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.2.3 (versionCode 5) - 2026-12-07
+- Shape match: after tracing, the child's own drawing is compared with the letter and the result shows a
+  percentage ("பொருத்தம் 87% / Match 87%"). Size and position do not matter: a big ஆ, a small one or one
+  drawn a little to the side still matches (`StrokeCore.shapeScore`, settings in `CONFIG.match`).
+- A child who draws the whole letter without following the dots now finishes it when the match is at least
+  70% and every stroke and dot of the letter is drawn; stars come from the match (90% = 3, 80% = 2).
+  A whole letter's worth of scribble that does not match says the percentage and "try again".
+- Following the dots: stars as before, but never more than the match deserves.
+- An old hint no longer covers the result; turning the phone after finishing keeps the letter finished.
+
 ## 0.2.2 (versionCode 4) - 2026-12-07
 - The dashed line now runs down the middle of the font letter, with sharp corners where the font has them
   (e.g. ஈ). The app fits the stroke data to the font glyph when a letter is shown (`fitStrokes` in trace.js);

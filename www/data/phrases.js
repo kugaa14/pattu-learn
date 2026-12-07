@@ -28,6 +28,7 @@ window.PHRASES = {
   tryAgain:     { ta: 'மீண்டும் முயலுங்கள்', en: 'Try again', audio: 'phrases/try-again', instruction: true },
 
   // --- praise (warm and simple)
+  match:        { ta: 'பொருத்தம்', en: 'Match', audio: 'phrases/match' },
   veryGood:     { ta: 'மிகவும் நன்று!', en: 'Very good!', audio: 'phrases/very-good' },
   wonderful:    { ta: 'அருமை!', en: 'Wonderful!', audio: 'phrases/wonderful' },
 

@@ -4,7 +4,7 @@ window.CONFIG = {
   // App name: used on the home screen and page title.
   // (Also change "appName" in capacitor.config.json and "name" in www/manifest.webmanifest.)
   APP_NAME: 'Pattu Learn',
-  VERSION: '0.2.2',
+  VERSION: '0.2.3',
 
   // Your WhatsApp number in international format, digits only (94 = Sri Lanka).
   WHATSAPP_NUMBER: '94XXXXXXXXX',
@@ -45,6 +45,16 @@ window.CONFIG = {
     offTrackLose1: 0.20,      // more than 20% of the drawing off the track: lose 1 star
     offTrackLose2: 0.40,      // more than 40% off the track: lose 1 more
     mistakesLose2: 3,         // 3 or more mistakes: lose 1 more
+  },
+
+  // Shape match: the child's drawing is compared with the letter (size and position do not matter)
+  // and gets a percentage. Shown after tracing. A child who draws the whole letter well without
+  // following the dots still finishes the letter if the match is at least `pass`.
+  match: {
+    tolerance: 0.05,          // how close counts as "on the letter" (part of the letter's size; bigger = easier)
+    pass: 70,                 // % needed to finish a letter drawn freely
+    stars3: 90,               // % for 3 stars (free drawing), 80 for 2, otherwise 1
+    stars2: 80,
   },
 
   games: {

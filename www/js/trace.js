@@ -140,6 +140,19 @@
   StrokeTarget.prototype.reset = function (cfg) {
     this.cfg = cfg;
     this.tracer = new StrokeCore.Tracer(this.data, { track: cfg.trackWidth, offTrack: cfg.offTrack, rules: CONFIG.stars });
+    this.drawn = [];        // the child's own lines in grid units (for the shape match)
+    this.segs = [];         // the same lines on screen, to redraw them
+    this.freeMatch = null;  // set when the letter was finished by drawing its shape freely
+  };
+  // How well the child's drawing matches the letter, 0..100 (size and position do not matter).
+  StrokeTarget.prototype.match = function () {
+    return StrokeCore.shapeMatch(this.drawn, this.data, (CONFIG.match || {}).tolerance);
+  };
+  // Has the child drawn about as much line as the letter has? (compared at the same size)
+  StrokeTarget.prototype.drawnEnough = function (part) {
+    if (!this.drawn.length) return false;
+    const L = (s) => StrokeCore.inkLength(StrokeCore.normalise(s));
+    return L(this.drawn) >= part * L(this.data.map((s) => StrokeCore.smooth(s, 1)));
   };
   // penX, base: where the font would draw this letter; px: font size
   StrokeTarget.prototype.place = function (ctx, penX, base, px) {
@@ -219,8 +232,8 @@
   };
   // Fill the letter shape (used to keep the colour inside the letter).
   StrokeTarget.prototype.fillGlyph = function (ctx) { ctx.font = font(this.script, this.px); ctx.fillText(this.text, this.penX, this.base); };
-  StrokeTarget.prototype.stats = function () { const t = this.tracer; return { mistakes: t.mistakes, drawLen: t.drawLen, offLen: t.offLen }; };
-  StrokeTarget.prototype.isDone = function () { return this.tracer.done; };
+  StrokeTarget.prototype.stats = function () { const t = this.tracer; return { mistakes: t.mistakes + (this.retries || 0), drawLen: t.drawLen, offLen: t.offLen }; };
+  StrokeTarget.prototype.isDone = function () { return this.tracer.done || this.freeMatch != null; };
   StrokeTarget.prototype.onDown = function (p) { return this.tracer.down(this.toGrid(p)); };
   StrokeTarget.prototype.onMove = function (p) { return this.tracer.move(this.toGrid(p)); };
   StrokeTarget.prototype.onUp = function () { this.tracer.up(); return {}; };
@@ -332,6 +345,11 @@
       cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
       cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
     }
+    if (this.finished) {   // already finished (phone turned while the result shows): keep it finished
+      this.layoutFn(this.cv.track.getContext('2d'), this.w, this.h, this.targets);
+      this.drawTracks();
+      return;
+    }
     const cfg = Store.tracing();
     this.targets.forEach((t) => t.reset(cfg));   // a re-layout (phone turned) starts the trace again
     this.layoutFn(this.cv.track.getContext('2d'), this.w, this.h, this.targets);
@@ -374,6 +392,7 @@
     this.finger = true;
     const p = this.pt(e);
     this.lastPt = p;
+    if (t.drawn) t.drawn.push([t.toGrid(p)]);
     this.handle(t, t.onDown(p), p, p);
   };
   Slate.prototype.move = function (e) {
@@ -385,6 +404,7 @@
       const p = this.pt(ev);
       const a = this.lastPt || p;
       this.lastPt = p;
+      if (t.drawn && t.drawn.length) t.drawn[t.drawn.length - 1].push(t.toGrid(p));
       if (this.handle(t, t.onMove(p), a, p)) break;
     }
   };
@@ -393,19 +413,47 @@
     const t = this.targets[this.active];
     if (!t || this.finished) return;
     t.onUp();
+    if (!t.isDone() && t.drawn) this.checkShape(t);
     if (t.isDone()) this.targetDone();
+  };
+  // The child drew without following the dots: if the drawing looks like the letter, the letter is done;
+  // if a whole letter's worth of line does not look like it, say the percentage and start this letter again.
+  Slate.prototype.checkShape = function (t) {
+    const cfg = CONFIG.match || { pass: 70 };
+    if (!t.drawnEnough(0.7)) return;
+    const r = StrokeCore.shapeScore(t.drawn, t.data, cfg.tolerance), m = r.score;
+    // finished only when every stroke and dot of the letter has been drawn (at least 80% of each)
+    if (m >= cfg.pass) { if (r.strokeMin >= 0.8) t.freeMatch = m; return; }
+    if (t.tracer.idx > 0 || !t.drawnEnough(1.1)) return;   // following the dots: they go on stroke by stroke
+    const p = U.phrase('match'), again = U.phrase('tryAgain');
+    U.toast(`${p.ta} ${m}% · ${again.ta}`, `${p.en} ${m}% · ${again.en}`);
+    Sound.say(again, { show: false }); Sound.fx.soft();
+    const retries = (t.retries || 0) + 1;
+    t.reset(t.cfg); t.retries = retries;
+    this.redrawInk();
+    this.drawTracks();
+  };
+  Slate.prototype.redrawInk = function () {
+    const ink = this.cv.ink.getContext('2d'), prog = this.cv.prog.getContext('2d');
+    ink.clearRect(0, 0, this.w, this.h); prog.clearRect(0, 0, this.w, this.h);
+    for (const t of this.targets) for (const s of t.segs || []) this.drawSeg(s);
+    this.clipProgress();
+  };
+  Slate.prototype.drawSeg = function (s) {
+    const line = (ctx, color) => {
+      ctx.lineCap = 'round'; ctx.lineWidth = s.w; ctx.strokeStyle = color;
+      ctx.beginPath(); ctx.moveTo(s.a.x, s.a.y); ctx.lineTo(s.b.x + 0.01, s.b.y); ctx.stroke();
+    };
+    line(this.cv.ink.getContext('2d'), 'rgba(110,110,130,0.45)');
+    line(this.cv.prog.getContext('2d'), this.opts.color);
   };
   // React to what the target says. Returns true when the target is finished.
   Slate.prototype.handle = function (t, r, a, b) {
     // The child's own line: grey underneath, and the same line in colour clipped to the letter,
     // so it is coloured inside the letter and grey only where it goes outside.
-    const w = r.free ? t.brush : Math.max(8, STEM * (t.k || 1) * 0.7);
-    const line = (ctx, color) => {
-      ctx.lineCap = 'round'; ctx.lineWidth = w; ctx.strokeStyle = color;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x + 0.01, b.y); ctx.stroke();
-    };
-    line(this.cv.ink.getContext('2d'), 'rgba(110,110,130,0.45)');
-    line(this.cv.prog.getContext('2d'), this.opts.color);
+    const seg = { a, b, w: r.free ? t.brush : Math.max(8, STEM * (t.k || 1) * 0.7) };
+    if (t.segs) t.segs.push(seg);
+    this.drawSeg(seg);
     this.clipProgress();
     if (r.hint) this.hint(t, r);
     if (r.strokeDone) { Sound.fx.pop(); this.drawTracks(); }
@@ -434,17 +482,27 @@
     if (r.at && t.gridPoint) { const q = t.gridPoint(r.at); this.flash = { x: q.x, y: q.y, r: t.badgeR() * 1.8 }; }
   };
   Slate.prototype.targetDone = function () {
-    this.finger = false;
+    this.finger = false; this.flash = null;
+    U.hideToast();   // an old hint must not cover the result
     let next = this.active + 1;
     while (next < this.targets.length && !this.targets[next].traceable) next++;
     this.active = next < this.targets.length ? next : -1;
     this.drawTracks();
     if (this.active === -1) {
       this.finished = true;
-      let m = 0, d = 0, o = 0;
-      for (const t of this.targets) if (t.traceable) { const s = t.stats(); m += s.mistakes; d += s.drawLen; o += s.offLen; }
+      let m = 0, d = 0, o = 0, sum = 0, n = 0, free = false;
+      for (const t of this.targets) if (t.traceable) {
+        const s = t.stats(); m += s.mistakes; d += s.drawLen; o += s.offLen;
+        if (t.match) { sum += t.freeMatch != null ? t.freeMatch : t.match(); n++; if (t.freeMatch != null) free = true; }
+      }
       const off = d ? o / d : 0;
-      this.opts.onDone({ stars: StrokeCore.stars(m, off, CONFIG.stars), mistakes: m, offRatio: off });
+      const match = n ? Math.round(sum / n) : null;
+      const mc = CONFIG.match || {};
+      const matchStars = match == null ? 3 : match >= (mc.stars3 || 90) ? 3 : match >= (mc.stars2 || 80) ? 2 : 1;
+      // followed the dots: the usual star rules (and never more than the shape deserves);
+      // drew the shape freely: stars from the match alone
+      const stars = free ? matchStars : Math.min(StrokeCore.stars(m, off, CONFIG.stars), matchStars);
+      this.opts.onDone({ stars, mistakes: m, offRatio: off, match });
     } else Sound.fx.pop();
   };
   Slate.prototype.destroy = function () {
