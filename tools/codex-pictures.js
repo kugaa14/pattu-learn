@@ -3,6 +3,8 @@
 //   node tools/codex-pictures.js                 every picture that has no pictures-png/<name>.png yet
 //   node tools/codex-pictures.js lion sun        only these (again, even if they exist: to redo a bad one)
 //   options: --parallel 4  (Codex runs at once)   --batch 6  (pictures per Codex run)
+//            --wait  one run at a time; on "usage limit" sleep until the time ChatGPT gives, then go on
+//                    (leave it running for days; stop with Ctrl+C, start again any time)
 // Needs: codex (npm i -g @openai/codex), logged in with ChatGPT (codex login). It uses your ChatGPT plan.
 // Afterwards: npm run pictures (makes www/images/paint/*.webp).
 const fs = require('fs');
@@ -17,6 +19,7 @@ const LOGS = path.join(SRC, '_logs');
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? Number(args.splice(i, 2)[1]) : d; };
+const wait = args.includes('--wait'); if (wait) args.splice(args.indexOf('--wait'), 1);
 const parallel = opt('--parallel', 4), batch = opt('--batch', 6);
 if (!fs.existsSync(STYLE_PIC)) { console.log('Put the style picture at pictures-png/_style.png first.'); process.exit(1); }
 fs.mkdirSync(LOGS, { recursive: true });
@@ -61,12 +64,38 @@ function run(list, i) {
       const made = list.filter((n) => fs.existsSync(path.join(SRC, n + '.png')));
       console.log('batch ' + i + ' (exit ' + code + '): ' + made.length + '/' + list.length + ' made' +
         (made.length < list.length ? ', missing: ' + list.filter((n) => !made.includes(n)).join(' ') : ''));
-      done();
+      done({ made: made.length, log: path.join(LOGS, 'batch-' + i + '.log') });
     });
   });
 }
 
-(async () => {
+// "try again at 1:03 PM." or "try again at Dec 8th, 2026 2:11 AM." -> Date (null if not found)
+function resetTime(text) {
+  const m = /try again at ([^.\n]+)/.exec(text);
+  if (!m) return null;
+  const t = m[1].replace(/(\d)(st|nd|rd|th)/, '$1').trim();
+  let d = new Date(t);
+  if (isNaN(d)) { d = new Date(new Date().toDateString() + ' ' + t); if (d < Date.now()) d.setDate(d.getDate() + 1); }
+  return isNaN(d) ? null : d;
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const missing = () => [...names].sort().filter((n) => !fs.existsSync(path.join(SRC, n + '.png')));
+
+if (wait) (async () => {
+  let n = 0, fails = 0, list;
+  while ((list = (args.length ? args.filter((x) => !fs.existsSync(path.join(SRC, x + '.png'))) : missing()).slice(0, batch)).length) {
+    const r = await run(list, ++n);
+    const until = resetTime(fs.readFileSync(r.log, 'utf8').split('usage limit').slice(1).join(''));
+    if (until) {
+      console.log(new Date().toLocaleString() + ': usage limit, waiting until ' + until.toLocaleString());
+      await sleep(Math.max(60e3, until - Date.now() + 3 * 60e3)); fails = 0;
+    } else if (!r.made) {
+      if (++fails >= 5) { console.log('5 runs in a row made nothing (see pictures-png/_logs). Stopping.'); process.exit(1); }
+      await sleep(10 * 60e3);
+    } else fails = 0;
+  }
+  console.log('Done. Check the pictures, then: npm run pictures');
+})(); else (async () => {
   const batches = [];
   for (let i = 0; i < todo.length; i += batch) batches.push(todo.slice(i, i + batch));
   console.log(todo.length + ' pictures in ' + batches.length + ' Codex runs, ' + parallel + ' at a time');
