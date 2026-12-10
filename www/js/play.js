@@ -58,6 +58,8 @@
     const showDots = () => row.canGo(round > 0, true) || dots.replaceChildren(...Array.from({ length: rounds }, (_, i) => el('span.dot' + (i < round ? '.done' : i === round ? '.now' : ''))));
     const praise = () => Sound.say(round % 2 ? U.phrase('wonderful') : U.phrase('veryGood'), { show: false });
     const nextRound = () => go(round + 1);
+    // round finished: the word is said to its end, then the praise, then a quiet moment to look (› goes on at once)
+    const moveOn = (said) => t.afterVoice(said, 400, () => t.afterVoice(praise(), CONFIG.games.pauseSeconds * 1000, nextRound));
     const wobble = (b) => { b.classList.remove('wobble'); void b.offsetWidth; b.classList.add('wobble'); Sound.fx.soft(); };
     const picButton = (w, cls) => el('button.choice' + (cls || ''), { 'aria-label': w.word }, U.pictureAndWord(w.picture, w.word, section.color, level.words));
     const say = (list) => Sound.stop() || Sound.sayAll(list, { lang: section.onlyEnglish ? 'en' : undefined, show: false });
@@ -112,8 +114,8 @@
           [lb, b].forEach((x) => { x.disabled = true; x.classList.remove('on'); x.classList.add('paired'); });
           sel = null; left--;
           Sound.fx.cheer();
-          say([c.it.letterSound, c.w.sound]);
-          if (!left) t.after(1400, () => { praise(); t.after(900, nextRound); });
+          const said = say([c.it.letterSound, c.w.sound]);
+          if (!left) moveOn(said);
         });
         return b;
       });
@@ -165,8 +167,7 @@
             ask.style.minHeight = ask.offsetHeight + 'px';   // the pictures stay where they are
             ask.replaceChildren(bi(more.ta, more.en));
             say([w.sound].concat(section.onlyEnglish ? [U.phrase('moreStill')] : [U.phrase('moreStill'), it.letterSound, U.phrase(has ? 'moreHas' : 'moreStart')]));
-          } else say([w.sound]);
-          if (!left) t.after(1200, () => { praise(); t.after(900, nextRound); });
+          } else moveOn(say([w.sound]));
         });
         return b;
       }));
@@ -197,7 +198,7 @@
           if (locked) return;
           if (o !== w) { wobble(b); return; }
           locked = true; b.classList.add('right'); Sound.fx.cheer();
-          t.after(600, praise); t.after(1700, nextRound);
+          moveOn(say([w.sound]));
         });
         return b;
       }));

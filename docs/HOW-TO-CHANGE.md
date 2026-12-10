@@ -97,6 +97,7 @@ Home has three paths: **Learn** (the letters and lessons), **Practice** (skills 
 saved). Games: *Letters and pictures* (touch a letter, then its picture), *Starts with the letter* and, in Tamil,
 *Letter inside the word* (touch every picture that fits), and *Find the picture* (hear a word, touch its picture). They use
 every word (`word` and `more`) that has a picture. Rounds per game: `config.js` → `games.playRounds`.
+Too fast or too slow between rounds: `games.pauseSeconds` (2 = two quiet seconds after the voice; also in Practice).
 
 ## Change the order of steps
 Open `www/data/flow.js`:

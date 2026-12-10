@@ -88,7 +88,7 @@
       row, body));
     // letters and words are said in the section's language; numbers in CONFIG.countLanguage; instructions know their own
     const own = (p) => Object.assign({ lang }, p);
-    const play = (sounds) => { Sound.stop(); Sound.sayAll(sounds, { show: false }); };
+    const play = (sounds) => { Sound.stop(); return Sound.sayAll(sounds, { show: false }); };
     const drawDots = () => dots.replaceChildren(...Array.from({ length: total }, (_, i) =>
       el('span.dot' + (results[i] === true ? '.done' : results[i] === false ? '.later' : '') + (i === at ? '.now' : ''))));
 
@@ -132,8 +132,7 @@
         drawDots();
         Sound.fx.cheer();
         if (!slots) body.querySelectorAll('.q-blanks .blank').forEach((b) => fillBox(b, q.options.find((o) => o.ok).text));
-        play(after.length ? after : [U.phrase(asked % 2 ? 'veryGood' : 'wonderful')]);
-        t.after(after.length > 1 ? 2400 : 1700, next);
+        t.afterVoice(play(after.length ? after : [U.phrase(asked % 2 ? 'veryGood' : 'wonderful')]), CONFIG.games.pauseSeconds * 1000, next);
       };
       const miss = (b) => {
         wrong++;

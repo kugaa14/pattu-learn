@@ -4,7 +4,7 @@ window.CONFIG = {
   // App name: used on the home screen and page title.
   // (Also change "appName" in capacitor.config.json and "name" in www/manifest.webmanifest.)
   APP_NAME: 'Pattu Learn',
-  VERSION: '0.7.0',
+  VERSION: '0.7.1',
 
   // Your WhatsApp number in international format, digits only (94 = Sri Lanka).
   WHATSAPP_NUMBER: '94XXXXXXXXX',
@@ -73,6 +73,7 @@ window.CONFIG = {
     findPictureRounds: 3,
     findPictureChoices: 3,
     playRounds: 5,            // rounds in each Play game
+    pauseSeconds: 2,          // quiet time to look at the right answer (after the voice) before the next one
   },
 
   // Language used to count objects aloud in the Numbers section: 'ta' or 'en'.

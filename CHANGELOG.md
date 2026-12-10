@@ -2,6 +2,10 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.7.1 (versionCode 21) - 2026-12-11
+- Games and questions no longer rush on: the word and the praise are said to the end, then there are 2 quiet seconds
+  to look at the right answer (`config.js` → `games.pauseSeconds`). › goes on at once.
+
 ## 0.7.0 (versionCode 20) - 2026-12-10
 Levels, Practice, and a Tamil voice.
 - **Levels:** every child has a level: 🌱 Seed (3–4), 🌿 Plant (5–6), 🌳 Tree (7–8). Set it in the parent area.

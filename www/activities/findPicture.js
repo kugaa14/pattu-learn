@@ -37,8 +37,10 @@ registerActivity('findPicture', (function () {
               locked = true;
               b.classList.add('right');
               Sound.fx.cheer();
-              Sound.say(round % 2 ? U.phrase('wonderful') : U.phrase('veryGood'), { show: false });
-              t.after(1300, () => { round++; if (round >= rounds) done({}); else play(); });
+              const said = Sound.say(round % 2 ? U.phrase('wonderful') : U.phrase('veryGood'), { show: false });
+              round++;
+              if (round >= rounds) t.afterVoice(said, 900, () => done({}));
+              else t.afterVoice(said, CONFIG.games.pauseSeconds * 1000, play);
             } else {
               b.classList.remove('wobble'); void b.offsetWidth; b.classList.add('wobble');
               Sound.fx.soft();

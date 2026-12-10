@@ -240,9 +240,19 @@
 
   function timers() {
     const ids = new Set();
+    let turn = 0;   // clear() also forgets what waits for a voice
+    const after = (ms, fn) => { const id = setTimeout(() => { ids.delete(id); fn(); }, ms); ids.add(id); return id; };
     return {
-      after(ms, fn) { const id = setTimeout(() => { ids.delete(id); fn(); }, ms); ids.add(id); return id; },
-      clear() { ids.forEach(clearTimeout); ids.clear(); },
+      after,
+      // when the voice has finished (said = the promise of Sound.say / sayAll), and ms more: fn. Never waits longer than 10 s
+      afterVoice(said, ms, fn) {
+        const my = turn;
+        let went = false;
+        const on = () => { if (!went && my === turn) { went = true; after(ms, fn); } };
+        Promise.resolve(said).then(on, on);
+        after(10000, on);
+      },
+      clear() { turn++; ids.forEach(clearTimeout); ids.clear(); },
     };
   }
 
