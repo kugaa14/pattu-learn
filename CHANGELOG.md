@@ -2,6 +2,11 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.6.2 (versionCode 19) - 2026-12-10
+- Painted pictures for every word (70), with a transparent background. The simple drawn pictures stay: parent area,
+  Pictures: Simple. Number 6 counts lotus flowers.
+- `npm run pictures` now cuts each picture to its subject and centres it, so all are the same size, and removes haze.
+
 ## 0.6.1 (versionCode 18) - 2026-12-08
 - Letter matching is stricter: a word has a Tamil letter only when the letter is written on its own (ட in குடம்,
   ஓடம்) or with pulli (ட் in ஒட்டகம்), not with a vowel sign (டு in ஆடு is not ட). Each letter's own words

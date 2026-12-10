@@ -152,7 +152,7 @@ window.CONTENT = {
         { key: '3', group: 'digits', letter: '3', word: 'மூன்று',    en: 'three', count: 3, object: 'star.svg' },
         { key: '4', group: 'digits', letter: '4', word: 'நான்கு',    en: 'four',  count: 4, object: 'egg.svg' },
         { key: '5', group: 'digits', letter: '5', word: 'ஐந்து',     en: 'five',  count: 5, object: 'banana.svg' },
-        { key: '6', group: 'digits', letter: '6', word: 'ஆறு',       en: 'six',   count: 6, object: 'flower.svg' },
+        { key: '6', group: 'digits', letter: '6', word: 'ஆறு',       en: 'six',   count: 6, object: 'lotus.svg' },
         { key: '7', group: 'digits', letter: '7', word: 'ஏழு',       en: 'seven', count: 7, object: 'leaf.svg' },
         { key: '8', group: 'digits', letter: '8', word: 'எட்டு',     en: 'eight', count: 8, object: 'kite.svg' },
         { key: '9', group: 'digits', letter: '9', word: 'ஒன்பது',    en: 'nine',  count: 9, object: 'mango.svg' },

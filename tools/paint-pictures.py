@@ -12,6 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'pictures-png')
 OUT = os.path.join(ROOT, 'www', 'images', 'paint')
 SIZE = 512
+MARGIN = 0.04   # empty edge on each side
+HAZE = 40       # alpha (0-255) at or below this is background
 
 if not os.path.isdir(SRC):
     print('No pictures-png folder yet: nothing to convert.')
@@ -28,9 +30,14 @@ for f in sorted(os.listdir(SRC)):
     if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(src):
         continue   # already converted
     im = Image.open(src).convert('RGBA')   # keep the transparency
-    w, h = im.size
-    s = min(w, h)   # square: cut the middle if it is not square
-    im = im.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s)).resize((SIZE, SIZE), Image.LANCZOS)
+    # faint haze around the subject (nearly invisible pixels) -> fully transparent
+    im.putalpha(im.getchannel('A').point(lambda a: 0 if a <= HAZE else round((a - HAZE) * 255 / (255 - HAZE))))
+    # same size for every picture: cut to the subject, then centre it in a square with a small margin
+    im = im.crop(im.getchannel('A').getbbox())
+    s = round(max(im.size) / (1 - 2 * MARGIN))
+    sq = Image.new('RGBA', (s, s), (0, 0, 0, 0))
+    sq.paste(im, ((s - im.width) // 2, (s - im.height) // 2))
+    im = sq.resize((SIZE, SIZE), Image.LANCZOS)
     im.save(out, 'WEBP', quality=82, method=6, exact=False)
     done += 1
     print('  ' + name + '.webp  ' + str(os.path.getsize(out) // 1024) + ' KB')
