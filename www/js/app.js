@@ -1,5 +1,7 @@
-// App start-up and screens. Home has two paths:
+// App start-up and screens. Home has three paths:
 //   Learn: #/learn (sections) -> #/s/tamil (letter grid) -> #/l/tamil/a (lesson player)
+//   Practice: #/practice (sections) -> #/k/tamil (skills by level; #/k/tamil/2 = level 2)
+//             -> #/q/tamil/read (questions, js/practice.js)
 //   Play:  #/play (sections)  -> #/p/tamil (games)       -> #/g/tamil/match (a game, js/play.js)
 // Screens are chosen by the address hash, so Android's back button works.
 (function () {
@@ -55,9 +57,10 @@
   }
 
   // ---------- screens
-  // Home: who is playing, the parents' lock, and the two paths: Learn and Play.
+  // Home: who is playing, the parents' lock, and the three paths: Learn, Practice and Play.
   function home() {
-    const learn = U.phrase('learn'), play = U.phrase('play');
+    const learn = U.phrase('learn'), practice = U.phrase('practice'), play = U.phrase('play');
+    const level = LEVELS.find((l) => l.level === Store.level());
     root().replaceChildren(el('div.home', null,
       topRow(),
       el('h1.app-title', null, CONFIG.APP_NAME),
@@ -65,6 +68,9 @@
         el('button.path-card.learn', { onclick: () => go('#/learn') },
           el('span.path-icon', null, el('span.script-ta', null, 'அ'), ' ', el('span.script-en', null, 'A')),
           bi(learn.ta, learn.en)),
+        el('button.path-card.practice', { onclick: () => go('#/practice') },
+          el('span.path-icon', null, level.icon),
+          bi(practice.ta, practice.en)),
         el('button.path-card.play', { onclick: () => go('#/play') },
           el('span.path-icon', null, '🧩'),
           bi(play.ta, play.en)))));
@@ -97,11 +103,43 @@
       el('div.sections', null, sections)));
   }
 
+  // Practice: one card per section, then its skills by level, then the questions of one skill
+  function practiceScreen() {
+    const p = U.phrase('practice');
+    const cards = SECTIONS.filter((s) => SKILLS[s.id]).map((s) => {
+      const sc = Practice.score(s);
+      return el('button.section-card', { style: { background: s.color }, onclick: () => go('#/k/' + s.id) },
+        el('span.sample', { class: 'sample script-' + s.script }, s.items.slice(0, 3).map((i) => i.letter).join(' ')),
+        bi(s.title.ta, s.title.en),
+        el('span.stars-count', null, '★ ' + sc.got + ' / ' + sc.max));
+    });
+    root().replaceChildren(el('div.home', null, pathTop(p), el('div.sections', null, cards)));
+  }
+  function skillsScreen(id, level) {
+    const s = findSection(id);
+    if (!s || !SKILLS[s.id]) return go('#/practice');
+    U.setOnly(s.onlyEnglish ? 'en' : null);
+    Practice.list(root(), s, Number(level) || 0, {
+      exit: () => go('#/practice'),
+      level: (n) => location.replace('#/k/' + s.id + '/' + n),   // changing level is not a step for the back button
+      open: (k) => go('#/q/' + s.id + '/' + k.id),
+    });
+    if (!level) Sound.say(U.phrase('chooseSkill'), { show: false });
+  }
+  function questionScreen(id, skillId) {
+    const s = findSection(id), k = s && (SKILLS[s.id] || []).find((x) => x.id === skillId);
+    if (!k) return go('#/practice');
+    U.setOnly(s.onlyEnglish ? 'en' : null);
+    player = Practice.start(root(), s, k, {
+      exit: () => go('#/k/' + s.id + '/' + k.level), again: () => route(), open: (x) => go('#/q/' + s.id + '/' + x.id),
+    });
+  }
+
   // back-to-home button and the path's name
   function pathTop(p) {
-    return el('div.topbar.path-top', null,
-      el('button.btn-icon', { 'aria-label': 'Home', onclick: () => go('#/home') }, '⌂'),
-      el('h1', null, bi(p.ta, p.en)));
+    const bar = U.topbar(bi(p.ta, p.en), () => go('#/home'));
+    bar.classList.add('path-top');
+    return bar;
   }
 
   // Play: sections that have picture words, then the games of one section
@@ -119,15 +157,13 @@
     if (!s) return go('#/play');
     U.setOnly(s.onlyEnglish ? 'en' : null);
     const p = U.phrase('chooseGame');
-    const cards = Play.GAMES.map((g) => {
+    const cards = Play.games(s).map((g) => {
       const t = U.phrase(g.title);
       return el('button.game-card', { style: { '--section': s.color }, onclick: () => go('#/g/' + s.id + '/' + g.id) },
-        el('span.game-icon', null, g.icon), bi(t.ta, t.en));
+        el('span.game-icon' + ([...g.icon].length > 2 ? '.many' : ''), null, g.icon), bi(t.ta, t.en));
     });
     root().replaceChildren(el('div.section-screen', { style: { '--section': s.color } },
-      el('div.topbar', null,
-        el('button.btn-icon', { 'aria-label': 'Back', onclick: () => go('#/play') }, '⌂'),
-        el('h1', null, bi(s.title.ta, s.title.en))),
+      U.topbar(bi(s.title.ta, s.title.en), () => go('#/play'), true),
       el('div.hint', null, bi(p.ta, p.en)),
       el('div.games', null, cards)));
     Sound.say(p, { show: false });
@@ -135,7 +171,7 @@
 
   function gameScreen(id, gameId) {
     const s = findSection(id);
-    if (!s || !Play.GAMES.some((g) => g.id === gameId)) return go('#/play');
+    if (!s || !Play.games(s).some((g) => g.id === gameId)) return go('#/play');
     U.setOnly(s.onlyEnglish ? 'en' : null);
     player = Play.start(root(), s, gameId, { exit: () => go('#/p/' + s.id), again: () => route() });
   }
@@ -174,9 +210,7 @@
           pr.done ? el('span.tick', null, '✓') : null);
       }))));
     root().replaceChildren(el('div.section-screen', { style: { '--section': s.color } },
-      el('div.topbar', null,
-        el('button.btn-icon', { 'aria-label': 'Back', onclick: () => go('#/learn') }, '⌂'),
-        el('h1', null, bi(s.title.ta, s.title.en))),
+      U.topbar(bi(s.title.ta, s.title.en), () => go('#/learn'), true),
       el('div.hint', null, bi(p.ta, p.en)),
       groups));
   }
@@ -211,10 +245,14 @@
     else if (parts[0] === 's') sectionScreen(parts[1]);
     else if (parts[0] === 'l') lesson(parts[1], decodeURIComponent(parts[2] || ''));
     else if (parts[0] === 'learn') learnScreen();
+    else if (parts[0] === 'practice') practiceScreen();
+    else if (parts[0] === 'k') skillsScreen(parts[1], parts[2]);
+    else if (parts[0] === 'q') questionScreen(parts[1], parts[2]);
     else if (parts[0] === 'play') playScreen();
     else if (parts[0] === 'p') gamesScreen(parts[1]);
     else if (parts[0] === 'g') gameScreen(parts[1], parts[2]);
     else home();
+    U.fitTitles();
     window.scrollTo(0, 0);
   }
 
@@ -243,8 +281,10 @@
     SECTIONS = prepareContent();
     document.addEventListener('pointerdown', () => Sound.unlock(), { once: true });
     window.addEventListener('hashchange', route);
+    window.addEventListener('resize', U.fitTitles);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(U.fitTitles);
     // several children on this device: ask who is playing when the app starts
-    if (Store.state.profiles.length > 1 && !/^#\/(s|l|p|g)\//.test(location.hash)) {
+    if (Store.state.profiles.length > 1 && !/^#\/(s|l|p|g|k|q)\//.test(location.hash)) {
       history.replaceState(null, '', '#/home');
       location.hash = '#/who';
       return;
@@ -252,6 +292,6 @@
     route();
   }
 
-  window.App = { go, boot, get sections() { return SECTIONS; } };
+  window.App = { go, boot, prepareContent, get sections() { return SECTIONS; } };
   document.addEventListener('DOMContentLoaded', boot);
 })();

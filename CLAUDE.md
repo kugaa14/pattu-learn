@@ -41,6 +41,7 @@ www/
     flow.js             the learning flow (list of steps) per section
     content.js          sections, letters, words (word + more), picture names, game sets
     phrases.js          every spoken/written phrase (ta, en, audio file) + COUNT_WORDS
+    skills.js           LEVELS, SKILLS (Practice, per section), SKILL_DATA (look-alikes, riddles, groups)
     strokes.js          stroke-order data per letter (grid: baseline y=70, 100 units = 1.2 em)
   js/
     util.js             U.el (DOM helper), U.phrase, U.bi (Tamil+English label), U.graphemes, U.toast, U.picture, U.timers
@@ -53,8 +54,10 @@ www/
                         grey outside), TextTarget (shown, not traced), FreeTarget (only without stroke data)
     player.js           registerActivity(), lesson Player (dots row, Next button, saving, finish screen)
     parent.js           Parent: the lock (hold 3 s = parental gate), the parent area, dialogs, WhatsApp link
-    play.js             Play: the three games (match, box, find) on all words with pictures; no stars saved
-    app.js              start-up, screens (who's playing, home = Learn/Play, learn, section grid, lesson,
+    play.js             Play: the games (match, box, inside, find) on all words with pictures; no stars saved
+    questions.js        Questions.make(skill, section, n): one question of each kind (Practice)
+    practice.js         Practice: skill list, a set of questions, stars, next skill
+    app.js              start-up, screens (who's playing, home = Learn/Practice/Play, learn, section grid, lesson,
                         play, games, game, parent), hash router
   activities/           one file per step type (see interface below)
   fonts/  images/pictures/ (drawn SVG)  images/paint/ (painted WebP)  images/pictures.js (generated list)
@@ -154,9 +157,25 @@ phrases as in phrases.js, counting `audio/numbers/count-<n>.mp3`.
 After adding/removing recordings or phrases: `npm run checklist` (rewrites `audio-recording-checklist.csv`
 and `www/audio/recorded.js`).
 
+Tamil recordings: ElevenLabs, model eleven_v4, the teacher's own voice "Sri lankan Tamil" (0.7.0). One take = many words with
+pauses, cut by `tools/cut-voice.py`. Single letters need `[long pause]` between them, and the first one is often said
+twice (use `-` in the list). Long vowels were slowed (atempo 0.75). `find-<key>` = letter + a shared sentence, joined.
+ElevenLabs transcripts repeat the prompt, so they prove nothing: a person must listen (`listen.html`, made by checklist).
+
+## Levels and Practice
+- `LEVELS` (1–3): questions, choices [from, to], play sizes, `words` (word under the picture). `Store.level()` = the current
+  child's; `U.levelNow()` = its LEVELS entry. Saved in the profile (DATA_VERSION 2).
+- Skill = `{ id, level, make, ... }`; `make` = a function in questions.js. Stars in `progress[pid]['skill-<sec>-<id>']`.
+  Never rename an `id` (stars are saved under it). `fixed: true` on a question keeps its answers in order.
+- 3 right in a row = one more choice, a mistake = one fewer; a missed question comes back once at the end; › = "not yet".
+- **Starts and inside never mix** (`Play.isStart` / `Play.isInside`): separate games, skills and instructions.
+- Every inner screen starts with `U.topbar(title, back, homeToo)`; `U.fitTitles()` (after each route) shrinks long card titles.
+- `U.keepFit(body)` sizes games and questions by measuring; CSS only gives the start value of `--u`.
+- `tools/layout-check.js` (in the browser): `run()` checks every screen at 8 sizes, `playAll()` plays every skill.
+
 ## Learn and Play, words, pictures
-- Routes: `#/home` (Learn / Play), `#/learn` → `#/s/<sec>` → `#/l/<sec>/<key>`; `#/play` → `#/p/<sec>` (games)
-  → `#/g/<sec>/<match|box|find>`. `Play.start()` returns `{ destroy }`, kept in `player` so the router stops it.
+- Routes: `#/home` (Learn / Practice / Play), `#/practice` → `#/k/<sec>[/<level>]` → `#/q/<sec>/<skill>`, `#/learn` → `#/s/<sec>` → `#/l/<sec>/<key>`; `#/play` → `#/p/<sec>` (games)
+  → `#/g/<sec>/<match|box|inside|find>`. `Play.start()` returns `{ destroy }`, kept in `player` so the router stops it.
 - `it.words` (prepareContent): the main word, then `more` words, each `{ word, en, picture, sound, item }`;
   sounds `<sec>/word-<key>` and `<sec>/word-<key>-2`, `-3`... Learn uses only the main word.
 - `U.letterIn(word, letter, loose)`: 'start' | 'has' | null. Strict (other words in games): a Tamil grapheme counts
@@ -223,4 +242,5 @@ Bump `versionCode`/`versionName` and `CONFIG.VERSION`/`package.json` version for
 5. English (A–Z, a–z) and numbers in the same flow. **Done (0.5.0)** (26 English pictures in the flat style;
    0.5.1: English font Lexend)
 5b. Learn / Play paths, Tamil consonants, more words, painted pictures (ChatGPT prompt sheet). **Done (0.6.0)**
+5c. Levels, Practice (70 skills), Tamil voice. **Done (0.7.0)**
 6. Android: Capacitor, icon, splash, offline test, signed .aab.

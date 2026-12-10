@@ -115,6 +115,51 @@
     return el('div.pic.placeholder', { style: { background: color || '#ddd' } }, el('span', null, word || '?'));
   }
 
+  // A picture card's inside: the picture, and (early levels) its word under it.
+  const levelNow = () => window.LEVELS.find((l) => l.level === Store.level()) || window.LEVELS[0];
+  function pictureAndWord(file, word, color, showWord) {
+    const pic = picture(file, word, color);
+    if (!showWord || pic.classList.contains('placeholder')) return [pic];
+    return [pic, el('span', { class: 'pic-label script-' + (/[\u0B80-\u0BFF]/.test(word) ? 'ta' : 'en') }, word)];
+  }
+  // The top of a screen: ← one screen back, the title, and 🏠 straight to the first screen
+  const ICONS = { back: 'M20 12H5M11 5l-7 7 7 7', home: 'M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6' };
+  function iconButton(icon, label, onclick) {
+    const b = el('button.btn-icon.btn-' + icon + '-screen', { 'aria-label': label, onclick });
+    b.innerHTML = `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[icon]}"/></svg>`;
+    return b;
+  }
+  const backButton = (onclick) => iconButton('back', 'Back', onclick);
+  function topbar(title, back, homeToo) {
+    return el('div.topbar', null, backButton(back), el('h1', null, title), homeToo ? iconButton('home', 'Home', () => { location.hash = '#/home'; }) : null);
+  }
+
+  // Titles on cards and in the top bar: a long word (கண்டுபிடியுங்கள்) gets smaller until it fits inside.
+  // The games' titles all take the smallest size, so the cards look the same.
+  function fitTitles() {
+    const shrink = (t, room) => {
+      t.style.fontSize = '';
+      let size = parseFloat(getComputedStyle(t).fontSize);
+      while (t.scrollWidth > room && size > 11) t.style.fontSize = (size -= 1) + 'px';
+      return size;
+    };
+    document.querySelectorAll('.game-card, .path-card, .skill-card, .section-card, .topbar h1').forEach((box) => {
+      const st = getComputedStyle(box), side = box.tagName === 'H1' ? 0 : Math.max(8, parseFloat(st.paddingLeft));
+      box.querySelectorAll('.bi > *').forEach((t) => shrink(t, box.clientWidth - 2 * side));
+    });
+    const titles = [...document.querySelectorAll('.game-card .bi > .ta')];
+    const least = Math.min(...titles.map((t) => parseFloat(getComputedStyle(t).fontSize)));
+    titles.forEach((t) => { t.style.fontSize = least + 'px'; });
+  }
+
+  // Moving between the rounds of a game: ‹ (the one before), dots, › (go on without finishing it)
+  function moveRow(dots, back, forward) {
+    const b = el('button.btn-move', { 'aria-label': 'Previous', onclick: back }, '‹'), f = el('button.btn-move', { 'aria-label': 'Skip', onclick: forward }, '›');
+    const row = el('div.move-row', null, b, dots, f);
+    row.canGo = (hasBack, hasForward) => { b.style.visibility = hasBack ? '' : 'hidden'; f.style.visibility = hasForward ? '' : 'hidden'; };
+    return row;
+  }
+
   // Where is a letter in a word? 'start' (the word starts with it: அணில், Apple / apple),
   // 'has' (it is inside: ங in சிங்கம்), or null.
   // Strict (the games): a Tamil written letter counts only when it IS the letter (ட in குடம்) or the letter
@@ -145,6 +190,54 @@
   }
 
   // Run fn after ms, but let the caller cancel all pending timers at once (activities' stop()).
+  // Games and questions always fit the screen, as big as possible: measures after every change of the game body.
+  //   .choices (Play)  the number of columns that gives the biggest pictures
+  //   .match           --h = the height of one row
+  //   .q-main          --u (see app.css) is made smaller until everything is inside
+  function keepFit(body) {
+    const heightLeft = (me) => body.clientHeight - [...body.children].reduce((sum, c) => sum + (c === me ? 0 : c.getBoundingClientRect().height + 10), 0);
+    const inside = (main) => {
+      const m = main.getBoundingClientRect();
+      const kids = [...main.children].concat(...[...main.children].map((c) => [...c.children])).map((c) => c.getBoundingClientRect());
+      return kids.every((r) => !r.width || (r.top >= m.top - 1 && r.bottom <= m.bottom + 1 && r.left >= m.left - 1 && r.right <= m.right + 1));
+    };
+    function fit() {
+      const grid = body.querySelector('.choices'), match = body.querySelector('.match'), main = body.querySelector('.q-main');
+      if (grid) {
+        const n = grid.children.length, gap = parseFloat(getComputedStyle(grid).columnGap) || 0, w = body.clientWidth - 12, h = heightLeft(grid) - 8;
+        let best = { size: 0, cols: 1 };
+        for (let cols = 1; cols <= n; cols++) {
+          if (n % cols) continue;
+          const rows = n / cols, size = Math.floor(Math.min((w - gap * (cols - 1)) / cols, (h - gap * (rows - 1)) / rows, 320));
+          if (size > best.size) best = { size, cols };
+        }
+        grid.style.gridTemplateColumns = `repeat(${best.cols}, ${Math.max(56, best.size)}px)`;
+      }
+      if (match) {
+        const rows = match.firstChild.children.length;
+        match.style.setProperty('--h', Math.max(56, Math.min(190, (heightLeft(match) - 14) / rows - 10, body.clientWidth * 0.44)) + 'px');
+      }
+      if (main) {
+        body.style.removeProperty('--u');
+        const probe = main.appendChild(el('i', { style: { position: 'absolute', width: 'calc(var(--u) * 100)' } }));
+        let u = probe.getBoundingClientRect().width / 100;
+        probe.remove();
+        for (let i = 0; i < 25 && !inside(main); i++) body.style.setProperty('--u', (u *= 0.95) + 'px');
+      }
+      const shrink = (e, size) => {   // long words and wide letters (ஔ)
+        e.style.fontSize = size + 'px';
+        while (e.scrollWidth > e.clientWidth + 1 && size > 9) e.style.fontSize = (size -= 1) + 'px';
+      };
+      body.querySelectorAll('.choice > .pic-label').forEach((l) => shrink(l, Math.max(13, Math.min(28, l.parentNode.clientWidth * 0.14))));
+      body.querySelectorAll('.match-letter').forEach((b) => shrink(b, b.clientWidth * 0.48));
+    }
+    const watch = new MutationObserver(() => { fit(); watch.takeRecords(); });   // (not its own changes)
+    watch.observe(body, { childList: true, subtree: true });
+    window.addEventListener('resize', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    return () => { watch.disconnect(); window.removeEventListener('resize', fit); };
+  }
+
   function timers() {
     const ids = new Set();
     return {
@@ -155,5 +248,5 @@
 
   const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
-  window.U = { el, fill, phrase, bi, setOnly, graphemes, shuffle, reducedMotion, toast, hideToast, picture, pictureSrc, letterIn, letterSpots, timers, isNative };
+  window.U = { el, fill, phrase, bi, setOnly, graphemes, shuffle, reducedMotion, toast, hideToast, picName, picture, pictureSrc, pictureAndWord, moveRow, backButton, topbar, fitTitles, keepFit, levelNow, letterIn, letterSpots, timers, isNative };
 })();

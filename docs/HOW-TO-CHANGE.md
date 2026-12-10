@@ -77,10 +77,25 @@ the files that start with `en/` (for example `www/audio/en/phrases/watch.mp3`). 
 `onlyEnglish: true` from the English section in `www/data/content.js`.
 Until a recording exists, Chrome uses its own voice, and the Android app shows the words on screen.
 
+**Check how the words are said:** double-click `listen.html` (in the project folder). Touch a word to hear it; right-click
+a word that is said wrongly, and it is added to a list at the bottom of the page.
+
+**Many recordings in one go:** record (or make with ElevenLabs) one long MP3 with a clear pause after each word. Write
+the file names in the same order in a text file, one per line (`tamil/word-a`). Then run
+`python tools/cut-voice.py my-recording.mp3 my-list.txt` and `npm run checklist`. It needs ffmpeg.
+
+## Levels and Practice
+Every child has a level (parent area → Change): Seed 3–4, Plant 5–6, Tree 7–8. All of this is in `www/data/skills.js`:
+- `LEVELS`: questions in a set, how many answers to choose from, how many pictures in the games, and `words: true`
+  (the word is written under each picture).
+- `SKILLS`: the list of skills per section. Remove a line to remove a skill; change `level` to move it.
+- `SKILL_DATA`: letters that look alike, riddles, groups of pictures.
+Run `npm test` after a change: it makes thousands of questions and checks them.
+
 ## Play
-Home has two paths: **Learn** (the letters and lessons) and **Play** (games, no stars saved). Play has three
-games for Tamil and English: *Letters and pictures* (touch a letter, then its picture), *Picture box* (touch every
-picture that starts with, or has, the letter) and *Find the picture* (hear a word, touch its picture). They use
+Home has three paths: **Learn** (the letters and lessons), **Practice** (skills with stars) and **Play** (games, no stars
+saved). Games: *Letters and pictures* (touch a letter, then its picture), *Starts with the letter* and, in Tamil,
+*Letter inside the word* (touch every picture that fits), and *Find the picture* (hear a word, touch its picture). They use
 every word (`word` and `more`) that has a picture. Rounds per game: `config.js` → `games.playRounds`.
 
 ## Change the order of steps

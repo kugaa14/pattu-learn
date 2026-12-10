@@ -1,82 +1,82 @@
 ﻿file,tamil,english,type,recorded
-tamil/a.mp3,அ,அ,letter,no
-tamil/word-a.mp3,அம்மா,mother,word,no
-tamil/word-a-2.mp3,அணில்,squirrel,word (Play),no
-tamil/word-a-3.mp3,அரிசி,rice,word (Play),no
-tamil/aa.mp3,ஆ,ஆ,letter,no
-tamil/word-aa.mp3,ஆடு,goat,word,no
-tamil/word-aa-2.mp3,ஆமை,tortoise,word (Play),no
-tamil/word-aa-3.mp3,ஆறு,river,word (Play),no
-tamil/i.mp3,இ,இ,letter,no
-tamil/word-i.mp3,இலை,leaf,word,no
-tamil/word-i-2.mp3,இனிப்பு,sweet,word (Play),no
-tamil/word-i-3.mp3,இதயம்,heart,word (Play),no
-tamil/ii.mp3,ஈ,ஈ,letter,no
-tamil/word-ii.mp3,ஈ,fly,word,no
-tamil/u.mp3,உ,உ,letter,no
-tamil/word-u.mp3,உப்பு,salt,word,no
-tamil/word-u-2.mp3,உடல்,body,word (Play),no
-tamil/word-u-3.mp3,உணவு,food,word (Play),no
-tamil/uu.mp3,ஊ,ஊ,letter,no
-tamil/word-uu.mp3,ஊசி,needle,word,no
-tamil/word-uu-2.mp3,ஊஞ்சல்,swing,word (Play),no
-tamil/word-uu-3.mp3,ஊற்று,water spring,word (Play),no
-tamil/e.mp3,எ,எ,letter,no
-tamil/word-e.mp3,எலி,mouse,word,no
-tamil/word-e-2.mp3,எறும்பு,ant,word (Play),no
-tamil/word-e-3.mp3,எலுமிச்சை,lemon,word (Play),no
-tamil/ee.mp3,ஏ,ஏ,letter,no
-tamil/word-ee.mp3,ஏணி,ladder,word,no
-tamil/word-ee-2.mp3,ஏர்,plough,word (Play),no
-tamil/word-ee-3.mp3,ஏலக்காய்,cardamom,word (Play),no
-tamil/ai.mp3,ஐ,ஐ,letter,no
-tamil/word-ai.mp3,ஐந்து,five,word,no
-tamil/word-ai-2.mp3,ஐவர்,five people,word (Play),no
-tamil/o.mp3,ஒ,ஒ,letter,no
-tamil/word-o.mp3,ஒட்டகம்,camel,word,no
-tamil/word-o-2.mp3,ஒளி,light,word (Play),no
-tamil/oo.mp3,ஓ,ஓ,letter,no
-tamil/word-oo.mp3,ஓடம்,boat,word,no
-tamil/word-oo-2.mp3,ஓவியம்,painting,word (Play),no
-tamil/au.mp3,ஔ,ஔ,letter,no
-tamil/word-au.mp3,ஔவை,Avvaiyar (poet),word,no
-tamil/word-au-2.mp3,ஔடதம்,medicine,word (Play),no
-tamil/ka.mp3,க,க,letter,no
-tamil/word-ka.mp3,கடல்,sea,word,no
-tamil/nga.mp3,ங,ங,letter,no
-tamil/word-nga.mp3,சிங்கம்,lion,word,no
-tamil/cha.mp3,ச,ச,letter,no
-tamil/word-cha.mp3,சக்கரம்,wheel,word,no
-tamil/nya.mp3,ஞ,ஞ,letter,no
-tamil/word-nya.mp3,ஞாயிறு,sun,word,no
-tamil/tta.mp3,ட,ட,letter,no
-tamil/word-tta.mp3,குடம்,water pot,word,no
-tamil/nna.mp3,ண,ண,letter,no
-tamil/word-nna.mp3,பணம்,money,word,no
-tamil/tha.mp3,த,த,letter,no
-tamil/word-tha.mp3,தலை,head,word,no
-tamil/na.mp3,ந,ந,letter,no
-tamil/word-na.mp3,நதி,river,word,no
-tamil/pa.mp3,ப,ப,letter,no
-tamil/word-pa.mp3,பந்து,ball,word,no
-tamil/ma.mp3,ம,ம,letter,no
-tamil/word-ma.mp3,மயில்,peacock,word,no
-tamil/ya.mp3,ய,ய,letter,no
-tamil/word-ya.mp3,யாழ்,yazh (harp),word,no
-tamil/ra.mp3,ர,ர,letter,no
-tamil/word-ra.mp3,மரம்,tree,word,no
-tamil/la.mp3,ல,ல,letter,no
-tamil/word-la.mp3,இலை,leaf,word,no
-tamil/va.mp3,வ,வ,letter,no
-tamil/word-va.mp3,வயல்,paddy field,word,no
-tamil/zha.mp3,ழ,ழ,letter,no
-tamil/word-zha.mp3,பழம்,fruit,word,no
-tamil/lla.mp3,ள,ள,letter,no
-tamil/word-lla.mp3,மேளம்,drum,word,no
-tamil/rra.mp3,ற,ற,letter,no
-tamil/word-rra.mp3,பறவை,bird,word,no
-tamil/nnna.mp3,ன,ன,letter,no
-tamil/word-nnna.mp3,அன்னம்,swan,word,no
+tamil/a.mp3,அ,அ,letter,yes
+tamil/word-a.mp3,அம்மா,mother,word,yes
+tamil/word-a-2.mp3,அணில்,squirrel,word (Play),yes
+tamil/word-a-3.mp3,அரிசி,rice,word (Play),yes
+tamil/aa.mp3,ஆ,ஆ,letter,yes
+tamil/word-aa.mp3,ஆடு,goat,word,yes
+tamil/word-aa-2.mp3,ஆமை,tortoise,word (Play),yes
+tamil/word-aa-3.mp3,ஆறு,river,word (Play),yes
+tamil/i.mp3,இ,இ,letter,yes
+tamil/word-i.mp3,இலை,leaf,word,yes
+tamil/word-i-2.mp3,இனிப்பு,sweet,word (Play),yes
+tamil/word-i-3.mp3,இதயம்,heart,word (Play),yes
+tamil/ii.mp3,ஈ,ஈ,letter,yes
+tamil/word-ii.mp3,ஈ,fly,word,yes
+tamil/u.mp3,உ,உ,letter,yes
+tamil/word-u.mp3,உப்பு,salt,word,yes
+tamil/word-u-2.mp3,உடல்,body,word (Play),yes
+tamil/word-u-3.mp3,உணவு,food,word (Play),yes
+tamil/uu.mp3,ஊ,ஊ,letter,yes
+tamil/word-uu.mp3,ஊசி,needle,word,yes
+tamil/word-uu-2.mp3,ஊஞ்சல்,swing,word (Play),yes
+tamil/word-uu-3.mp3,ஊற்று,water spring,word (Play),yes
+tamil/e.mp3,எ,எ,letter,yes
+tamil/word-e.mp3,எலி,mouse,word,yes
+tamil/word-e-2.mp3,எறும்பு,ant,word (Play),yes
+tamil/word-e-3.mp3,எலுமிச்சை,lemon,word (Play),yes
+tamil/ee.mp3,ஏ,ஏ,letter,yes
+tamil/word-ee.mp3,ஏணி,ladder,word,yes
+tamil/word-ee-2.mp3,ஏர்,plough,word (Play),yes
+tamil/word-ee-3.mp3,ஏலக்காய்,cardamom,word (Play),yes
+tamil/ai.mp3,ஐ,ஐ,letter,yes
+tamil/word-ai.mp3,ஐந்து,five,word,yes
+tamil/word-ai-2.mp3,ஐவர்,five people,word (Play),yes
+tamil/o.mp3,ஒ,ஒ,letter,yes
+tamil/word-o.mp3,ஒட்டகம்,camel,word,yes
+tamil/word-o-2.mp3,ஒளி,light,word (Play),yes
+tamil/oo.mp3,ஓ,ஓ,letter,yes
+tamil/word-oo.mp3,ஓடம்,boat,word,yes
+tamil/word-oo-2.mp3,ஓவியம்,painting,word (Play),yes
+tamil/au.mp3,ஔ,ஔ,letter,yes
+tamil/word-au.mp3,ஔவை,Avvaiyar (poet),word,yes
+tamil/word-au-2.mp3,ஔடதம்,medicine,word (Play),yes
+tamil/ka.mp3,க,க,letter,yes
+tamil/word-ka.mp3,கடல்,sea,word,yes
+tamil/nga.mp3,ங,ங,letter,yes
+tamil/word-nga.mp3,சிங்கம்,lion,word,yes
+tamil/cha.mp3,ச,ச,letter,yes
+tamil/word-cha.mp3,சக்கரம்,wheel,word,yes
+tamil/nya.mp3,ஞ,ஞ,letter,yes
+tamil/word-nya.mp3,ஞாயிறு,sun,word,yes
+tamil/tta.mp3,ட,ட,letter,yes
+tamil/word-tta.mp3,குடம்,water pot,word,yes
+tamil/nna.mp3,ண,ண,letter,yes
+tamil/word-nna.mp3,பணம்,money,word,yes
+tamil/tha.mp3,த,த,letter,yes
+tamil/word-tha.mp3,தலை,head,word,yes
+tamil/na.mp3,ந,ந,letter,yes
+tamil/word-na.mp3,நதி,river,word,yes
+tamil/pa.mp3,ப,ப,letter,yes
+tamil/word-pa.mp3,பந்து,ball,word,yes
+tamil/ma.mp3,ம,ம,letter,yes
+tamil/word-ma.mp3,மயில்,peacock,word,yes
+tamil/ya.mp3,ய,ய,letter,yes
+tamil/word-ya.mp3,யாழ்,yazh (harp),word,yes
+tamil/ra.mp3,ர,ர,letter,yes
+tamil/word-ra.mp3,மரம்,tree,word,yes
+tamil/la.mp3,ல,ல,letter,yes
+tamil/word-la.mp3,இலை,leaf,word,yes
+tamil/va.mp3,வ,வ,letter,yes
+tamil/word-va.mp3,வயல்,paddy field,word,yes
+tamil/zha.mp3,ழ,ழ,letter,yes
+tamil/word-zha.mp3,பழம்,fruit,word,yes
+tamil/lla.mp3,ள,ள,letter,yes
+tamil/word-lla.mp3,மேளம்,drum,word,yes
+tamil/rra.mp3,ற,ற,letter,yes
+tamil/word-rra.mp3,பறவை,bird,word,yes
+tamil/nnna.mp3,ன,ன,letter,yes
+tamil/word-nnna.mp3,அன்னம்,swan,word,yes
 english/a.mp3,A,A,letter,no
 english/word-a.mp3,Apple,Apple,word,no
 english/b.mp3,B,B,letter,no
@@ -129,74 +129,98 @@ english/y.mp3,Y,Y,letter,no
 english/word-y.mp3,Yo-yo,Yo-yo,word,no
 english/z.mp3,Z,Z,letter,no
 english/word-z.mp3,Zebra,Zebra,word,no
-numbers/0.mp3,பூச்சியம்,zero,number,no
-numbers/1.mp3,ஒன்று,one,number,no
-numbers/2.mp3,இரண்டு,two,number,no
-numbers/3.mp3,மூன்று,three,number,no
-numbers/4.mp3,நான்கு,four,number,no
-numbers/5.mp3,ஐந்து,five,number,no
-numbers/6.mp3,ஆறு,six,number,no
-numbers/7.mp3,ஏழு,seven,number,no
-numbers/8.mp3,எட்டு,eight,number,no
-numbers/9.mp3,ஒன்பது,nine,number,no
-phrases/next.mp3,அடுத்து,Next,phrase,no
+numbers/0.mp3,பூச்சியம்,zero,number,yes
+numbers/1.mp3,ஒன்று,one,number,yes
+numbers/2.mp3,இரண்டு,two,number,yes
+numbers/3.mp3,மூன்று,three,number,yes
+numbers/4.mp3,நான்கு,four,number,yes
+numbers/5.mp3,ஐந்து,five,number,yes
+numbers/6.mp3,ஆறு,six,number,yes
+numbers/7.mp3,ஏழு,seven,number,yes
+numbers/8.mp3,எட்டு,eight,number,yes
+numbers/9.mp3,ஒன்பது,nine,number,yes
+tamil/riddle-lion.mp3,நான் காட்டின் அரசன். கர்ச்சிப்பேன்.,lion,riddle,yes
+tamil/riddle-camel.mp3,நான் பாலைவனத்தில் வாழ்வேன். என் முதுகில் திமில் உண்டு.,camel,riddle,yes
+tamil/riddle-peacock.mp3,என் தோகை மிகவும் அழகானது. அதை விரித்து ஆடுவேன்.,peacock,riddle,yes
+tamil/riddle-tortoise.mp3,என் முதுகில் ஓடு உண்டு. மெதுவாக நடப்பேன்.,tortoise,riddle,yes
+tamil/riddle-squirrel.mp3,நான் மரத்தில் ஏறுவேன். என் முதுகில் கோடுகள் உண்டு.,squirrel,riddle,yes
+tamil/riddle-ant.mp3,நான் மிகவும் சிறிய உயிரினம். வரிசையாகச் செல்வேன்.,ant,riddle,yes
+tamil/riddle-sun.mp3,நான் காலையில் உதிப்பேன். வெளிச்சம் தருவேன்.,sun,riddle,yes
+tamil/riddle-boat.mp3,நான் தண்ணீரில் மிதப்பேன். என்னில் ஏறிப் பயணம் செய்யலாம்.,boat,riddle,yes
+tamil/riddle-ladder.mp3,எனக்குப் பல படிகள் உண்டு. உயரத்தில் ஏற உதவுவேன்.,ladder,riddle,yes
+tamil/riddle-needle.mp3,நான் மெல்லியதாகவும் கூர்மையாகவும் இருப்பேன். துணி தைக்க உதவுவேன்.,needle,riddle,yes
+tamil/riddle-tree.mp3,எனக்கு வேரும் கிளைகளும் உண்டு. நிழல் தருவேன்.,tree,riddle,yes
+tamil/riddle-drum.mp3,என்னைத் தட்டினால் ஓசை வரும்.,drum,riddle,yes
+english/riddle-cow.mp3,,I eat grass. I give milk.,riddle,no
+english/riddle-dog.mp3,,I wag my tail. I say woof.,riddle,no
+english/riddle-fish.mp3,,I live in water. I can swim.,riddle,no
+english/riddle-hen.mp3,,I have feathers. I lay eggs.,riddle,no
+english/riddle-rabbit.mp3,,I have long ears. I can hop.,riddle,no
+english/riddle-zebra.mp3,,I have black and white stripes.,riddle,no
+english/riddle-banana.mp3,,I am a long yellow fruit.,riddle,no
+english/riddle-umbrella.mp3,,I keep you dry in the rain.,riddle,no
+english/riddle-kite.mp3,,I fly in the wind on a string.,riddle,no
+english/riddle-watch.mp3,,I tell you the time.,riddle,no
+english/riddle-icecream.mp3,,I am cold and sweet. I can melt.,riddle,no
+english/riddle-tuktuk.mp3,,I have three wheels. I carry people.,riddle,no
+phrases/next.mp3,அடுத்து,Next,phrase,yes
 en/phrases/next.mp3,,Next,english phrase,no
-phrases/who-playing.mp3,யார் விளையாடுகிறீர்கள்?,Who's playing?,phrase,no
-phrases/choose-letter.mp3,ஓர் எழுத்தைத் தொடுங்கள்,Touch a letter,instruction,no
+phrases/who-playing.mp3,யார் விளையாடுகிறீர்கள்?,Who's playing?,phrase,yes
+phrases/choose-letter.mp3,ஓர் எழுத்தைத் தொடுங்கள்,Touch a letter,instruction,yes
 en/phrases/choose-letter.mp3,,Touch a letter,english instruction,no
-phrases/watch.mp3,கவனமாகப் பாருங்கள்,Watch carefully,instruction,no
+phrases/watch.mp3,கவனமாகப் பாருங்கள்,Watch carefully,instruction,yes
 en/phrases/watch.mp3,,Watch carefully,english instruction,no
-phrases/trace-letter.mp3,எழுத்தின் மேலே வரையுங்கள்,Trace the letter,instruction,no
+phrases/trace-letter.mp3,எழுத்தின் மேலே வரையுங்கள்,Trace the letter,instruction,yes
 en/phrases/trace-letter.mp3,,Trace the letter,english instruction,no
-phrases/start-at-dot.mp3,மின்னும் புள்ளியில் தொடங்குங்கள்,Start at the blinking dot,instruction,no
+phrases/start-at-dot.mp3,மின்னும் புள்ளியில் தொடங்குங்கள்,Start at the blinking dot,instruction,yes
 en/phrases/start-at-dot.mp3,,Start at the blinking dot,english instruction,no
-phrases/first-do-1.mp3,முதலில் 1-இலிருந்து தொடங்குங்கள்,First do number 1,instruction,no
+phrases/first-do-1.mp3,முதலில் 1-இலிருந்து தொடங்குங்கள்,First do number 1,instruction,yes
 en/phrases/first-do-1.mp3,,First do number 1,english instruction,no
-phrases/first-do-2.mp3,முதலில் 2-இலிருந்து தொடங்குங்கள்,First do number 2,instruction,no
+phrases/first-do-2.mp3,முதலில் 2-இலிருந்து தொடங்குங்கள்,First do number 2,instruction,yes
 en/phrases/first-do-2.mp3,,First do number 2,english instruction,no
-phrases/first-do-3.mp3,முதலில் 3-இலிருந்து தொடங்குங்கள்,First do number 3,instruction,no
+phrases/first-do-3.mp3,முதலில் 3-இலிருந்து தொடங்குங்கள்,First do number 3,instruction,yes
 en/phrases/first-do-3.mp3,,First do number 3,english instruction,no
-phrases/first-do-4.mp3,முதலில் 4-இலிருந்து தொடங்குங்கள்,First do number 4,instruction,no
+phrases/first-do-4.mp3,முதலில் 4-இலிருந்து தொடங்குங்கள்,First do number 4,instruction,yes
 en/phrases/first-do-4.mp3,,First do number 4,english instruction,no
-phrases/first-do-5.mp3,முதலில் 5-இலிருந்து தொடங்குங்கள்,First do number 5,instruction,no
+phrases/first-do-5.mp3,முதலில் 5-இலிருந்து தொடங்குங்கள்,First do number 5,instruction,yes
 en/phrases/first-do-5.mp3,,First do number 5,english instruction,no
-phrases/other-end.mp3,மறுமுனையில் தொடங்குங்கள்,Start from the other end,instruction,no
+phrases/other-end.mp3,மறுமுனையில் தொடங்குங்கள்,Start from the other end,instruction,yes
 en/phrases/other-end.mp3,,Start from the other end,english instruction,no
-phrases/stay-on-line.mp3,கோட்டின் மேலே வரையுங்கள்,Stay on the line,instruction,no
+phrases/stay-on-line.mp3,கோட்டின் மேலே வரையுங்கள்,Stay on the line,instruction,yes
 en/phrases/stay-on-line.mp3,,Stay on the line,english instruction,no
-phrases/try-again.mp3,மீண்டும் முயலுங்கள்,Try again,instruction,no
+phrases/try-again.mp3,மீண்டும் முயலுங்கள்,Try again,instruction,yes
 en/phrases/try-again.mp3,,Try again,english instruction,no
-phrases/match.mp3,பொருத்தம்,Match,phrase,no
+phrases/match.mp3,பொருத்தம்,Match,phrase,yes
 en/phrases/match.mp3,,Match,english phrase,no
-phrases/very-good.mp3,மிகவும் நன்று!,Very good!,phrase,no
+phrases/very-good.mp3,மிகவும் நன்று!,Very good!,phrase,yes
 en/phrases/very-good.mp3,,Very good!,english phrase,no
-phrases/wonderful.mp3,அருமை!,Wonderful!,phrase,no
+phrases/wonderful.mp3,அருமை!,Wonderful!,phrase,yes
 en/phrases/wonderful.mp3,,Wonderful!,english phrase,no
-phrases/tap-picture.mp3,படத்தைத் தொட்டுக் கேளுங்கள்,Touch the picture and listen,instruction,no
+phrases/tap-picture.mp3,படத்தைத் தொட்டுக் கேளுங்கள்,Touch the picture and listen,instruction,yes
 en/phrases/tap-picture.mp3,,Touch the picture and listen,english instruction,no
-phrases/trace-word.mp3,சொல்லின் மேலே வரையுங்கள்,Trace the word,instruction,no
+phrases/trace-word.mp3,சொல்லின் மேலே வரையுங்கள்,Trace the word,instruction,yes
 en/phrases/trace-word.mp3,,Trace the word,english instruction,no
-tamil/find-a.mp3,அ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with அ,instruction,no
-tamil/find-aa.mp3,ஆ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஆ,instruction,no
-tamil/find-i.mp3,இ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with இ,instruction,no
-tamil/find-ii.mp3,ஈ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஈ,instruction,no
-tamil/find-u.mp3,உ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with உ,instruction,no
-tamil/find-uu.mp3,ஊ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஊ,instruction,no
-tamil/find-e.mp3,எ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with எ,instruction,no
-tamil/find-ee.mp3,ஏ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஏ,instruction,no
-tamil/find-ai.mp3,ஐ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஐ,instruction,no
-tamil/find-o.mp3,ஒ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஒ,instruction,no
-tamil/find-oo.mp3,ஓ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஓ,instruction,no
-tamil/find-au.mp3,ஔ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஔ,instruction,no
-tamil/find-ka.mp3,க-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with க,instruction,no
-tamil/find-cha.mp3,ச-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ச,instruction,no
-tamil/find-nya.mp3,ஞ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஞ,instruction,no
-tamil/find-tha.mp3,த-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with த,instruction,no
-tamil/find-na.mp3,ந-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ந,instruction,no
-tamil/find-pa.mp3,ப-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ப,instruction,no
-tamil/find-ma.mp3,ம-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ம,instruction,no
-tamil/find-ya.mp3,ய-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ய,instruction,no
-tamil/find-va.mp3,வ-வில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with வ,instruction,no
+tamil/find-a.mp3,அ எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with அ,instruction,yes
+tamil/find-aa.mp3,ஆ எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஆ,instruction,yes
+tamil/find-i.mp3,இ எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with இ,instruction,yes
+tamil/find-ii.mp3,ஈ எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஈ,instruction,yes
+tamil/find-u.mp3,உ எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with உ,instruction,yes
+tamil/find-uu.mp3,ஊ எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஊ,instruction,yes
+tamil/find-e.mp3,எ எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with எ,instruction,yes
+tamil/find-ee.mp3,ஏ எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஏ,instruction,yes
+tamil/find-ai.mp3,ஐ எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஐ,instruction,yes
+tamil/find-o.mp3,ஒ எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஒ,instruction,yes
+tamil/find-oo.mp3,ஓ எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஓ,instruction,yes
+tamil/find-au.mp3,ஔ எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஔ,instruction,yes
+tamil/find-ka.mp3,க எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with க,instruction,yes
+tamil/find-cha.mp3,ச எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ச,instruction,yes
+tamil/find-nya.mp3,ஞ எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ஞ,instruction,yes
+tamil/find-tha.mp3,த எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with த,instruction,yes
+tamil/find-na.mp3,ந எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ந,instruction,yes
+tamil/find-pa.mp3,ப எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ப,instruction,yes
+tamil/find-ma.mp3,ம எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ம,instruction,yes
+tamil/find-ya.mp3,ய எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with ய,instruction,yes
+tamil/find-va.mp3,வ எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with வ,instruction,yes
 en/english/find-a.mp3,,Touch the picture that starts with A,english instruction,no
 en/english/find-b.mp3,,Touch the picture that starts with B,english instruction,no
 en/english/find-c.mp3,,Touch the picture that starts with C,english instruction,no
@@ -223,37 +247,115 @@ en/english/find-w.mp3,,Touch the picture that starts with W,english instruction,
 en/english/find-x.mp3,,Touch the picture that starts with X,english instruction,no
 en/english/find-y.mp3,,Touch the picture that starts with Y,english instruction,no
 en/english/find-z.mp3,,Touch the picture that starts with Z,english instruction,no
-tamil/find-nga.mp3,ங உள்ள படத்தைத் தொடுங்கள்,Touch the picture that has ங,instruction,no
-tamil/find-tta.mp3,ட உள்ள படத்தைத் தொடுங்கள்,Touch the picture that has ட,instruction,no
-tamil/find-nna.mp3,ண உள்ள படத்தைத் தொடுங்கள்,Touch the picture that has ண,instruction,no
-tamil/find-ra.mp3,ர உள்ள படத்தைத் தொடுங்கள்,Touch the picture that has ர,instruction,no
-tamil/find-la.mp3,ல உள்ள படத்தைத் தொடுங்கள்,Touch the picture that has ல,instruction,no
-tamil/find-zha.mp3,ழ உள்ள படத்தைத் தொடுங்கள்,Touch the picture that has ழ,instruction,no
-tamil/find-lla.mp3,ள உள்ள படத்தைத் தொடுங்கள்,Touch the picture that has ள,instruction,no
-tamil/find-rra.mp3,ற உள்ள படத்தைத் தொடுங்கள்,Touch the picture that has ற,instruction,no
-tamil/find-nnna.mp3,ன உள்ள படத்தைத் தொடுங்கள்,Touch the picture that has ன,instruction,no
-phrases/choose-game.mp3,ஒரு விளையாட்டைத் தொடுங்கள்,Touch a game,instruction,no
+tamil/find-nga.mp3,சொல்லின் உள்ளே ங இருக்கும் படத்தைத் தொடுங்கள்,Touch the picture with ங inside its word,instruction,yes
+tamil/find-tta.mp3,சொல்லின் உள்ளே ட இருக்கும் படத்தைத் தொடுங்கள்,Touch the picture with ட inside its word,instruction,yes
+tamil/find-nna.mp3,சொல்லின் உள்ளே ண இருக்கும் படத்தைத் தொடுங்கள்,Touch the picture with ண inside its word,instruction,yes
+tamil/find-ra.mp3,சொல்லின் உள்ளே ர இருக்கும் படத்தைத் தொடுங்கள்,Touch the picture with ர inside its word,instruction,yes
+tamil/find-la.mp3,சொல்லின் உள்ளே ல இருக்கும் படத்தைத் தொடுங்கள்,Touch the picture with ல inside its word,instruction,yes
+tamil/find-zha.mp3,சொல்லின் உள்ளே ழ இருக்கும் படத்தைத் தொடுங்கள்,Touch the picture with ழ inside its word,instruction,yes
+tamil/find-lla.mp3,சொல்லின் உள்ளே ள இருக்கும் படத்தைத் தொடுங்கள்,Touch the picture with ள inside its word,instruction,yes
+tamil/find-rra.mp3,சொல்லின் உள்ளே ற இருக்கும் படத்தைத் தொடுங்கள்,Touch the picture with ற inside its word,instruction,yes
+tamil/find-nnna.mp3,சொல்லின் உள்ளே ன இருக்கும் படத்தைத் தொடுங்கள்,Touch the picture with ன inside its word,instruction,yes
+phrases/choose-game.mp3,ஒரு விளையாட்டைத் தொடுங்கள்,Touch a game,instruction,yes
 en/phrases/choose-game.mp3,,Touch a game,english instruction,no
-phrases/match-how.mp3,"ஓர் எழுத்தைத் தொட்டு, அதன் படத்தைத் தொடுங்கள்","Touch a letter, then its picture",instruction,no
+phrases/match-how.mp3,"ஓர் எழுத்தைத் தொட்டு, அதன் படத்தைத் தொடுங்கள்","Touch a letter, then its picture",instruction,yes
 en/phrases/match-how.mp3,,"Touch a letter, then its picture",english instruction,no
-phrases/box-find.mp3,இந்த எழுத்தில் தொடங்கும் படங்கள் அனைத்தையும் தொடுங்கள்,Touch every picture that starts with this letter,instruction,no
+phrases/box-find.mp3,இந்த எழுத்தில் தொடங்கும் படங்கள் அனைத்தையும் தொடுங்கள்,Touch every picture that starts with this letter,instruction,yes
 en/phrases/box-find.mp3,,Touch every picture that starts with this letter,english instruction,no
-phrases/box-find-has.mp3,இந்த எழுத்து உள்ள படங்கள் அனைத்தையும் தொடுங்கள்,Touch every picture that has this letter,instruction,no
-en/phrases/box-find-has.mp3,,Touch every picture that has this letter,english instruction,no
-phrases/where-is.mp3,இதன் படத்தைத் தொடுங்கள்,Touch the picture of,instruction,no
+phrases/box-find-has.mp3,சொல்லின் உள்ளே இந்த எழுத்து இருக்கும் படங்கள் அனைத்தையும் தொடுங்கள்,Touch every picture with this letter inside its word,instruction,yes
+en/phrases/box-find-has.mp3,,Touch every picture with this letter inside its word,english instruction,no
+phrases/more-still.mp3,இன்னும்,There is another word,phrase,yes
+en/phrases/more-still.mp3,,There is another word,english phrase,no
+phrases/more-start.mp3,எழுத்தில் தொடங்கும் சொல் இருக்கிறது,is the first letter,phrase,yes
+en/phrases/more-start.mp3,,is the first letter,english phrase,no
+phrases/more-has.mp3,எழுத்து உள்ளே இருக்கும் சொல் இருக்கிறது,is inside the word,phrase,yes
+en/phrases/more-has.mp3,,is inside the word,english phrase,no
+phrases/more-left.mp3,இன்னும் இருக்கிறது,There are more,phrase,yes
+en/phrases/more-left.mp3,,There are more,english phrase,no
+phrases/where-is.mp3,இதன் படத்தைத் தொடுங்கள்,Touch the picture of,instruction,yes
 en/phrases/where-is.mp3,,Touch the picture of,english instruction,no
-phrases/count-tap.mp3,ஒவ்வொன்றையும் தொட்டு எண்ணுங்கள்,Touch each one and count,instruction,no
+phrases/choose-skill.mp3,ஒரு பயிற்சியைத் தொடுங்கள்,Touch an activity,instruction,yes
+en/phrases/choose-skill.mp3,,Touch an activity,english instruction,no
+phrases/q-same.mp3,இதே எழுத்தைத் தொடுங்கள்,Touch the same letter,instruction,yes
+en/phrases/q-same.mp3,,Touch the same letter,english instruction,no
+phrases/q-same-number.mp3,இதே எண்ணைத் தொடுங்கள்,Touch the same number,instruction,yes
+en/phrases/q-same-number.mp3,,Touch the same number,english instruction,no
+phrases/q-hear.mp3,கேட்கும் எழுத்தைத் தொடுங்கள்,Touch the letter you hear,instruction,yes
+en/phrases/q-hear.mp3,,Touch the letter you hear,english instruction,no
+phrases/q-hear-number.mp3,கேட்கும் எண்ணைத் தொடுங்கள்,Touch the number you hear,instruction,yes
+en/phrases/q-hear-number.mp3,,Touch the number you hear,english instruction,no
+phrases/q-small.mp3,இதன் சிறிய எழுத்தைத் தொடுங்கள்,Touch the small letter,instruction,no
+en/phrases/q-small.mp3,,Touch the small letter,english instruction,no
+phrases/q-capital.mp3,இதன் பெரிய எழுத்தைத் தொடுங்கள்,Touch the capital letter,instruction,no
+en/phrases/q-capital.mp3,,Touch the capital letter,english instruction,no
+phrases/q-next.mp3,அடுத்த எழுத்தைத் தொடுங்கள்,Touch the letter that comes next,instruction,yes
+en/phrases/q-next.mp3,,Touch the letter that comes next,english instruction,no
+phrases/q-missing.mp3,விடுபட்ட எழுத்தைத் தொடுங்கள்,Touch the missing letter,instruction,yes
+en/phrases/q-missing.mp3,,Touch the missing letter,english instruction,no
+phrases/q-next-number.mp3,அடுத்த எண்ணைத் தொடுங்கள்,Touch the number that comes next,instruction,yes
+en/phrases/q-next-number.mp3,,Touch the number that comes next,english instruction,no
+phrases/q-missing-number.mp3,விடுபட்ட எண்ணைத் தொடுங்கள்,Touch the missing number,instruction,yes
+en/phrases/q-missing-number.mp3,,Touch the missing number,english instruction,no
+phrases/q-shadow.mp3,இது யாருடைய நிழல்? படத்தைத் தொடுங்கள்,Touch the picture of this shadow,instruction,yes
+en/phrases/q-shadow.mp3,,Touch the picture of this shadow,english instruction,no
+phrases/q-odd.mp3,வேறுபட்ட படத்தைத் தொடுங்கள்,Touch the different picture,instruction,yes
+en/phrases/q-odd.mp3,,Touch the different picture,english instruction,no
+phrases/q-odd-group.mp3,கூட்டத்தில் சேராத படத்தைத் தொடுங்கள்,Touch the one that does not belong,instruction,yes
+en/phrases/q-odd-group.mp3,,Touch the one that does not belong,english instruction,no
+phrases/q-all-animals.mp3,விலங்குகள் அனைத்தையும் தொடுங்கள்,Touch all the animals,instruction,yes
+en/phrases/q-all-animals.mp3,,Touch all the animals,english instruction,no
+phrases/q-all-food.mp3,உண்ணும் பொருட்கள் அனைத்தையும் தொடுங்கள்,Touch everything we can eat,instruction,yes
+en/phrases/q-all-food.mp3,,Touch everything we can eat,english instruction,no
+phrases/q-first.mp3,சொல்லின் முதல் எழுத்தைத் தொடுங்கள்,Touch the first letter of the word,instruction,yes
+en/phrases/q-first.mp3,,Touch the first letter of the word,english instruction,no
+phrases/q-starts.mp3,இந்த எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with this letter,instruction,yes
+en/phrases/q-starts.mp3,,Touch the picture that starts with this letter,english instruction,no
+phrases/q-inside.mp3,சொல்லின் உள்ளே இந்த எழுத்து இருக்கும் படத்தைத் தொடுங்கள்,Touch the picture with this letter inside its word,instruction,yes
+en/phrases/q-inside.mp3,,Touch the picture with this letter inside its word,english instruction,no
+phrases/q-where.mp3,இந்த எழுத்து சொல்லில் எங்கே இருக்கிறது? தொடுங்கள்,Where is this letter in the word? Touch,instruction,yes
+en/phrases/q-where.mp3,,Where is this letter in the word? Touch,english instruction,no
+phrases/q-same-start.mp3,இதே எழுத்தில் தொடங்கும் படத்தைத் தொடுங்கள்,Touch the picture that starts with the same letter,instruction,yes
+en/phrases/q-same-start.mp3,,Touch the picture that starts with the same letter,english instruction,no
+phrases/q-read.mp3,"சொல்லை வாசித்து, அதன் படத்தைத் தொடுங்கள்",Read the word. Touch its picture,instruction,yes
+en/phrases/q-read.mp3,,Read the word. Touch its picture,english instruction,no
+phrases/q-write.mp3,படத்திற்குரிய சொல்லைத் தொடுங்கள்,Touch the word for this picture,instruction,yes
+en/phrases/q-write.mp3,,Touch the word for this picture,english instruction,no
+phrases/q-build.mp3,எழுத்துகளை வரிசையாகத் தொட்டுச் சொல்லை உருவாக்குங்கள்,Touch the letters in order to build the word,instruction,yes
+en/phrases/q-build.mp3,,Touch the letters in order to build the word,english instruction,no
+phrases/q-letters.mp3,சொல்லில் எத்தனை எழுத்துகள் உள்ளன? எண்ணைத் தொடுங்கள்,How many letters are in the word? Touch the number,instruction,yes
+en/phrases/q-letters.mp3,,How many letters are in the word? Touch the number,english instruction,no
+phrases/q-riddle.mp3,நான் யார்? படத்தைத் தொடுங்கள்,What am I? Touch the picture,instruction,yes
+en/phrases/q-riddle.mp3,,What am I? Touch the picture,english instruction,no
+phrases/q-count.mp3,எத்தனை உள்ளன? எண்ணைத் தொடுங்கள்,How many are there? Touch the number,instruction,yes
+en/phrases/q-count.mp3,,How many are there? Touch the number,english instruction,no
+phrases/q-make-count.mp3,இத்தனை படங்கள் உள்ள பெட்டியைத் தொடுங்கள்,Touch the box with this many,instruction,yes
+en/phrases/q-make-count.mp3,,Touch the box with this many,english instruction,no
+phrases/q-more.mp3,அதிகமாக உள்ள பெட்டியைத் தொடுங்கள்,Touch the box that has the most,instruction,yes
+en/phrases/q-more.mp3,,Touch the box that has the most,english instruction,no
+phrases/q-fewer.mp3,குறைவாக உள்ள பெட்டியைத் தொடுங்கள்,Touch the box that has the fewest,instruction,yes
+en/phrases/q-fewer.mp3,,Touch the box that has the fewest,english instruction,no
+phrases/q-biggest.mp3,மிகப் பெரிய எண்ணைத் தொடுங்கள்,Touch the biggest number,instruction,yes
+en/phrases/q-biggest.mp3,,Touch the biggest number,english instruction,no
+phrases/q-smallest.mp3,மிகச் சிறிய எண்ணைத் தொடுங்கள்,Touch the smallest number,instruction,yes
+en/phrases/q-smallest.mp3,,Touch the smallest number,english instruction,no
+phrases/q-add.mp3,எல்லாம் சேர்த்து எத்தனை? எண்ணைத் தொடுங்கள்,How many altogether? Touch the number,instruction,yes
+en/phrases/q-add.mp3,,How many altogether? Touch the number,english instruction,no
+phrases/q-take.mp3,மீதி எத்தனை? எண்ணைத் தொடுங்கள்,How many are left? Touch the number,instruction,yes
+en/phrases/q-take.mp3,,How many are left? Touch the number,english instruction,no
+phrases/q-number-word.mp3,இந்தச் சொல்லின் எண்ணைத் தொடுங்கள்,Touch the number for this word,instruction,yes
+en/phrases/q-number-word.mp3,,Touch the number for this word,english instruction,no
+phrases/count-tap.mp3,ஒவ்வொன்றையும் தொட்டு எண்ணுங்கள்,Touch each one and count,instruction,yes
 en/phrases/count-tap.mp3,,Touch each one and count,english instruction,no
-phrases/zero-nothing.mp3,ஒன்றுமே இல்லை!,Nothing at all!,phrase,no
+phrases/zero-nothing.mp3,ஒன்றுமே இல்லை!,Nothing at all!,phrase,yes
 en/phrases/zero-nothing.mp3,,Nothing at all!,english phrase,no
-numbers/count-0.mp3,பூச்சியம்,zero,counting,no
-numbers/count-1.mp3,ஒன்று,one,counting,no
-numbers/count-2.mp3,இரண்டு,two,counting,no
-numbers/count-3.mp3,மூன்று,three,counting,no
-numbers/count-4.mp3,நான்கு,four,counting,no
-numbers/count-5.mp3,ஐந்து,five,counting,no
-numbers/count-6.mp3,ஆறு,six,counting,no
-numbers/count-7.mp3,ஏழு,seven,counting,no
-numbers/count-8.mp3,எட்டு,eight,counting,no
-numbers/count-9.mp3,ஒன்பது,nine,counting,no
-numbers/count-10.mp3,பத்து,ten,counting,no
+numbers/count-0.mp3,பூச்சியம்,zero,counting,yes
+numbers/count-1.mp3,ஒன்று,one,counting,yes
+numbers/count-2.mp3,இரண்டு,two,counting,yes
+numbers/count-3.mp3,மூன்று,three,counting,yes
+numbers/count-4.mp3,நான்கு,four,counting,yes
+numbers/count-5.mp3,ஐந்து,five,counting,yes
+numbers/count-6.mp3,ஆறு,six,counting,yes
+numbers/count-7.mp3,ஏழு,seven,counting,yes
+numbers/count-8.mp3,எட்டு,eight,counting,yes
+numbers/count-9.mp3,ஒன்பது,nine,counting,yes
+numbers/count-10.mp3,பத்து,ten,counting,yes

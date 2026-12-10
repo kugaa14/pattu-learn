@@ -14,6 +14,8 @@ if (m.dataVersion !== S.DATA_VERSION) fail('dataVersion not set');
 if (m.progress.p1['tamil-a'].stars !== 2) fail('progress lost');
 if (m.profiles[0].name !== 'Kavi') fail('profile lost');
 if (!m.settings || m.settings.sound !== true) fail('settings not added');
+if (m.profiles[0].level !== 1) fail('level not added');
+if (S.migrate({ dataVersion: 2, profiles: [{ id: 'p1', level: 3 }], currentProfile: 'p1' }).profiles[0].level !== 3) fail('level lost');
 if (S.migrate(null).profiles.length !== 1) fail('blank state wrong');
 // --- children (profiles)
 ctx.CONFIG = { maxProfiles: 4 };
@@ -36,7 +38,8 @@ S.removeProfile('p2');
 if (S.state.progress.p2 || S.state.profiles.some((p) => p.id === 'p2')) fail('removeProfile left data behind');
 if (S.state.currentProfile !== 'p1') fail('removing the current child should switch to the first');
 if (S.addProfile('New', 'monkey').id !== 'p2') fail('free id not reused');
-S.updateProfile('p2', { name: 'Nila', avatar: 'chick' });
+S.updateProfile('p2', { name: 'Nila', avatar: 'chick', level: 2 });
+S.useProfile('p2'); if (S.level() !== 2) fail('level not saved'); S.useProfile('p1');
 if (S.state.profiles.find((p) => p.id === 'p2').avatar !== 'chick') fail('updateProfile');
 while (S.state.profiles.length > 1) S.removeProfile(S.state.profiles[0].id);
 if (S.removeProfile(S.state.profiles[0].id) !== false) fail('the last child must not be removable');

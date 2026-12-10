@@ -1,8 +1,8 @@
 # Pattu Learn
 
 An offline learning app for children aged 3–8: Tamil letters, English letters and numbers.
-Children trace each letter with a finger, then meet a picture word that starts with it (Learn), and play
-picture games with all the words (Play).
+Children trace each letter with a finger, then meet a picture word that starts with it (Learn),
+practise 70 skills in three levels (Practice), and play picture games with all the words (Play).
 No internet, no accounts, no ads, no data collected.
 
 ## Try it on your computer
@@ -32,7 +32,7 @@ Netlify works too: `netlify.toml` tells it to publish the `www` folder (its only
 
 ### Install it like an app (PWA), works offline
 Open the online version in **Chrome on Android**, wait a few seconds, then menu ⋮ → **Install app** (or "Add to
-Home screen"). On the first visit the app saves all its files (about 1 MB), so it then works with no internet.
+Home screen"). On the first visit the app saves all its files (about 8 MB), so it then works with no internet.
 iPhone: Safari → Share → Add to Home Screen.
 - `www/sw.js` (the service worker) is made by `npm run sw` from the files in `www/`; `npm test` fails if it is out
   of date, and GitHub/Netlify re-make it when publishing. A new version reaches phones on their next online visit.

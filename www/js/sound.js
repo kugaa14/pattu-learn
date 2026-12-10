@@ -57,6 +57,13 @@
     if (!heard && opts.show !== false && my === gen) U.toast(p.ta, p.en);
   }
 
+  // Can this be heard here (a recording, or Chrome's voice for its language)? Practice shows the question if not.
+  function canSay(p) {
+    if (!soundOn() || !p) return false;
+    if (p.audio && !missing.has(p.audio) && window.RECORDED && window.RECORDED.includes(p.audio)) return true;
+    return !U.isNative() && !!voiceFor(p.lang || 'ta');
+  }
+
   // Play a list of things one after another, e.g. letter then word.
   async function sayAll(list, opts) {
     const my = gen;
@@ -102,5 +109,5 @@
   // Chrome loads its voice list late; ask early.
   if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
 
-  window.Sound = { say, sayAll, stop, playClip, fx, unlock: ac };
+  window.Sound = { say, sayAll, canSay, stop, playClip, fx, unlock: ac };
 })();

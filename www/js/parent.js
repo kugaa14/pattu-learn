@@ -50,7 +50,7 @@
     });
   }
 
-  // ---------- add or change a child: first name (optional) and an animal picture
+  // ---------- add or change a child: first name (optional), level and an animal picture
   function editChild(profile) {
     return new Promise((resolve) => {
       let avatar = profile ? profile.avatar : Object.keys(CONFIG.AVATARS)[Store.state.profiles.length % 8];
@@ -59,9 +59,14 @@
         'aria-label': k,
         onclick: (e) => { avatar = k; pics.forEach((b) => b.classList.toggle('on', b === e.currentTarget)); },
       }, CONFIG.AVATARS[k]));
-      const close = (ok) => { box.remove(); resolve(ok ? { name: input.value, avatar } : null); };
+      let level = (profile && profile.level) || 1;
+      const levels = LEVELS.map((L) => el('button.level-pick' + (L.level === level ? '.on' : ''), {
+        onclick: (e) => { level = L.level; levels.forEach((b) => b.classList.toggle('on', b === e.currentTarget)); },
+      }, el('span.level-icon', null, L.icon), bi(L.ta, L.en), el('span.level-ages', null, ph('ages', { n: L.ages }))));
+      const close = (ok) => { box.remove(); resolve(ok ? { name: input.value, avatar, level } : null); };
       const box = el('div.modal', null, el('div.modal-card', null,
         el('label.field', null, ph('childName'), input),
+        el('div.field', null, ph('level'), el('div.level-picks', null, levels)),
         el('div.field', null, ph('choosePic'), el('div.avatar-grid', null, pics)),
         el('div.modal-buttons', null,
           el('button.btn-big.secondary', { onclick: () => close(false) }, ph('cancel')),
@@ -85,6 +90,17 @@
     info.replaceChildren(ph('waFallback', { number: '+' + num }));
   }
 
+  // ---------- how a child is doing in Practice: stars per section and level
+  function progressTable(p) {
+    const rows = App.sections.filter((s) => SKILLS[s.id]).map((s) => el('tr', null, el('th', null, bi(s.title.ta, s.title.en)),
+      LEVELS.map((L) => {
+        const sc = Practice.score(s, L.level, p.id);
+        return el('td', null, '★ ' + sc.got + '/' + sc.max, el('i', { style: { width: 100 * sc.got / sc.max + '%', background: s.color } }));
+      })));
+    return el('table.progress', null, el('tr', null, el('th', null, ph('practice')),
+      LEVELS.map((L) => el('th' + (L.level === (p.level || 1) ? '.on' : ''), null, L.icon + ' ' + L.ages))), rows);
+  }
+
   // ---------- the parent area screen
   function screen(root, onClose) {
     const draw = () => {
@@ -103,11 +119,12 @@
           s.profiles.length > 1 ? el('button.small-btn.warn', { onclick: async () => {
             const name = nameOf(p, i);
             if (await ask(ph('confirmRemove', { name }), 'removeChild')) { Store.removeProfile(p.id); draw(); }
-          } }, ph('removeChild')) : null)));
+          } }, ph('removeChild')) : null),
+        progressTable(p)));
       const canAdd = s.profiles.length < Store.maxProfiles();
       const add = canAdd
         ? el('button.btn-big.add-child', { onclick: async () => {
-          const r = await editChild(null); if (r) { Store.addProfile(r.name, r.avatar); draw(); }
+          const r = await editChild(null); if (r) { Store.addProfile(r.name, r.avatar, r.level); draw(); }
         } }, '+ ', ph('newChild'))
         : el('p.note', null, ph('maxChildren', { n: Store.maxProfiles() }));
 

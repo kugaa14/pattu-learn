@@ -66,10 +66,11 @@
     this.top = U.el('div.lesson-top');
     this.dots = U.el('div.dots', { 'aria-hidden': 'true' });
     this.top.append(
-      U.el('button.btn-icon.btn-home', { 'aria-label': 'Letters', onclick: () => this.exit() }, '⌂'),
-      U.el('button.btn-icon.btn-back', { 'aria-label': 'Back', onclick: () => this.back() }, '‹'),
-      this.dots,
+      U.backButton(() => this.exit()),   // to the letters
       U.el('div.lesson-letter', null, item.letter),
+      this.prev = U.el('button.btn-icon.btn-back', { 'aria-label': 'Previous step', onclick: () => this.back() }, '‹'),
+      this.dots,
+      this.skip = U.el('button.btn-icon.btn-back', { 'aria-label': 'Skip', onclick: () => this.go(this.index + 1) }, '›'),
     );
     this.screen = U.el('div.screen');
     host.append(this.top, this.screen);
@@ -89,6 +90,8 @@
   Player.prototype.go = function (i) {
     this.stopCurrent();
     this.index = i;
+    this.prev.style.visibility = i > 0 ? '' : 'hidden';
+    this.skip.style.visibility = i < this.steps.length ? '' : 'hidden';
     this.drawDots();
     this.screen.replaceChildren();
     if (i >= this.steps.length) return this.finish();
@@ -125,7 +128,8 @@
     }
   };
   Player.prototype.finish = function () {
-    Store.markDone(this.item.id);
+    // a lesson counts as done only when every step was done (› skips a step)
+    if (this.steps.every((s, i) => this.results[i])) Store.markDone(this.item.id);
     const prog = Store.peek(this.item.id);
     const wrap = U.el('div.finish');
     celebrate(wrap, prog.stars || 0);

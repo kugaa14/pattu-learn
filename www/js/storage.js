@@ -5,23 +5,26 @@
 (function () {
   'use strict';
   const KEY = 'pattu-learn-state';
-  const DATA_VERSION = 1;
+  const DATA_VERSION = 2;   // 2: every child has a level (1, 2 or 3)
 
   function blankState() {
     return {
       dataVersion: DATA_VERSION,
-      profiles: [{ id: 'p1', name: '', avatar: 'elephant' }],
+      profiles: [{ id: 'p1', name: '', avatar: 'elephant', level: 1 }],
       currentProfile: 'p1',
       settings: { sound: true, difficulty: null, pictures: 'painted' },   // pictures: 'painted' | 'drawn'   // null = CONFIG.tracing.defaultDifficulty
       progress: {},   // progress[profileId][itemId] = { done, stars, wordStars, attempts }
+                      // itemId: 'tamil-a' (a letter) or 'skill-tamil-read' (a Practice skill)
     };
   }
+
+  const cleanLevel = (n) => ([1, 2, 3].includes(Number(n)) ? Number(n) : 1);
 
   // Bring saved data from any older version up to DATA_VERSION.
   function migrate(s) {
     if (!s || typeof s !== 'object') return blankState();
     if (!s.dataVersion) s.dataVersion = 1;   // first version: nothing to change
-    // Example for later:  if (s.dataVersion === 1) { ...convert...; s.dataVersion = 2; }
+    if (s.dataVersion === 1) { (s.profiles || []).forEach((p) => { p.level = cleanLevel(p.level); }); s.dataVersion = 2; }
     const base = blankState();
     for (const k in base) if (s[k] == null) s[k] = base[k];
     s.settings = Object.assign(base.settings, s.settings);
@@ -68,6 +71,8 @@
     },
     profile() { return state.profiles.find((p) => p.id === state.currentProfile) || state.profiles[0]; },
 
+    level() { return cleanLevel(this.profile().level); },   // where this child starts in Practice; size of the Play games
+
     // Progress of the current child for one item ('tamil-a').
     item(itemId) {
       const pid = state.currentProfile;
@@ -91,11 +96,11 @@
     useProfile(id) {
       if (state.profiles.some((p) => p.id === id)) { state.currentProfile = id; this.save(); }
     },
-    addProfile(name, avatar) {
+    addProfile(name, avatar, level) {
       if (state.profiles.length >= this.maxProfiles()) return null;
       let n = 1;
       while (state.profiles.some((p) => p.id === 'p' + n)) n++;
-      const p = { id: 'p' + n, name: cleanName(name), avatar: avatar || 'elephant' };
+      const p = { id: 'p' + n, name: cleanName(name), avatar: avatar || 'elephant', level: cleanLevel(level) };
       state.profiles.push(p);
       this.save();
       return p;
@@ -105,6 +110,7 @@
       if (!p) return;
       if (changes.name != null) p.name = cleanName(changes.name);
       if (changes.avatar) p.avatar = changes.avatar;
+      if (changes.level) p.level = cleanLevel(changes.level);
       this.save();
     },
     // The parent chose to remove this child: their progress goes too. The last child cannot be removed.

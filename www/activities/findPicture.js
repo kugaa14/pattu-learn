@@ -30,7 +30,7 @@ registerActivity('findPicture', (function () {
         const opts = U.shuffle([item].concat(wrongChoices(item, nChoices - 1)));
         let locked = false;
         grid.replaceChildren(...opts.map((o) => {
-          const b = U.el('button.choice', { 'aria-label': o.word }, U.picture(o.picture, o.word, o.color));
+          const b = U.el('button.choice', { 'aria-label': o.word }, U.pictureAndWord(o.picture, o.word, o.color, U.levelNow().words));
           b.addEventListener('click', () => {
             if (locked) return;
             if (o === item) {

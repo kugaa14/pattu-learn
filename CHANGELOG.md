@@ -2,6 +2,22 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.7.0 (versionCode 20) - 2026-12-10
+Levels, Practice, and a Tamil voice.
+- **Levels:** every child has a level: 🌱 Seed (3–4), 🌿 Plant (5–6), 🌳 Tree (7–8). Set it in the parent area.
+- **Practice** (third button on the home screen): 70 skills in Tamil, English and numbers, by level. Questions get
+  a little harder after 3 right answers and easier after a mistake. Up to 3 stars per skill; progress per child
+  in the parent area.
+- **Starts with / inside are separate** in Tamil: two games and two skills, each with its own instruction and a
+  picture of where the letter is (first box, or middle box). New skill: is the letter first, in the middle or last?
+- Levels 1 and 2 show the word under every picture. After a right picture, the game says when there is another one.
+- ‹ and › in games and questions: go back, or go on without finishing. › in lessons too.
+- **Tamil voice:** 204 recordings (letters, words, numbers, instructions, riddles), made with ElevenLabs.
+  `listen.html` plays them all, to check the pronunciation. `tools/cut-voice.py` cuts one long recording into files.
+- Clear buttons at the top: ← goes one screen back, 🏠 (right) goes to the first screen.
+- Long words on cards (கண்டுபிடியுங்கள்) get smaller until they fit.
+- Games and questions measure the screen, so everything fits and the pictures are as big as possible.
+
 ## 0.6.2 (versionCode 19) - 2026-12-10
 - Painted pictures for every word (70), with a transparent background. The simple drawn pictures stay: parent area,
   Pictures: Simple. Number 6 counts lotus flowers.
