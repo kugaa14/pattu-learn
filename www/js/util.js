@@ -56,7 +56,12 @@
   }
 
   // Split text into letters as a reader sees them (Tamil consonant + vowel sign = one letter).
+  const splitBefore = new Map();   // splitting is slow on cheap phones, and games split the same words many times
   function graphemes(text) {
+    if (!splitBefore.has(text)) splitBefore.set(text, splitLetters(text));
+    return splitBefore.get(text).slice();
+  }
+  function splitLetters(text) {
     if (window.Intl && Intl.Segmenter) {
       return Array.from(new Intl.Segmenter('ta', { granularity: 'grapheme' }).segment(text), (s) => s.segment);
     }

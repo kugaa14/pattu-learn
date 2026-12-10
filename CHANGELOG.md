@@ -2,6 +2,11 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.8.0 (versionCode 22) - 2026-12-11
+- 55 more words for the 18 Tamil consonants (2-4 each), with Tamil recordings. 6 have a picture already (பட்டம், நட்சத்திரம்,
+  பசு, நாய், வாழைப்பழம், மீன்); the other 49 come into the games when their picture is added (`picture-prompts.md`).
+- Pictures that could be mixed up (ripe and green mango, boat and ship...) are no longer shown together in the games either.
+
 ## 0.7.1 (versionCode 21) - 2026-12-11
 - Games and questions no longer rush on: the word and the praise are said to the end, then there are 2 quiet seconds
   to look at the right answer (`config.js` → `games.pauseSeconds`). › goes on at once.

@@ -255,5 +255,5 @@
     return q;
   }
 
-  window.Questions = { make: MAKE_ONE, kinds: Object.keys(MAKE) };
+  window.Questions = { mixUp: (a, b) => mixUp(U.picName(a.picture), U.picName(b.picture)), make: MAKE_ONE, kinds: Object.keys(MAKE) };
 })();

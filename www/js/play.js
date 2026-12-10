@@ -186,7 +186,7 @@
       const w = pick(fresh); used.add(w);
       const others = U.shuffle(pool.filter((o) => o.picture !== w.picture && o.word !== w.word));
       const opts = [w];
-      for (const o of others) { if (!opts.some((x) => x.picture === o.picture)) opts.push(o); if (opts.length === size.find) break; }
+      for (const o of others) { if (!opts.some((x) => Questions.mixUp(x, o))) opts.push(o); if (opts.length === size.find) break; }
       return { w, opts };
     }
     function playFind({ w, opts }) {

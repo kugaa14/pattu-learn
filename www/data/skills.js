@@ -117,16 +117,16 @@ window.SKILL_DATA = {
   // letters that sound alike: never shown together in "hear"
   soundAlike: ['அ ஆ', 'இ ஈ', 'உ ஊ', 'எ ஏ', 'ஒ ஓ ஔ', 'ங ஞ ந ன ண ம', 'ல ள ழ', 'ர ற', 'ட த', 'B C D E G P T V Z', 'M N', 'A H J K', 'I Y', 'Q U W', 'F S X'],
   // pictures a child could mix up: never shown together as answers
-  mixUps: ['hand five_people', 'food rice', 'river sea spring field painting', 'avvai mother five_people', 'body head five_people mother',
-    'light sun', 'tree leaf field swing painting', 'fruit lemon', 'bird peacock swan', 'hen nest egg', 'van tuktuk', 'fly ant'],
+  mixUps: ['hand five_people', 'food rice', 'river sea spring field painting water', 'boat ship sea', 'avvai mother five_people', 'body head five_people mother',
+    'light sun moon star sky', 'tree leaf field swing painting', 'fruit lemon banana mango green_mango tomato', 'turmeric ginger', 'bird peacock swan rooster wing hen', 'lotus hibiscus petal', 'hen nest egg', 'van tuktuk', 'fly ant butterfly', 'hand finger nail body', 'pot_full clay_pot bowl plate', 'food kool bowl rice plate', 'wheel cart temple_car', 'head eye tooth', 'kite pinwheel', 'tree mountain'],
   // pictures with a clear outline (shadows)
   shadows: 'lion squirrel camel peacock swan tortoise ant ladder boat tree hand yazh wheel heart plough mother pot_full ' +
     'cow fish hen banana kite umbrella star rabbit watch icecream tuktuk lotus',
   // groups for sorting. Only clear ones: a bird is not asked as an animal, a hen is not shown among food
   groups: {
-    animals: { ask: 'qAllAnimals', pictures: 'lion squirrel goat tortoise mouse camel cow dog rabbit zebra' },
-    food:    { ask: 'qAllFood',    pictures: 'rice sweet lemon food fruit apple banana egg icecream jackfruit mango orange' },
-    things:  { ask: null,          pictures: 'needle ladder drum yazh wheel ball money boat plough kite umbrella watch xylophone yoyo van tuktuk' },
+    animals: { ask: 'qAllAnimals', pictures: 'lion squirrel goat tortoise mouse camel cow dog rabbit zebra bear monkey fox deer' },
+    food:    { ask: 'qAllFood',    pictures: 'rice sweet lemon food fruit apple banana egg icecream jackfruit mango orange tomato' },
+    things:  { ask: null,          pictures: 'needle ladder drum yazh wheel ball money boat plough kite umbrella watch xylophone yoyo van tuktuk ship bed spoon bell shirt door' },
   },
   countPictures: 'mango fish star egg banana apple leaf kite',
   // "Who am I?" The answer is a picture name. Sounds: www/audio/<section>/riddle-<picture>.mp3
