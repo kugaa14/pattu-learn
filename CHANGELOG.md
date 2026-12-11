@@ -2,6 +2,9 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.8.1 (versionCode 23) - 2026-12-11
+- 47 painted pictures for the new consonant words: they are now in the games. Still to paint: கள்ளி, பாடசாலை.
+
 ## 0.8.0 (versionCode 22) - 2026-12-11
 - 55 more words for the 18 Tamil consonants (2-4 each), with Tamil recordings. 6 have a picture already (பட்டம், நட்சத்திரம்,
   பசு, நாய், வாழைப்பழம், மீன்); the other 49 come into the games when their picture is added (`picture-prompts.md`).

@@ -244,5 +244,5 @@ Bump `versionCode`/`versionName` and `CONFIG.VERSION`/`package.json` version for
    0.5.1: English font Lexend)
 5b. Learn / Play paths, Tamil consonants, more words, painted pictures (ChatGPT prompt sheet). **Done (0.6.0)**
 5c. Levels, Practice (70 skills), Tamil voice. **Done (0.7.0)**
-5d. 55 more consonant words + voice (0.8.0). **Waiting for 49 pictures.** யானை is kept for a later யா lesson (not ய).
+5d. 55 more consonant words + voice (0.8.0). Pictures added in 0.8.1 except cactus, school. யானை is kept for a later யா lesson (not ய).
 6. Android: Capacitor, icon, splash, offline test, signed .aab.
