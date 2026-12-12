@@ -16,6 +16,7 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
   each time the app starts: channels take turns, so one channel's videos do not all come together.
 - Parent area in tabs (Children · Screen time · Videos · Settings · About) with today at a glance on top.
 - WhatsApp number set: +94 74 391 1193.
+- Time limits: each shows its value; tapping it opens a dialog with − / slider / + (5-minute steps), Set, Update, Turn off.
 - Instagram reels were left out on purpose (Instagram is for ages 13+; a risk for Google Play's Families rules).
 
 ## 0.8.1 (versionCode 23) - 2026-12-11

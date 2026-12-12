@@ -160,21 +160,41 @@
   }
 
   // ---------- the parent panel (inside the parent area, which is already behind the 3-second lock)
-  function pickMinutes(current) {
+  // The minutes dialog (a slider with − and +): resolves the minutes, 0 = turned off, null = cancelled.
+  const HINTS = { daily: 'stHintDaily', videoDaily: 'stHintVideo', session: 'stHintSession' };
+  const TITLES = { daily: 'stDaily', videoDaily: 'stVideoDaily', session: 'stSession' };
+  function pickMinutes(key, current) {
     return new Promise((resolve) => {
-      let n = current || 30;
-      const step = testMode() ? 1 : 5;
-      const out = el('span.st-pick-n', null, String(n));
-      const change = (d) => { n = Math.min(300, Math.max(1, n + d)); out.textContent = String(n); };
+      const step = testMode() ? 1 : 5, min = step, max = Math.max(180, current || 0);
+      let n = current || (key === 'session' ? 20 : 30);
+      const num = el('span.st-dial-n', null, String(n));
+      const slider = el('input.st-slider', { type: 'range', min, max, step, value: n, 'aria-label': 'minutes',
+        oninput: (e) => show(Number(e.target.value)) });
+      const show = (v) => {
+        n = Math.min(max, Math.max(min, v));
+        num.textContent = String(n); slider.value = n;
+        slider.style.setProperty('--fill', ((n - min) / (max - min)) * 100 + '%');
+      };
       const close = (v) => { box.remove(); resolve(v); };
-      const box = el('div.modal', null, el('div.modal-card', null,
-        el('p.modal-text', null, ph('stSetMinutes')),
-        el('div.st-pick', null, el('button.btn-big', { onclick: () => change(-step), 'aria-label': 'less' }, '−'), out,
-          el('button.btn-big', { onclick: () => change(step), 'aria-label': 'more' }, '+')),
-        el('div.modal-buttons', null,
-          el('button.btn-big.secondary', { onclick: () => close(null) }, ph('cancel')),
-          el('button.btn-big', { onclick: () => close(n) }, ph('ok')))));
+      const box = el('div.modal.st-dialog', { role: 'dialog', 'aria-modal': 'true' }, el('div.modal-card', null,
+        el('div.st-dial-head', null,
+          el('span.st-dial-icon', null, key === 'session' ? '🙆' : '⏱️'),
+          el('div', null,
+            el('h2', null, ph(TITLES[key])),
+            el('span.st-dial-state' + (current ? '.on' : ''), null, ph(current ? 'stTimerOn' : 'stTimerOff')))),
+        el('p.note', null, ph(HINTS[key])),
+        el('div.st-dial', null,
+          el('button.st-round', { onclick: () => show(n - step), 'aria-label': 'less' }, '−'),
+          slider,
+          el('button.st-round', { onclick: () => show(n + step), 'aria-label': 'more' }, '+')),
+        el('div.st-dial-value', null, num, el('span.st-dial-unit', null, ph('stMinutesWord'))),
+        el('div.st-dial-buttons', null,
+          el('button.btn-big', { onclick: () => close(n) }, ph(current ? 'stUpdate' : 'stTurnOn')),
+          current ? el('button.btn-big.secondary', { onclick: () => close(0) }, ph('stTurnOff')) : null,
+          el('button.st-cancel', { onclick: () => close(null) }, ph('cancel')))));
+      box.addEventListener('click', (e) => { if (e.target === box) close(null); });
       document.body.appendChild(box);
+      show(n);
     });
   }
 
@@ -188,19 +208,13 @@
     const seg = (value, opts, apply) => el('div.seg.st-seg' + (opts.length === 2 ? '.wide' : ''), null, opts.map((o) => el('button' + (o.v === value ? '.on' : ''), {
       'aria-pressed': o.v === value ? 'true' : 'false', onclick: () => apply(o.v),
     }, o.label)));
-    const label = (v) => (v ? String(v) : ph('off'));
-    // a list of minutes + "other" (any number); test mode adds 1 and 2 minutes
-    const minutes = (key, list) => {
-      // Off first, then (test mode) 1 and 2, then the usual choices, then the parent's own number if it is another one
-      const values = [0].concat(testMode() ? [1, 2] : [], list.filter((v) => v));
-      if (!values.includes(st[key])) values.push(st[key]);
-      const opts = values.map((v) => ({ v, label: label(v) })).concat({ v: 'other', label: ph('stOther') });
-      return seg(st[key], opts, async (v) => {
-        if (v !== 'other') return set(key, v);
-        const n = await pickMinutes(st[key]);
-        if (n != null) set(key, n);
-      });
-    };
+    // a limit = one row showing its value; tapping it opens the slider dialog
+    const minutes = (key) => el('button.st-value' + (st[key] ? '.on' : ''), { onclick: async () => {
+      const n = await pickMinutes(key, st[key]);
+      if (n != null) set(key, n);
+    } },
+      st[key] ? el('span.st-value-n', null, st[key] + ' ' + U.phrase('stMin').ta) : el('span.st-value-off', null, ph('off')),
+      el('span.st-value-edit', null, ph('edit'), ' ›'));
     const row = (title, ...kids) => el('div.setting', null, el('h3', null, ph(title)), ...kids);
 
     const d = C.today(s, now);
@@ -237,10 +251,10 @@
       } }, ph('stReset')));
     const limits = () => el('section.panel.st-panel', null,
       el('h2', null, '⏱️ ', ph('stLimits')),
-      row('stDaily', minutes('daily', cfg().dailyChoices)),
+      row('stDaily', minutes('daily')),
       row('stApplyTo', seg(st.applyTo, [{ v: 'all', label: ph('stWholeApp') }, { v: 'videos', label: ph('stVideosOnly') }], (v) => set('applyTo', v))),
-      row('stSession', minutes('session', cfg().sessionChoices)),
-      row('stBreakLen', seg(st.breakMins, (testMode() ? [1] : []).concat(cfg().breakChoices).map((v) => ({ v, label: String(v) })), (v) => set('breakMins', v))),
+      row('stSession', minutes('session')),
+      row('stBreakLen', seg(st.breakMins, [...new Set((testMode() ? [1] : []).concat(cfg().breakChoices, st.breakMins))].sort((x, y) => x - y).map((v) => ({ v, label: String(v) })), (v) => set('breakMins', v))),
       row('stHours',
         seg(!!st.hours, [{ v: false, label: ph('off') }, { v: true, label: ph('on') }], (v) => set('hours', v ? hours : null)),
         st.hours ? el('div.st-hours', null, time('from'), el('span', null, '–'), time('to')) : null));
@@ -248,7 +262,7 @@
       el('h2', null, '📺 ', ph('stVideos')),
       row('stYouTube', seg(st.youtube !== false, [{ v: true, label: ph('on') }, { v: false, label: ph('off') }], (v) => set('youtube', v))),
       row('stAges', el('div.st-hours', null, age('ageMin'), el('span', null, '–'), age('ageMax'))),
-      row('stVideoDaily', minutes('videoDaily', cfg().dailyChoices))) : null;
+      row('stVideoDaily', minutes('videoDaily'))) : null;
     if (part === 'usage') return usage();
     if (part === 'limits') return limits();
     if (part === 'videos') return videos();

@@ -53,3 +53,42 @@
 .st-pick .btn-big { font-size: 34px; min-width: 72px; }
 .st-pick-n { font-size: 44px; font-weight: 800; min-width: 3ch; text-align: center; font-family: "Lexend", var(--ui); }
 .st-test { color: #B3261E; font-weight: 700; }
+
+/* a limit's row: its value and "Change", opens the slider dialog */
+.st-value { width: 100%; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #fff; border-radius: 18px; padding: 8px 16px; box-shadow: 0 3px 0 rgba(0,0,0,0.08); text-align: left; }
+.st-value-n { font-size: 26px; font-weight: 800; }
+.st-value-off { font-size: 20px; opacity: 0.7; }
+.st-value-off .bi { align-items: flex-start; }
+.st-value-edit { font-size: 16px; color: #2E86DE; display: flex; align-items: center; gap: 4px; }
+.st-value-edit .bi { align-items: flex-end; }
+.st-value.on { box-shadow: inset 6px 0 0 #2E86DE, 0 3px 0 rgba(0,0,0,0.08); }
+
+/* the slider dialog */
+.st-dialog .modal-card { background: #fff; display: flex; flex-direction: column; gap: 14px; width: min(460px, 100%); }
+.st-dial-head { display: flex; align-items: center; gap: 12px; }
+.st-dial-head h2 { margin: 0; font-size: 19px; line-height: 1.2; }
+.st-dial-icon { font-size: 40px; }
+.st-dial-state { display: inline-block; margin-top: 4px; font-size: 14px; padding: 2px 10px; border-radius: 12px; background: #EEF0F6; }
+.st-dial-state.on { background: #DDF3E4; color: #1C6B3A; }
+.st-dial-state .bi { flex-direction: row; gap: 6px; align-items: baseline; }
+.st-dialog .note { margin: 0; font-size: 16px; opacity: 0.8; }
+.st-dial { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 10px; }
+.st-round { width: 56px; height: 56px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); font-size: 30px; font-weight: 800;
+  line-height: 1; display: grid; place-items: center; padding: 0; }
+.st-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 56px; background: none; margin: 0; --fill: 0%; }
+.st-slider::-webkit-slider-runnable-track { height: 10px; border-radius: 5px;
+  background: linear-gradient(to right, #2E86DE var(--fill), #E3E6EF var(--fill)); }
+.st-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ink);
+  border: 4px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.3); margin-top: -12px; }
+.st-slider::-moz-range-track { height: 10px; border-radius: 5px; background: #E3E6EF; }
+.st-slider::-moz-range-progress { height: 10px; border-radius: 5px; background: #2E86DE; }
+.st-slider::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); border: 4px solid #fff; }
+.st-dial-value { display: flex; align-items: baseline; justify-content: center; gap: 10px; }
+.st-dial-n { font-size: 56px; font-weight: 800; line-height: 1; color: var(--ink); }
+.st-dial-unit { font-size: 18px; }
+.st-dial-unit .bi { align-items: flex-start; }
+.st-dial-buttons { display: flex; flex-direction: column; gap: 10px; }
+.st-dial-buttons .btn-big { width: 100%; font-size: 22px; min-height: 60px; }
+.st-cancel { min-height: 56px; background: none; font-size: 18px; text-decoration: underline; }
+.st-cancel .bi { align-items: center; }
