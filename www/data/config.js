@@ -7,7 +7,7 @@ window.CONFIG = {
   VERSION: '0.9.0',
 
   // Your WhatsApp number in international format, digits only (94 = Sri Lanka).
-  WHATSAPP_NUMBER: '94XXXXXXXXX',
+  WHATSAPP_NUMBER: '94743911193',
   // The ready-made message the parent sends (they can change it in WhatsApp before sending).
   WHATSAPP_MESSAGE: 'வணக்கம்! Pattu Learn பெற்றோர் பட்டியலில் என்னைச் சேர்க்கவும். பெயர்: ___\n' +
                     "Hello! Please add me to the Pattu Learn parents' list. Name: ___",

@@ -14,6 +14,8 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
 - Videos: Shorts from Lucas & Friends, English Jar, English Funs and Viji for Littles (`/shorts` links take only Shorts).
 - Top tiles renamed "Tamil letters" / "English letters" (the second row is the spoken language). Videos are mixed
   each time the app starts: channels take turns, so one channel's videos do not all come together.
+- Parent area in tabs (Children · Screen time · Videos · Settings · About) with today at a glance on top.
+- WhatsApp number set: +94 74 391 1193.
 - Instagram reels were left out on purpose (Instagram is for ages 13+; a risk for Google Play's Families rules).
 
 ## 0.8.1 (versionCode 23) - 2026-12-11

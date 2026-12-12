@@ -105,6 +105,8 @@ and add a case to `tests/storage-migrate.js`. Never delete old progress.
   `Store.addProfile / updateProfile / removeProfile / resetProgress / useProfile / setSetting`. The last child
   cannot be removed. Removing a child deletes their progress (the parent's choice, after a confirm box).
 - Start-up: more than one child → `#/who` ("Who's playing?"); otherwise straight to home.
+- Parent area: tabs (children, time, videos, settings, about; `tab` in parent.js), a glance row from `ScreenTime.summary()`;
+  screen-time controls come from `ScreenTime.panel(draw, 'usage'|'limits'|'videos')`.
 - Parent area `#/parent` opens only through `Parent.lockButton` (hold `parentHoldSeconds`); `gateOpen` in app.js
   is cleared on any other route, so a reload or the back button never reopens it without the hold.
 - WhatsApp: `https://wa.me/<WHATSAPP_NUMBER>?text=<WHATSAPP_MESSAGE>` with `window.open(url, '_system')` in the

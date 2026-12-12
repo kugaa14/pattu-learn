@@ -102,6 +102,7 @@
   }
 
   // ---------- the parent area screen
+  let tab = 'children';   // the open tab, kept while the app runs
   function screen(root, onClose) {
     const draw = () => {
       const s = Store.state;
@@ -133,13 +134,47 @@
         onclick: () => { apply(o.v); draw(); },
       }, ph(o.id))));
       const info = el('p.note.wa-info');
+      const st = window.ScreenTime && ScreenTime.on() ? ScreenTime : null;
+      const videosOn = !!(st && CONFIG.videos && CONFIG.videos.on);
 
-      root.replaceChildren(el('div.parent', null,
-        el('div.parent-top', null,
-          el('h1', null, ph('parentArea')),
-          el('button.btn-big.secondary.close', { onclick: onClose }, ph('close'))),
-        el('section.panel', null, el('h2', null, ph('children')), el('div.child-list', null, kids), add),
-        el('section.panel', null,
+      // the tabs: one topic per page instead of one long list
+      const tabs = [
+        { id: 'children', icon: '👧', label: 'children' },
+        st ? { id: 'time', icon: '⏳', label: 'pTabTime' } : null,
+        videosOn ? { id: 'videos', icon: '📺', label: 'pTabVideos' } : null,
+        { id: 'settings', icon: '⚙️', label: 'pSettings' },
+        { id: 'about', icon: 'ℹ️', label: 'pAbout' },
+      ].filter(Boolean);
+      if (!tabs.some((t) => t.id === tab)) tab = 'children';
+
+      // the top line: today at a glance
+      const sum = st && ScreenTime.summary();
+      const leftText = !sum ? null : sum.state === 'bedtime' || sum.state === 'break' || sum.state === 'limit' ? '0'
+        : sum.left == null ? null : String(sum.left);
+      const glance = sum ? el('div.p-glance', null,
+        el('button.p-stat', { onclick: () => { tab = 'time'; draw(); } },
+          el('span.p-stat-num', null, String(sum.videos + sum.other), el('small', null, ' ', U.phrase('stMin').ta)),
+          el('span.p-stat-label', null, ph('stToday')),
+          el('span.p-stat-sub', null, '📺 ' + sum.videos + ' · ✏️ ' + sum.other)),
+        el('button.p-stat' + (leftText === '0' ? '.done' : ''), { onclick: () => { tab = 'time'; draw(); } },
+          leftText == null ? el('span.p-stat-num.small', null, ph('stNoLimit'))
+            : el('span.p-stat-num', null, leftText, el('small', null, ' ', U.phrase('stMin').ta)),
+          el('span.p-stat-label', null, ph('stLeftToday'))),
+        el('button.p-stat', { onclick: () => { tab = 'children'; draw(); } },
+          el('span.p-stat-num.avatars', null, s.profiles.map((p) => avatarOf(p)).join('')),
+          el('span.p-stat-label', null, ph('children')))) : null;
+
+      const bar = el('nav.p-tabs', { role: 'tablist', style: { gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` } },
+        tabs.map((t) => el('button.p-tab' + (t.id === tab ? '.on' : ''), {
+          role: 'tab', 'aria-selected': t.id === tab ? 'true' : 'false',
+          onclick: () => { tab = t.id; draw(); root.scrollTo && root.scrollTo(0, 0); window.scrollTo(0, 0); },
+        }, el('span.p-tab-icon', null, t.icon), ph(t.label))));
+
+      const pages = {
+        children: () => [el('section.panel', null, el('h2', null, ph('children')), el('div.child-list', null, kids), add)],
+        time: () => [ScreenTime.panel(draw, 'usage'), ScreenTime.panel(draw, 'limits')],
+        videos: () => [ScreenTime.panel(draw, 'videos')],
+        settings: () => [el('section.panel', null,
           el('div.setting', null, el('h2', null, ph('sound')),
             seg('sound', s.settings.sound !== false, [{ v: true, id: 'on' }, { v: false, id: 'off' }], (v) => {
               Store.setSetting('sound', v); if (!v) Sound.stop();
@@ -148,17 +183,25 @@
             seg('difficulty', Store.difficulty(), [{ v: 'easy', id: 'easy' }, { v: 'normal', id: 'normal' }], (v) => Store.setSetting('difficulty', v))),
           // painted pictures (watercolour PNGs) or the simple drawn SVGs; the other style fills any gap
           el('div.setting', null, el('h2', null, ph('pictures')),
-            seg('pictures', s.settings.pictures || 'painted', [{ v: 'painted', id: 'painted' }, { v: 'drawn', id: 'drawn' }], (v) => Store.setSetting('pictures', v)))),
-        window.ScreenTime ? ScreenTime.panel(draw) : null,
-        el('section.panel', null,
-          el('button.btn-big.whatsapp', { onclick: () => openWhatsApp(info) }, el('span.wa-icon', null, '✆'), ph('contactUs')),
-          el('p.note', null, ph('waNote')),
-          info),
-        el('section.panel', null,
-          el('h2', null, ph('about')),
-          // holding this line for 3 seconds switches the hidden screen-time test mode (1-minute limits)
-          (window.ScreenTime ? ScreenTime.testHold : (n) => n)(el('p', null, CONFIG.APP_NAME + ' · ' + U.phrase('version').ta + ' / ' + U.phrase('version').en + ' ' + CONFIG.VERSION), draw),
-          el('p.note', null, ph('privacyShort')))));
+            seg('pictures', s.settings.pictures || 'painted', [{ v: 'painted', id: 'painted' }, { v: 'drawn', id: 'drawn' }], (v) => Store.setSetting('pictures', v))))],
+        about: () => [
+          el('section.panel', null,
+            el('button.btn-big.whatsapp', { onclick: () => openWhatsApp(info) }, el('span.wa-icon', null, '✆'), ph('contactUs')),
+            el('p.note', null, ph('waNote')),
+            info),
+          el('section.panel', null,
+            el('h2', null, ph('about')),
+            // holding this line for 3 seconds switches the hidden screen-time test mode (1-minute limits)
+            (st ? ScreenTime.testHold : (n) => n)(el('p', null, CONFIG.APP_NAME + ' · ' + U.phrase('version').ta + ' / ' + U.phrase('version').en + ' ' + CONFIG.VERSION), draw),
+            el('p.note', null, ph('privacyShort')))],
+      };
+
+      root.replaceChildren(el('div.parent', null,
+        el('div.parent-top', null,
+          el('h1', null, ph('parentArea')),
+          el('button.btn-big.secondary.close', { onclick: onClose }, ph('close'))),
+        glance, bar,
+        el('div.p-page', { role: 'tabpanel' }, pages[tab]())));
     };
     draw();
   }

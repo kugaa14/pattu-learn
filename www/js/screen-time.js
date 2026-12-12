@@ -178,12 +178,14 @@
     });
   }
 
-  function panel(redraw) {
+  // panel(redraw, part): the parent area's screen-time controls. part = 'usage' (today, 7 days, reset),
+  // 'limits' (daily, session, break, hours) or 'videos' (YouTube on/off, ages, video limit); none = all of them.
+  function panel(redraw, part) {
     if (!on()) return null;
     const st = s.settings, now = Date.now();
     const set = (k, v) => { st[k] = v; save(); redraw(); };
     const mins = (secs) => Math.round(secs / 60);
-    const seg = (value, opts, apply) => el('div.seg.st-seg', null, opts.map((o) => el('button' + (o.v === value ? '.on' : ''), {
+    const seg = (value, opts, apply) => el('div.seg.st-seg' + (opts.length === 2 ? '.wide' : ''), null, opts.map((o) => el('button' + (o.v === value ? '.on' : ''), {
       'aria-pressed': o.v === value ? 'true' : 'false', onclick: () => apply(o.v),
     }, o.label)));
     const label = (v) => (v ? String(v) : ph('off'));
@@ -223,26 +225,42 @@
     } }, [3, 4, 5, 6, 7, 8].map((n) => el('option', { value: n, selected: n === st[k] }, String(n))));
     const videosOn = !!(CONFIG.videos && CONFIG.videos.on);
 
-    return el('section.panel.st-panel', null,
-      el('h2', null, '⏳ ', ph('stScreenTime')),
+    const usage = () => el('section.panel.st-panel', null,
+      el('h2', null, '⏳ ', ph('stToday')),
       testMode() ? el('p.note.st-test', null, ph('stTest')) : null,
       el('div.st-today', null,
         el('span.st-chip.v', null, '📺 ', ph('stVideos'), el('b', null, String(mins(d.videos)))),
         el('span.st-chip.a', null, '✏️ ', ph('stActivities'), el('b', null, String(mins(d.other))))),
       el('h3', null, ph('stLast7')), chart,
+      el('button.btn-big.secondary.st-reset', { onclick: async () => {
+        if (await Parent.ask(ph('stConfirmReset'), 'yes')) { C.resetToday(s, Date.now()); warned = ''; save(); redraw(); }
+      } }, ph('stReset')));
+    const limits = () => el('section.panel.st-panel', null,
+      el('h2', null, '⏱️ ', ph('stLimits')),
       row('stDaily', minutes('daily', cfg().dailyChoices)),
       row('stApplyTo', seg(st.applyTo, [{ v: 'all', label: ph('stWholeApp') }, { v: 'videos', label: ph('stVideosOnly') }], (v) => set('applyTo', v))),
-      videosOn ? row('stVideoDaily', minutes('videoDaily', cfg().dailyChoices)) : null,
       row('stSession', minutes('session', cfg().sessionChoices)),
       row('stBreakLen', seg(st.breakMins, (testMode() ? [1] : []).concat(cfg().breakChoices).map((v) => ({ v, label: String(v) })), (v) => set('breakMins', v))),
       row('stHours',
         seg(!!st.hours, [{ v: false, label: ph('off') }, { v: true, label: ph('on') }], (v) => set('hours', v ? hours : null)),
-        st.hours ? el('div.st-hours', null, time('from'), el('span', null, '–'), time('to')) : null),
-      videosOn ? row('stYouTube', seg(st.youtube !== false, [{ v: true, label: ph('on') }, { v: false, label: ph('off') }], (v) => set('youtube', v))) : null,
-      videosOn ? row('stAges', el('div.st-hours', null, age('ageMin'), el('span', null, '–'), age('ageMax'))) : null,
-      el('button.btn-big.secondary.st-reset', { onclick: async () => {
-        if (await Parent.ask(ph('stConfirmReset'), 'yes')) { C.resetToday(s, Date.now()); warned = ''; save(); redraw(); }
-      } }, ph('stReset')));
+        st.hours ? el('div.st-hours', null, time('from'), el('span', null, '–'), time('to')) : null));
+    const videos = () => videosOn ? el('section.panel.st-panel', null,
+      el('h2', null, '📺 ', ph('stVideos')),
+      row('stYouTube', seg(st.youtube !== false, [{ v: true, label: ph('on') }, { v: false, label: ph('off') }], (v) => set('youtube', v))),
+      row('stAges', el('div.st-hours', null, age('ageMin'), el('span', null, '–'), age('ageMax'))),
+      row('stVideoDaily', minutes('videoDaily', cfg().dailyChoices))) : null;
+    if (part === 'usage') return usage();
+    if (part === 'limits') return limits();
+    if (part === 'videos') return videos();
+    return el('div.st-all', null, usage(), limits(), videos());
+  }
+
+  // for the parent area's top line: minutes used today and minutes left (null = no limit)
+  function summary() {
+    if (!on()) return null;
+    const now = Date.now(), d = C.today(s, now), c = C.check(s, now, true, 0);
+    return { videos: Math.round(d.videos / 60), other: Math.round(d.other / 60),
+      left: c.left == null ? null : Math.max(0, Math.round(c.left / 60)), state: c.state };
   }
 
   // Hidden test mode (for checking quickly): hold the version line in the parent area for 3 seconds.
@@ -258,5 +276,5 @@
   }
 
   // debug(): the live saved object, for checking in the browser console (tools/layout-check.js, manual tests)
-  window.ScreenTime = { start, on, panel, testHold, setWatching, videoEnded, mayContinue, settings: () => s.settings, tick, debug: () => s };
+  window.ScreenTime = { start, on, panel, summary, testHold, setWatching, videoEnded, mayContinue, settings: () => s.settings, tick, debug: () => s };
 })();

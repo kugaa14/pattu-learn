@@ -470,3 +470,38 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
   .lesson-top .dots { gap: 4px; min-width: 0; }
   .lesson-top .dot { width: 11px; height: 11px; }
 }
+
+/* ---------- parent area: today at a glance + tabs */
+.p-glance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.p-stat { background: #fff; border-radius: 20px; padding: 10px 8px; min-height: 96px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px; box-shadow: 0 4px 0 rgba(0,0,0,0.08); text-align: center; }
+.p-stat-num { font-size: 30px; font-weight: 800; line-height: 1.1; }
+.p-stat-num small { font-size: 15px; font-weight: 600; }
+.p-stat-num.small { font-size: 16px; line-height: 1.2; }
+.p-stat-num.small .bi .en { font-size: 12px; }
+.p-stat-num.avatars { font-size: 26px; letter-spacing: 2px; }
+.p-stat-label { font-size: 14px; }
+.p-stat-sub { font-size: 13px; opacity: 0.75; }
+.p-stat.done { background: #FFE1D9; }
+.p-stat .bi { align-items: center; }
+.p-tabs { position: sticky; top: 0; z-index: 5; display: grid; gap: 4px; padding: 5px; background: var(--ink); border-radius: 24px; }
+.p-tab { min-height: 64px; border-radius: 18px; background: none; color: #fff; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 0; padding: 4px 2px; font-size: 13px; min-width: 0; line-height: 1.15; text-align: center; }
+.p-tab .bi .ta { white-space: normal; }
+.p-tab .bi { align-items: center; }
+.p-tab .bi .en { font-size: 11px; opacity: 0.8; }
+.p-tab-icon { font-size: 22px; line-height: 1; }
+.p-tab.on { background: #fff; color: var(--ink); }
+.p-page { display: flex; flex-direction: column; gap: 14px; }
+@media (max-width: 400px) {
+  .p-tab { font-size: 11px; }
+  .parent-top h1 { font-size: 20px; }
+  .parent-top .close { font-size: 22px; min-height: 56px; padding: 6px 16px; }
+  .p-tab .bi .en { font-size: 10px; }
+  .p-stat-num { font-size: 24px; }
+}
+@media (min-width: 900px) { .parent { max-width: 860px; } }
+.parent .st-reset, .parent .add-child { font-size: 20px; min-height: 60px; align-self: center; }
+.p-page .panel h3 { margin: 0; font-size: 17px; }
+.p-page .st-panel .setting { border-top: 1px solid rgba(27,47,107,0.12); padding-top: 12px; }
+.p-page .st-panel .setting:first-of-type { border-top: 0; padding-top: 0; }
