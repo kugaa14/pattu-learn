@@ -9,3 +9,6 @@ Thumbs.db
 
 # painted pictures straight from ChatGPT (big PNGs); the app uses www/images/paint/*.webp
 pictures-png/
+
+# secrets for npm run videos (see .env.example)
+.env

@@ -149,13 +149,15 @@
           // painted pictures (watercolour PNGs) or the simple drawn SVGs; the other style fills any gap
           el('div.setting', null, el('h2', null, ph('pictures')),
             seg('pictures', s.settings.pictures || 'painted', [{ v: 'painted', id: 'painted' }, { v: 'drawn', id: 'drawn' }], (v) => Store.setSetting('pictures', v)))),
+        window.ScreenTime ? ScreenTime.panel(draw) : null,
         el('section.panel', null,
           el('button.btn-big.whatsapp', { onclick: () => openWhatsApp(info) }, el('span.wa-icon', null, '✆'), ph('contactUs')),
           el('p.note', null, ph('waNote')),
           info),
         el('section.panel', null,
           el('h2', null, ph('about')),
-          el('p', null, CONFIG.APP_NAME + ' · ' + U.phrase('version').ta + ' / ' + U.phrase('version').en + ' ' + CONFIG.VERSION),
+          // holding this line for 3 seconds switches the hidden screen-time test mode (1-minute limits)
+          (window.ScreenTime ? ScreenTime.testHold : (n) => n)(el('p', null, CONFIG.APP_NAME + ' · ' + U.phrase('version').ta + ' / ' + U.phrase('version').en + ' ' + CONFIG.VERSION), draw),
           el('p.note', null, ph('privacyShort')))));
     };
     draw();

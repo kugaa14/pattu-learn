@@ -1,0 +1,31 @@
+{
+  "help": "Videos for the Watch & Learn page. After a change: npm run videos, npm run sw, npm test. See README (Videos). Entries with \"sample\": true are examples with fake IDs and are skipped: copy one, put your link in \"url\", and delete \"sample\".",
+  "sources": [
+    {
+      "sample": true,
+      "type": "youtube-video",
+      "url": "https://www.youtube.com/watch?v=FAKEvideo01",
+      "subject": "tamil-letters", "language": "ta", "ageMin": 3, "ageMax": 6,
+      "title_ta": "உயிர் எழுத்துப் பாடல்"
+    },
+    {
+      "sample": true,
+      "type": "youtube-video",
+      "url": "https://youtube.com/shorts/FAKEshort01",
+      "subject": "numbers", "language": "both", "ageMin": 3, "ageMax": 8
+    },
+    {
+      "sample": true,
+      "type": "youtube-playlist",
+      "url": "https://www.youtube.com/playlist?list=PLFAKEplaylistDoNotUse",
+      "subject": "rhymes", "language": "ta", "ageMin": 3, "ageMax": 8,
+      "items": { "FAKEvideo02": { "subject": "colours" } }
+    },
+    {
+      "sample": true,
+      "type": "youtube-channel",
+      "url": "https://www.youtube.com/@fake-kids-channel",
+      "subject": "english-letters", "language": "en", "ageMin": 4, "ageMax": 8, "max": 30
+    }
+  ]
+}

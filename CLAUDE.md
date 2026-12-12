@@ -223,6 +223,21 @@ The picture game treats A and a as the same first letter.
   localhost unless `?sw=1`. `tests/offline-list.js` fails when sw.js is out of date: run `npm run sw`.
 - The Browser pane in the desktop app cannot register service workers; test the worker in real Chrome.
 
+## Watch & Learn (videos) and screen time (0.9.0, removable)
+- Switches: `CONFIG.videos.on`, `CONFIG.screenTime.on`. Off = no home card, no route, no parent panel, nothing runs.
+  Own files: js/video-feed.js, js/video-youtube.js (adapter: create(box, video) → load/play/pause/toggle/replay/mute/unmute/
+  onState/onEnded/onError/destroy; `VideoPlayers.<platform>`), js/screen-time-core.js (rules, no DOM, tests/screen-time.js),
+  js/screen-time.js (UI, `ScreenTime.setWatching/videoEnded/mayContinue`, event `screentime:stop`), js/safety.js,
+  css/watch.css, css/screen-time.css. Saved under their own keys (`Store.loadOther/saveOther`): `pattu-learn-screen-time`,
+  `pattu-learn-videos`; never in the progress object (no DATA_VERSION change).
+- Videos: `video-sources.json` + `video-overrides.json` → `npm run videos` (tools/update-videos.js, tools/video-ids.js) →
+  `www/data/videos.js` + `www/images/videos/<id>.jpg`. No key needed (oEmbed, RSS); optional `YOUTUBE_API_KEY` in `.env`.
+- CSP allows only `frame-src/child-src https://www.youtube-nocookie.com`. Frames are sandboxed (no popups/top navigation)
+  and covered by `.reel-tap`. Players start muted, sound comes on once playing (phones refuse autoplay with sound).
+- Instagram was asked for and left out (Meta's 13+ rule, Play Families). Do not add it without the owner's decision.
+- Time counts only when the page is visible and a video plays or the child touched within `activeSeconds`. A step > 30 s
+  (sleep, clock change) is not counted. Parent unlock = hold lock 3 s + a multiplication sum.
+
 ## Android build
 Phase 6 (not set up yet): Capacitor + `@capacitor/preferences`, app icon/splash, signed `.aab`; steps go in README.md.
 Bump `versionCode`/`versionName` and `CONFIG.VERSION`/`package.json` version for every release; update CHANGELOG.md.

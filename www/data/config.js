@@ -4,7 +4,7 @@ window.CONFIG = {
   // App name: used on the home screen and page title.
   // (Also change "appName" in capacitor.config.json and "name" in www/manifest.webmanifest.)
   APP_NAME: 'Pattu Learn',
-  VERSION: '0.8.1',
+  VERSION: '0.9.0',
 
   // Your WhatsApp number in international format, digits only (94 = Sri Lanka).
   WHATSAPP_NUMBER: '94XXXXXXXXX',
@@ -74,6 +74,19 @@ window.CONFIG = {
     findPictureChoices: 3,
     playRounds: 5,            // rounds in each Play game
     pauseSeconds: 2,          // quiet time to look at the right answer (after the voice) before the next one
+  },
+
+  // "Watch & Learn" (YouTube videos, needs the internet) and screen time. false = the feature is gone from the app:
+  // no home card, no route, no parent panel. The list of videos: video-sources.json, then  npm run videos.
+  videos: { on: true },
+  screenTime: {
+    on: true,
+    warnMinutes: 2,        // gentle warning before the time is up
+    graceMinutes: 3,       // a video that is playing may finish, at most this much longer
+    activeSeconds: 60,     // time counts while a video plays, or for this long after the last touch
+    dailyChoices: [0, 15, 30, 45, 60, 90],    // minutes, 0 = off (the parent can also set another number)
+    sessionChoices: [0, 10, 15, 20, 30],
+    breakChoices: [5, 10],
   },
 
   // Language used to count objects aloud in the Numbers section: 'ta' or 'en'.
