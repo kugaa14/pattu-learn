@@ -117,6 +117,39 @@
       "ageMin": 9,
       "ageMax": 12,
       "note": "Made for older English learners (grammar, accents): ages 9-12, so hidden while the parent's age range is 3-8."
+    },
+    {
+      "type": "youtube-channel",
+      "url": "https://www.youtube.com/@Vijiforlittles/shorts",
+      "subject": "other",
+      "language": "en",
+      "ageMin": 3,
+      "ageMax": 8,
+      "note": "Good habits. Language set from each title: Tamil titles = ta, the rest en.",
+      "items": {
+        "DQ2LKnh4Zik": {
+          "language": "ta"
+        },
+        "8_sB41YmADU": {
+          "language": "ta",
+          "subject": "tamil-letters"
+        },
+        "Wkr2zhjLcQM": {
+          "language": "ta"
+        },
+        "-G1zaT0XSNY": {
+          "language": "ta"
+        },
+        "lmd5icT_go4": {
+          "language": "ta"
+        },
+        "nG2HWAwy1H0": {
+          "language": "ta"
+        },
+        "heHZ4iLQIAA": {
+          "subject": "rhymes"
+        }
+      }
     }
   ]
 }
