@@ -143,8 +143,26 @@ async function fromSource(src, i) {
   const per = src.items || {};   // per-video changes inside a playlist or channel: { "<video ID>": { subject, ... } }
   // titles without #hashtags (YouTube Shorts are full of them)
   const tidy = (t) => String(t || '').replace(/(^|\s)#[^\s#]*/g, ' ').replace(/\s{2,}/g, ' ').trim();
-  return found.map((v) => Object.assign({ platform: 'youtube', id: v.id, title_en: tidy(v.title) || v.id, title_ta: v.title_ta || '' }, base, per[v.id] || {},
+  return found.map((v) => Object.assign({ platform: 'youtube', id: v.id, title_en: tidy(v.title) || v.id, title_ta: v.title_ta || '' }, base,
+    src.guess ? guess(v.title) : {}, per[v.id] || {},
     { sourceUrl: 'https://www.youtube.com/watch?v=' + v.id }));
+}
+
+// "guess": true on a source: subject and language from the title (Tamil letters in it = Tamil). "items" still win.
+const GUESS = [
+  ['tamil-letters', /tamil (letters?|alphabets?)|உயிர் எழுத்து|மெய் எழுத்து|எழுத்துக்கள்|எழுத்துகள்|ezhuth/i],
+  ['numbers', /\bcount(ing|s)?\b|number|\b1 ?(to|-) ?(5|10|20)\b|\b123\b|எண்கள்/i],
+  ['colours', /colou?r|நிறம்|வண்ண/i],
+  ['shapes', /shape|triangle|circle|square|வடிவ/i],
+  ['english-letters', /alphabet|\babc\b|phonics?|\bletters?\b|\b[a-z]{1,2} sound\b|sound!|spelling/i],
+  ['rhymes', /song|rhyme|nursery|\bsing(ing)?\b|பாடல்|பாட்டு/i],
+];
+function guess(title) {
+  const t = String(title || ''), out = {};
+  if (/[\u0B80-\u0BFF]/.test(t)) out.language = 'ta';
+  const hit = GUESS.find(([, re]) => re.test(t));
+  if (hit) out.subject = hit[0];
+  return out;
 }
 
 async function thumbnail(id) {

@@ -61,6 +61,8 @@ Entries with `"sample": true` are examples with fake IDs and are skipped.
 3. Run `npm run videos`. If the script cannot find the channel's ID it says so: then put the `UC...` ID as the url
    (YouTube: the channel's About > Share channel > Copy channel ID). Live streams are left out (add `"live": true` to keep them).
 
+- `"guess": true` on a playlist or channel: subject and language are guessed from each title (count → numbers, ABC/phonics →
+  english-letters, song → rhymes, Tamil letters in the title → Tamil). `"items"` still wins.
 - `subject`: tamil-letters, english-letters, numbers, shapes, colours, rhymes or other. `language`: ta, en or both.
   Inside a playlist or channel, change single videos with `"items": { "<video ID>": { "subject": "colours" } }`.
 - **Your own changes** (Tamil titles, subject fixes) go in `video-overrides.json`; `npm run videos` never changes that file.

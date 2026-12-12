@@ -47,7 +47,7 @@
     {
       "type": "youtube-channel",
       "url": "https://www.youtube.com/@LucasAndFriends/shorts",
-      "subject": "rhymes",
+      "subject": "other",
       "language": "en",
       "ageMin": 3,
       "ageMax": 6,
@@ -82,7 +82,8 @@
         "ckP0KIR9Vio": {
           "subject": "other"
         }
-      }
+      },
+      "guess": true
     },
     {
       "type": "youtube-channel",
@@ -107,7 +108,8 @@
         "kKAXdip3hHc": {
           "subject": "rhymes"
         }
-      }
+      },
+      "guess": true
     },
     {
       "type": "youtube-channel",
@@ -115,7 +117,8 @@
       "subject": "english-letters",
       "language": "en",
       "ageMin": 3,
-      "ageMax": 8
+      "ageMax": 8,
+      "guess": true
     },
     {
       "type": "youtube-channel",
@@ -124,7 +127,7 @@
       "language": "en",
       "ageMin": 3,
       "ageMax": 8,
-      "note": "Good habits. Language set from each title: Tamil titles = ta, the rest en.",
+      "note": "Good habits. \"guess\": Tamil titles = ta, the rest en.",
       "items": {
         "DQ2LKnh4Zik": {
           "language": "ta"
@@ -147,8 +150,13 @@
         },
         "heHZ4iLQIAA": {
           "subject": "rhymes"
+        },
+        "3D8hYQENPxU": {
+          "subject": "tamil-letters",
+          "language": "ta"
         }
-      }
+      },
+      "guess": true
     }
   ]
 }
