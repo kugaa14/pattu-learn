@@ -131,14 +131,18 @@ async function fromSource(src, i) {
       if (!ref) { warn(`${where}: not a channel link: "${src.url}"`); return []; }
       const id = await channelId(ref, src.url);
       if (!id) return [];
-      found = await playlistVideos(uploadsOf(id), max);
+      // "shorts": true (or a /shorts link): only the channel's Shorts (YouTube's list UUSH...), else all uploads (UU...)
+      const shorts = src.shorts != null ? src.shorts : /\/shorts\/?$/.test(src.url);
+      found = await playlistVideos(shorts ? 'UUSH' + id.slice(2) : uploadsOf(id), max);
     } else { warn(`${where}: unknown type (use youtube-video, youtube-playlist or youtube-channel)`); return []; }
   } catch (e) { warn(`${where} "${src.url}": ${e.message}. Skipped this time.`); return []; }
   console.log(`  ${where}: ${found.length} video(s)`);
   // live streams (often many hours long) are left out of a children's feed, unless the source says "live": true
   if (!src.live) found = found.filter((v) => !/(^|\W)LIVE(\W|$)|🔴|24\s*hours/i.test(v.title || ''));
   const per = src.items || {};   // per-video changes inside a playlist or channel: { "<video ID>": { subject, ... } }
-  return found.map((v) => Object.assign({ platform: 'youtube', id: v.id, title_en: v.title || v.id, title_ta: v.title_ta || '' }, base, per[v.id] || {},
+  // titles without #hashtags (YouTube Shorts are full of them)
+  const tidy = (t) => String(t || '').replace(/(^|\s)#[^\s#]*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  return found.map((v) => Object.assign({ platform: 'youtube', id: v.id, title_en: tidy(v.title) || v.id, title_ta: v.title_ta || '' }, base, per[v.id] || {},
     { sourceUrl: 'https://www.youtube.com/watch?v=' + v.id }));
 }
 

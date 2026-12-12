@@ -57,6 +57,7 @@ Entries with `"sample": true` are examples with fake IDs and are skipped.
 **A channel**
 1. Copy the channel link (`youtube.com/@name`) or its ID (`UC...`).
 2. Add `{ "type": "youtube-channel", "url": "<link>", "subject": "...", "language": "...", "max": 30 }`.
+   Only the channel's Shorts: use its `/shorts` link (or add `"shorts": true`).
 3. Run `npm run videos`. If the script cannot find the channel's ID it says so: then put the `UC...` ID as the url
    (YouTube: the channel's About > Share channel > Copy channel ID). Live streams are left out (add `"live": true` to keep them).
 

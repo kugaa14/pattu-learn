@@ -5,27 +5,118 @@
       "sample": true,
       "type": "youtube-video",
       "url": "https://www.youtube.com/watch?v=FAKEvideo01",
-      "subject": "tamil-letters", "language": "ta", "ageMin": 3, "ageMax": 6,
+      "subject": "tamil-letters",
+      "language": "ta",
+      "ageMin": 3,
+      "ageMax": 6,
       "title_ta": "உயிர் எழுத்துப் பாடல்"
     },
     {
       "sample": true,
       "type": "youtube-video",
       "url": "https://youtube.com/shorts/FAKEshort01",
-      "subject": "numbers", "language": "both", "ageMin": 3, "ageMax": 8
+      "subject": "numbers",
+      "language": "both",
+      "ageMin": 3,
+      "ageMax": 8
     },
     {
       "sample": true,
       "type": "youtube-playlist",
       "url": "https://www.youtube.com/playlist?list=PLFAKEplaylistDoNotUse",
-      "subject": "rhymes", "language": "ta", "ageMin": 3, "ageMax": 8,
-      "items": { "FAKEvideo02": { "subject": "colours" } }
+      "subject": "rhymes",
+      "language": "ta",
+      "ageMin": 3,
+      "ageMax": 8,
+      "items": {
+        "FAKEvideo02": {
+          "subject": "colours"
+        }
+      }
     },
     {
       "sample": true,
       "type": "youtube-channel",
       "url": "https://www.youtube.com/@fake-kids-channel",
-      "subject": "english-letters", "language": "en", "ageMin": 4, "ageMax": 8, "max": 30
+      "subject": "english-letters",
+      "language": "en",
+      "ageMin": 4,
+      "ageMax": 8,
+      "max": 30
+    },
+    {
+      "type": "youtube-channel",
+      "url": "https://www.youtube.com/@LucasAndFriends/shorts",
+      "subject": "rhymes",
+      "language": "en",
+      "ageMin": 3,
+      "ageMax": 6,
+      "items": {
+        "WNQK3TOODxY": {
+          "subject": "numbers"
+        },
+        "oCSTfc2g_Uw": {
+          "subject": "numbers"
+        },
+        "ofmDaFIfMhM": {
+          "subject": "numbers"
+        },
+        "sVdVECQzzNM": {
+          "subject": "numbers"
+        },
+        "vpSGUGSM6l8": {
+          "subject": "numbers"
+        },
+        "An1eTvPQm1U": {
+          "subject": "english-letters"
+        },
+        "SsgNZ21PCNk": {
+          "subject": "colours"
+        },
+        "99AsqPu5dv8": {
+          "subject": "other"
+        },
+        "j3MlWt0-ETQ": {
+          "subject": "other"
+        },
+        "ckP0KIR9Vio": {
+          "subject": "other"
+        }
+      }
+    },
+    {
+      "type": "youtube-channel",
+      "url": "https://www.youtube.com/@english_jar/shorts",
+      "subject": "english-letters",
+      "language": "en",
+      "ageMin": 4,
+      "ageMax": 8,
+      "items": {
+        "y9iNPUi1AOk": {
+          "subject": "numbers"
+        },
+        "t3zvBMXA_Mk": {
+          "subject": "rhymes"
+        },
+        "uK64mnGcxE8": {
+          "subject": "rhymes"
+        },
+        "wpbbNbmuwQo": {
+          "subject": "rhymes"
+        },
+        "kKAXdip3hHc": {
+          "subject": "rhymes"
+        }
+      }
+    },
+    {
+      "type": "youtube-channel",
+      "url": "https://www.youtube.com/@Englishfuns/shorts",
+      "subject": "english-letters",
+      "language": "en",
+      "ageMin": 9,
+      "ageMax": 12,
+      "note": "Made for older English learners (grammar, accents): ages 9-12, so hidden while the parent's age range is 3-8."
     }
   ]
 }
