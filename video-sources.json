@@ -114,9 +114,8 @@
       "url": "https://www.youtube.com/@Englishfuns/shorts",
       "subject": "english-letters",
       "language": "en",
-      "ageMin": 9,
-      "ageMax": 12,
-      "note": "Made for older English learners (grammar, accents): ages 9-12, so hidden while the parent's age range is 3-8."
+      "ageMin": 3,
+      "ageMax": 8
     },
     {
       "type": "youtube-channel",
