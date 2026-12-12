@@ -218,6 +218,26 @@ english/riddle-kite.mp3,,I fly in the wind on a string.,riddle,no
 english/riddle-watch.mp3,,I tell you the time.,riddle,no
 english/riddle-icecream.mp3,,I am cold and sweet. I can melt.,riddle,no
 english/riddle-tuktuk.mp3,,I have three wheels. I carry people.,riddle,no
+phrases/watch-learn.mp3,பார்த்துக் கற்போம்,Watch & Learn,phrase,no
+en/phrases/watch-learn.mp3,,Watch & Learn,english phrase,no
+phrases/v-start.mp3,பாருங்கள்,Watch,instruction,no
+en/phrases/v-start.mp3,,Watch,english instruction,no
+phrases/v-none.mp3,இங்கே காணொளிகள் இல்லை. வேறொன்றைத் தொடுங்கள்,No videos here. Touch another one,instruction,no
+en/phrases/v-none.mp3,,No videos here. Touch another one,english instruction,no
+phrases/v-offline.mp3,காணொளி பார்க்க இணையம் தேவை,Videos need the internet,phrase,no
+en/phrases/v-offline.mp3,,Videos need the internet,english phrase,no
+phrases/v-all-watched.mp3,எல்லாவற்றையும் பார்த்துவிட்டீர்கள்!,You watched them all!,phrase,no
+en/phrases/v-all-watched.mp3,,You watched them all!,english phrase,no
+phrases/st-warn.mp3,இன்னும் இரண்டு நிமிடங்கள் மட்டுமே,Only two more minutes,phrase,no
+en/phrases/st-warn.mp3,,Only two more minutes,english phrase,no
+phrases/st-rest-videos.mp3,இன்று பார்த்தது போதும். நாளை மீண்டும் வாருங்கள்!,That's enough watching for today. Come back tomorrow!,instruction,no
+en/phrases/st-rest-videos.mp3,,That's enough watching for today. Come back tomorrow!,english instruction,no
+phrases/st-rest-app.mp3,இன்று கற்றது போதும். நாளை மீண்டும் வாருங்கள்!,That's enough for today. Come back tomorrow!,instruction,no
+en/phrases/st-rest-app.mp3,,That's enough for today. Come back tomorrow!,english instruction,no
+phrases/st-break.mp3,"சற்று ஓய்வெடுங்கள். உடலை நீட்டுங்கள், தண்ணீர் குடியுங்கள்!",Take a short break. Stretch and drink some water!,instruction,no
+en/phrases/st-break.mp3,,Take a short break. Stretch and drink some water!,english instruction,no
+phrases/st-bedtime.mp3,இப்போது ஓய்வு நேரம். நாளை சந்திப்போம்!,It's rest time now. See you tomorrow!,phrase,no
+en/phrases/st-bedtime.mp3,,It's rest time now. See you tomorrow!,english phrase,no
 phrases/next.mp3,அடுத்து,Next,phrase,yes
 en/phrases/next.mp3,,Next,english phrase,no
 phrases/who-playing.mp3,யார் விளையாடுகிறீர்கள்?,Who's playing?,phrase,yes

@@ -1,0 +1,7 @@
+{
+  "help": "Your own changes, never overwritten by npm run videos. videos: { \"<video ID>\": { \"title_ta\": \"...\", \"subject\": \"...\", \"language\": \"ta\", \"ageMin\": 3, \"ageMax\": 6 } }. blocked: video IDs or links that must never be shown.",
+  "videos": {
+    "FAKEvideo01": { "title_ta": "உயிர் எழுத்துகள்", "subject": "tamil-letters" }
+  },
+  "blocked": ["FAKEblocked"]
+}

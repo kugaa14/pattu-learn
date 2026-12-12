@@ -177,6 +177,13 @@ sound on/off, tracing Easy/Normal, Contact us on WhatsApp, and about and privacy
 - With more than one child, the app asks "யார் விளையாடுகிறீர்கள்? · Who's playing?" when it starts. On the home
   screen, the child's animal at the top left changes the child.
 
+## Videos and screen time
+- Add videos: README.md, section "Videos (Watch & Learn)": edit `video-sources.json`, then `npm run videos`, `npm run sw`, `npm test`.
+- Tamil titles for videos: `video-overrides.json` (`"title_ta"`). Hide a video: its ID in `"blocked"`.
+- Switch the video page off: `config.js` → `videos: { on: false }`. Screen time off: `screenTime: { on: false }`.
+- Limits, warning time, the extra minutes a playing video gets: `config.js` → `screenTime`.
+- Quick test of screen time: parent area, hold the version line 3 s (test mode, 1-minute limits).
+
 ## Your WhatsApp number
 `config.js` → `WHATSAPP_NUMBER`: your number with the country code, digits only, no `+` or spaces
 (for example `94771234567`). While it is still `94XXXXXXXXX`, the button says the number is not set yet.

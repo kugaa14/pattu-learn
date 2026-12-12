@@ -64,7 +64,7 @@
     root().replaceChildren(el('div.home', null,
       topRow(),
       el('h1.app-title', null, CONFIG.APP_NAME),
-      el('div.paths', null,
+      el('div.paths' + (videosOn() ? '.four' : ''), null,
         el('button.path-card.learn', { onclick: () => go('#/learn') },
           el('span.path-icon', null, el('span.script-ta', null, 'அ'), ' ', el('span.script-en', null, 'A')),
           bi(learn.ta, learn.en)),
@@ -73,7 +73,20 @@
           bi(practice.ta, practice.en)),
         el('button.path-card.play', { onclick: () => go('#/play') },
           el('span.path-icon', null, '🧩'),
-          bi(play.ta, play.en)))));
+          bi(play.ta, play.en)),
+        videosOn() ? el('button.path-card.watch', { onclick: () => go('#/watch') },
+          el('span.path-icon', null, '▶️'),
+          bi(U.phrase('watchLearn').ta, U.phrase('watchLearn').en)) : null)));
+  }
+
+  // Watch & Learn (js/video-feed.js): on when CONFIG.videos.on and the file is loaded
+  const videosOn = () => !!(CONFIG.videos && CONFIG.videos.on && window.VideoFeed);
+  function watchScreen(videoId) {
+    player = VideoFeed.start(root(), videoId, {
+      home: () => go('#/home'),
+      list: () => go('#/watch'),
+      open: (id) => go('#/watch/v/' + encodeURIComponent(id)),
+    });
   }
 
   // top row: the child playing now (tap to change, when there are several) and the parents' lock
@@ -251,6 +264,7 @@
     else if (parts[0] === 'play') playScreen();
     else if (parts[0] === 'p') gamesScreen(parts[1]);
     else if (parts[0] === 'g') gameScreen(parts[1], parts[2]);
+    else if (parts[0] === 'watch' && videosOn()) watchScreen(parts[1] === 'v' ? decodeURIComponent(parts[2] || '') : null);
     else home();
     U.fitTitles();
     window.scrollTo(0, 0);
@@ -278,6 +292,7 @@
       ]);
     } catch (e) { console.warn('Font loading', e); }
     await Store.load();
+    if (window.ScreenTime) await ScreenTime.start();
     SECTIONS = prepareContent();
     document.addEventListener('pointerdown', () => Sound.unlock(), { once: true });
     window.addEventListener('hashchange', route);

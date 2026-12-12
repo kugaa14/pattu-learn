@@ -36,15 +36,15 @@
     const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences;
     return U.isNative() && P ? P : null;
   }
-  async function readRaw() {
+  async function readRaw(key) {
     const P = prefs();
-    if (P) return (await P.get({ key: KEY })).value;
-    try { return localStorage.getItem(KEY); } catch (e) { return null; }
+    if (P) return (await P.get({ key: key || KEY })).value;
+    try { return localStorage.getItem(key || KEY); } catch (e) { return null; }
   }
-  async function writeRaw(text) {
+  async function writeRaw(text, key) {
     const P = prefs();
-    if (P) return P.set({ key: KEY, value: text });
-    try { localStorage.setItem(KEY, text); } catch (e) { console.warn('Could not save', e); }
+    if (P) return P.set({ key: key || KEY, value: text });
+    try { localStorage.setItem(key || KEY, text); } catch (e) { console.warn('Could not save', e); }
   }
 
   // A first name only, kept short; stays on this device.
@@ -65,6 +65,12 @@
       return state;
     },
     get state() { return state; },
+    // Other features (screen time, videos) keep their own saved object under their own key, apart from
+    // the children's progress, so switching such a feature off or removing it never touches progress.
+    async loadOther(key) {
+      try { const raw = await readRaw(key); return raw ? JSON.parse(raw) : null; } catch (e) { console.warn(e); return null; }
+    },
+    saveOther(key, obj) { try { return writeRaw(JSON.stringify(obj), key); } catch (e) { console.warn(e); } return null; },
     save() {   // waits a moment so many quick changes become one write
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => writeRaw(JSON.stringify(state)), 300);

@@ -2,6 +2,17 @@
 
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
+## 0.9.0 (versionCode 24) - 2026-12-12
+- **Watch & Learn:** a fourth home card with YouTube videos chosen by the parent (`video-sources.json`, `npm run videos`):
+  big filter tiles (Tamil, English, Numbers, Shapes, Rhymes, Favourites; language), a Shorts-style feed (swipe up/down,
+  9:16, starts muted with "tap for sound", plays the next one by itself), replay and favourite buttons. The YouTube
+  player cannot be tapped through and cannot open YouTube; nothing else may leave the app either (js/safety.js).
+- **Screen time** in the parent area: daily limit (whole app or videos only), separate video limit, breaks, allowed hours,
+  YouTube on/off, ages; today's minutes and the last 7 days. Gentle warning, break / rest / bedtime screens; only a
+  grown-up opens them again (hold the lock, then a sum). Test mode: hold the version line in the parent area 3 s.
+- Both can be switched off in `config.js` (`videos.on`, `screenTime.on`). Privacy policy updated for YouTube.
+- Instagram reels were left out on purpose (Instagram is for ages 13+; a risk for Google Play's Families rules).
+
 ## 0.8.1 (versionCode 23) - 2026-12-11
 - 47 painted pictures for the new consonant words: they are now in the games. Still to paint: கள்ளி, பாடசாலை.
 

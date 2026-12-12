@@ -1,6 +1,6 @@
 // Made by tools/make-sw.js: do not edit by hand. After any change in www/ run: npm run sw
 // Saves every app file on the first visit, then the app works without internet.
-const CACHE = 'pattu-learn-649e2809c440';
+const CACHE = 'pattu-learn-299301a6f733';
 const FILES = [
   "activities/countObjects.js",
   "activities/findPicture.js",
@@ -269,12 +269,15 @@ const FILES = [
   "audio/tamil/ya.mp3",
   "audio/tamil/zha.mp3",
   "css/app.css",
+  "css/screen-time.css",
+  "css/watch.css",
   "data/config.js",
   "data/content.js",
   "data/flow.js",
   "data/phrases.js",
   "data/skills.js",
   "data/strokes.js",
+  "data/videos.js",
   "fonts/BalooThambi2.ttf",
   "fonts/Lexend-Bold.ttf",
   "fonts/Lexend-Regular.ttf",
@@ -450,11 +453,16 @@ const FILES = [
   "js/player.js",
   "js/practice.js",
   "js/questions.js",
+  "js/safety.js",
+  "js/screen-time-core.js",
+  "js/screen-time.js",
   "js/sound.js",
   "js/storage.js",
   "js/stroke-core.js",
   "js/trace.js",
   "js/util.js",
+  "js/video-feed.js",
+  "js/video-youtube.js",
   "manifest.webmanifest",
 ];
 

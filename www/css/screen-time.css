@@ -1,0 +1,52 @@
+/* Screen time: break / rest / bedtime screens, the parent's sum, and the parent panel (js/screen-time.js). */
+
+#toast { z-index: 95; }   /* the warning shows above the video page too */
+
+.st-cover {
+  position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 22px; padding: 24px; text-align: center; background: #BFD8F7; color: var(--ink);
+}
+.st-cover.st-restVideos, .st-cover.st-restApp, .st-cover.st-bedtime { background: #1B2F6B; color: #fff; }
+.st-picture { font-size: clamp(90px, 24vmin, 170px); line-height: 1; display: flex; gap: 0.2em; }
+.st-text { margin: 0; font-size: clamp(24px, 5vmin, 38px); max-width: 720px; }
+.st-text .bi { align-items: center; }
+.st-text .en { font-size: 0.7em; font-weight: 400; }
+.st-count { font-size: clamp(48px, 12vmin, 90px); font-weight: 800; font-variant-numeric: tabular-nums; }
+.st-home { background: #fff; color: var(--ink); }
+.st-parent { display: flex; align-items: center; gap: 12px; margin-top: 8px; opacity: 0.85; font-size: 16px; }
+.st-parent .lock { position: static; }
+
+/* stretch and drink water: a slow, gentle sway (never faster than once in 2 seconds) */
+.st-pose { display: inline-block; animation: st-sway 4s ease-in-out infinite; }
+.st-pose.two { animation-delay: -2s; }
+@keyframes st-sway { 0%, 100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .st-pose { animation: none; } }
+
+.modal.st-gate { z-index: 85; }
+.st-sum { display: block; font-size: 44px; font-weight: 800; margin-top: 8px; font-family: "Lexend", var(--ui); }
+.st-answers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 14px 0; }
+.st-answers .btn-big { font-size: 30px; font-family: "Lexend", var(--ui); }
+.st-choices { flex-direction: column; }
+
+/* parent panel */
+.st-panel h3 { margin: 6px 0 0; font-size: 18px; }
+.st-panel .setting { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.st-seg { flex-wrap: wrap; }
+.st-seg button { min-width: 64px; }
+.st-today { display: flex; flex-wrap: wrap; gap: 10px; }
+.st-chip { display: inline-flex; align-items: center; gap: 8px; background: #fff; border-radius: 30px; padding: 8px 16px; font-size: 18px; min-height: 56px; }
+.st-chip b { font-size: 26px; font-family: "Lexend", var(--ui); }
+.st-chart { display: flex; gap: 8px; align-items: flex-end; height: 160px; padding: 8px; background: #fff; border-radius: 18px; }
+.st-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
+.st-bar { flex: 1; width: 70%; max-width: 40px; display: flex; flex-direction: column-reverse; border-radius: 8px 8px 0 0; overflow: hidden; background: #EEF1F8; }
+.st-v { background: #2E86DE; }
+.st-a { background: #F2694B; }
+.st-num, .st-date { font-size: 14px; font-family: "Lexend", var(--ui); }
+.st-chip.v b { color: #2E86DE; }
+.st-chip.a b { color: #F2694B; }
+.st-hours { display: flex; align-items: center; gap: 10px; font-size: 22px; }
+.st-time, .st-age { min-height: 56px; font: inherit; font-size: 20px; padding: 4px 12px; border-radius: 16px; border: 2px solid var(--ink); background: #fff; color: var(--ink); }
+.st-pick { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 14px 0; }
+.st-pick .btn-big { font-size: 34px; min-width: 72px; }
+.st-pick-n { font-size: 44px; font-weight: 800; min-width: 3ch; text-align: center; font-family: "Lexend", var(--ui); }
+.st-test { color: #B3261E; font-weight: 700; }
