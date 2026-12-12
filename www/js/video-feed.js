@@ -10,15 +10,15 @@
 
   const SUBJECTS = [
     { id: 'all',     icon: '🌈', phrase: 'vAll',     has: () => true },
-    { id: 'tamil',   icon: 'அ',  phrase: 'vTamil',   has: (v) => v.subject === 'tamil-letters' },
-    { id: 'english', icon: 'A',  phrase: 'vEnglish', has: (v) => v.subject === 'english-letters' },
+    { id: 'tamil',   icon: 'அ',  phrase: 'vTamilLetters',   has: (v) => v.subject === 'tamil-letters' },
+    { id: 'english', icon: 'A',  phrase: 'vEnglishLetters', has: (v) => v.subject === 'english-letters' },
     { id: 'numbers', icon: '123', phrase: 'vNumbers', has: (v) => v.subject === 'numbers' },
     { id: 'shapes',  icon: '🔺', phrase: 'vShapes',  has: (v) => v.subject === 'shapes' || v.subject === 'colours' },
     { id: 'rhymes',  icon: '🎵', phrase: 'vRhymes',  has: (v) => v.subject === 'rhymes' },
     { id: 'starred', icon: '⭐', phrase: 'vStarred', has: (v) => isStarred(v.id) },
   ];
   const LANGS = [{ id: 'all', phrase: 'vAll' }, { id: 'ta', phrase: 'vTamil' }, { id: 'en', phrase: 'vEnglish' }, { id: 'both', phrase: 'vBoth' }];
-  const TAGS = { 'tamil-letters': ['அ', 'vTamil'], 'english-letters': ['A', 'vEnglish'], numbers: ['123', 'vNumbers'], shapes: ['🔺', 'vShapes'], colours: ['🎨', 'vShapes'], rhymes: ['🎵', 'vRhymes'] };
+  const TAGS = { 'tamil-letters': ['அ', 'vTamilLetters'], 'english-letters': ['A', 'vEnglishLetters'], numbers: ['123', 'vNumbers'], shapes: ['🔺', 'vShapes'], colours: ['🎨', 'vShapes'], rhymes: ['🎵', 'vRhymes'] };
 
   let saved = null;
   const load = async () => {
@@ -29,10 +29,24 @@
   const myStars = () => (saved.stars[Store.state.currentProfile] = saved.stars[Store.state.currentProfile] || []);
   const isStarred = (id) => myStars().includes(id);
 
+  // The order is mixed once each time the app starts: each source (channel, playlist) shuffled, then taken in turns,
+  // so one channel's videos do not all come together.
+  let rank = null;
+  function mixed(list) {
+    if (!rank) {
+      const groups = {};
+      for (const v of window.VIDEOS || []) (groups[v.source] = groups[v.source] || []).push(v);
+      const lines = U.shuffle(Object.values(groups).map((g) => U.shuffle(g.slice())));
+      rank = new Map();
+      for (let i = 0; lines.some((g) => i < g.length); i++) for (const g of lines) if (i < g.length) rank.set(g[i].id, rank.size);
+    }
+    return list.slice().sort((a, b) => rank.get(a.id) - rank.get(b.id));
+  }
+
   // what this child may see: platforms switched on and the parent's age range
   function allowed() {
     const st = window.ScreenTime && ScreenTime.on() ? ScreenTime.settings() : { youtube: true, ageMin: 3, ageMax: 8 };
-    return (window.VIDEOS || []).filter((v) => window.VideoPlayers && VideoPlayers[v.platform] &&
+    return mixed(window.VIDEOS || []).filter((v) => window.VideoPlayers && VideoPlayers[v.platform] &&
       !(v.platform === 'youtube' && st.youtube === false) && v.ageMin <= st.ageMax && v.ageMax >= st.ageMin);
   }
   const langOk = (v, lang) => lang === 'all' || v.language === lang || (lang !== 'both' && v.language === 'both');

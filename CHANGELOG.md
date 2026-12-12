@@ -12,6 +12,8 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
   grown-up opens them again (hold the lock, then a sum). Test mode: hold the version line in the parent area 3 s.
 - Both can be switched off in `config.js` (`videos.on`, `screenTime.on`). Privacy policy updated for YouTube.
 - Videos: Shorts from Lucas & Friends, English Jar, English Funs and Viji for Littles (`/shorts` links take only Shorts).
+- Top tiles renamed "Tamil letters" / "English letters" (the second row is the spoken language). Videos are mixed
+  each time the app starts: channels take turns, so one channel's videos do not all come together.
 - Instagram reels were left out on purpose (Instagram is for ages 13+; a risk for Google Play's Families rules).
 
 ## 0.8.1 (versionCode 23) - 2026-12-11

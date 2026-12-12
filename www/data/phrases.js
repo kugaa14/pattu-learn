@@ -14,6 +14,8 @@ window.PHRASES = {
   vAll:         { ta: 'எல்லாம்', en: 'All', audio: null },
   vTamil:       { ta: 'தமிழ்', en: 'Tamil', audio: null },
   vEnglish:     { ta: 'ஆங்கிலம்', en: 'English', audio: null },
+  vTamilLetters:   { ta: 'தமிழ் எழுத்துகள்', en: 'Tamil letters', audio: null },
+  vEnglishLetters: { ta: 'ஆங்கில எழுத்துகள்', en: 'English letters', audio: null },
   vNumbers:     { ta: 'எண்கள்', en: 'Numbers', audio: null },
   vShapes:      { ta: 'வடிவங்கள்', en: 'Shapes', audio: null },
   vRhymes:      { ta: 'பாடல்கள்', en: 'Rhymes', audio: null },

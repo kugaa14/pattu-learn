@@ -110,6 +110,7 @@ async function fromSource(src, i) {
   const where = `source ${i + 1} (${src.type})`;
   if (src.sample) return [];
   const base = {
+    source: i,     // which line of video-sources.json: the app mixes the sources
     subject: src.subject || 'other', language: src.language || 'ta',
     ageMin: src.ageMin != null ? src.ageMin : 3, ageMax: src.ageMax != null ? src.ageMax : 8,
   };
@@ -178,7 +179,7 @@ async function main() {
   for (const v of list) v.thumbnail = await thumbnail(v.id);
   // thumbnails of videos no longer listed are deleted
   for (const f of fs.readdirSync(THUMBS)) if (!seen.has(f.replace(/\.jpg$/, '')) || blocked.has(f.replace(/\.jpg$/, ''))) fs.unlinkSync(path.join(THUMBS, f));
-  const fields = ['platform', 'id', 'title_en', 'title_ta', 'thumbnail', 'subject', 'language', 'ageMin', 'ageMax', 'sourceUrl'];
+  const fields = ['platform', 'id', 'title_en', 'title_ta', 'thumbnail', 'subject', 'language', 'ageMin', 'ageMax', 'sourceUrl', 'source'];
   const clean = list.map((v) => Object.fromEntries(fields.map((k) => [k, v[k] == null ? null : v[k]])));
   fs.writeFileSync(OUT, '// Made by: npm run videos (from video-sources.json and video-overrides.json). Do not edit by hand.\n' +
     'window.VIDEOS = ' + JSON.stringify(clean, null, 1).replace(/\n\s*/g, ' ').replace(/\}, \{/g, '},\n {') + ';\n');
