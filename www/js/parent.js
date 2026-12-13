@@ -14,11 +14,23 @@
     const ring = el('span.lock-ring', { html:
       '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="track" cx="32" cy="32" r="28" /><circle class="bar" cx="32" cy="32" r="28" /></svg>' });
     const btn = el('button.lock', { 'aria-label': 'Parent area (hold 3 seconds)' }, ring, el('span.lock-icon', null, '🔒'));
-    let timer = 0, startedAt = 0;
+    let timer = 0, startedAt = 0, big = null;
+    // while holding: a big ring in the middle of the screen (the finger hides the small one in the corner)
+    const showBig = () => {
+      const p = U.phrase('parentHold');
+      big = el('div.hold-show', { 'aria-hidden': 'true' },
+        el('div.hold-circle', { html: '<svg viewBox="0 0 64 64"><circle class="track" cx="32" cy="32" r="28" /><circle class="bar" cx="32" cy="32" r="28" /></svg>' },
+          el('span.hold-icon', null, '🔒')),
+        el('p.hold-text', null, bi(p.ta, p.en)));
+      big.style.setProperty('--hold', secs + 's');
+      document.body.appendChild(big);
+    };
+    const hideBig = () => { if (big) big.remove(); big = null; };
     const cancel = () => {
       if (!timer) return;
       clearTimeout(timer); timer = 0;
       btn.classList.remove('holding');
+      hideBig();
       if (Date.now() - startedAt < 800) {   // a quick tap: tell the parent what to do
         const p = U.phrase('parentHold');
         U.toast(p.ta, p.en, 3000);
@@ -30,7 +42,8 @@
       try { btn.setPointerCapture(e.pointerId); } catch (err) { /* old WebView */ }
       startedAt = Date.now();
       btn.classList.add('holding');
-      timer = setTimeout(() => { timer = 0; btn.classList.remove('holding'); onOpen(); }, secs * 1000);
+      showBig();
+      timer = setTimeout(() => { timer = 0; btn.classList.remove('holding'); hideBig(); onOpen(); }, secs * 1000);
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => btn.addEventListener(t, cancel));
     btn.addEventListener('contextmenu', (e) => e.preventDefault());   // no long-press menu
