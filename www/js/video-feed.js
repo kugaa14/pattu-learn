@@ -96,6 +96,9 @@
     draw();
   }
 
+  // 75 -> "1:15"
+  const clock = (secs) => { const n = Math.max(0, Math.floor(secs || 0)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+
   // ---------- the feed: one video per screen, swipe up and down
   function startFeed(root, videoId, opts) {
     let list = filtered();
@@ -127,6 +130,17 @@
       star.textContent = isStarred(v.id) ? '⭐' : '☆';
       const tag = TAGS[v.subject];
       const box = el('div.reel-player');
+      // the seek bar: drag to go forward or back in the video (shown once the player says how long it is)
+      const seekTime = el('span.reel-seek-time', null, '0:00');
+      const seek = el('input.reel-seek-bar', { type: 'range', min: 0, max: 100, step: 0.5, value: 0, 'aria-label': 'Video position',
+        onpointerdown: (e) => e.stopPropagation(),
+        oninput: () => { seek._drag = true; paint(Number(seek.value), Number(seek.max)); },
+        onchange: () => { seek._drag = false; if (players[i]) players[i].seek(Number(seek.value)); },
+      });
+      const paint = (t, d) => {
+        seek.style.setProperty('--fill', (d ? (t / d) * 100 : 0) + '%');
+        seekTime.textContent = clock(t) + ' / ' + clock(d);
+      };
       const card = el('section.reel', { 'data-i': i },
         el('div.reel-frame', null,
           v.thumbnail ? el('img.reel-thumb', { src: v.thumbnail, alt: '' }) : el('div.reel-thumb.none', null, '🎬'),
@@ -140,8 +154,15 @@
             sideBtn('☰', 'Back to the list', opts.list)),
           el('div.reel-info', null,
             el('p.reel-title', null, titleOf(v)),
-            tag ? el('span.reel-tag', null, tag[0] + ' ', ph(tag[1])) : null)));
+            tag ? el('span.reel-tag', null, tag[0] + ' ', ph(tag[1])) : null),
+          el('div.reel-seek', null, seek, seekTime)));
       card._box = box;
+      card._seek = (t, d) => {
+        if (!d) { card.classList.remove('has-time'); return; }
+        card.classList.add('has-time');
+        if (seek._drag) return;   // the child is dragging: leave the bar where the finger is
+        seek.max = d; seek.value = t; paint(t, d);
+      };
       cards.push(card);
     });
     const end = el('section.reel.reel-end', null, el('div.reel-end-card', null,
@@ -163,6 +184,7 @@
         if (i === cur && st()) ScreenTime.setWatching(s === 1);
         if (s === 1) cards[i].classList.remove('needs-tap');
       });
+      p.onTime((x) => cards[i]._seek(x.time, x.duration));
       p.onEnded(() => {
         if (i !== cur) return;
         if (st()) ScreenTime.videoEnded();
@@ -181,6 +203,7 @@
       players[i].destroy();
       players[i] = null;
       cards[i].classList.remove('playing', 'started', 'paused', 'needs-tap');
+      cards[i]._seek(0, 0);
     }
     function setCurrent(i) {
       if (i === cur) return;

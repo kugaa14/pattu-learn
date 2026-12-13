@@ -86,3 +86,19 @@
 .reel-end { color: #fff; }
 .reel-end-card { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; font-size: 26px; }
 .reel-end-card p { margin: 0; }
+
+/* the seek bar at the bottom of a video: drag to go forward or back (video-feed.js) */
+.reel-seek { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: none; align-items: center; gap: 10px;
+  padding: 0 14px 6px; height: 60px; color: #fff; }
+.reel.has-time .reel-seek { display: flex; }
+.reel.has-time .reel-info { padding-bottom: 66px; }
+.reel-seek-time { flex: none; font: 600 14px "Lexend", var(--ui); text-shadow: 0 1px 3px rgba(0,0,0,0.6); font-variant-numeric: tabular-nums; }
+.reel-seek-bar { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 56px; margin: 0; background: none;
+  touch-action: none; --fill: 0%; cursor: pointer; }
+.reel-seek-bar::-webkit-slider-runnable-track { height: 8px; border-radius: 4px;
+  background: linear-gradient(to right, #FF4E45 var(--fill), rgba(255,255,255,0.45) var(--fill)); }
+.reel-seek-bar::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #FF4E45;
+  border: 3px solid #fff; margin-top: -9px; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+.reel-seek-bar::-moz-range-track { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.45); }
+.reel-seek-bar::-moz-range-progress { height: 8px; border-radius: 4px; background: #FF4E45; }
+.reel-seek-bar::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #FF4E45; border: 3px solid #fff; }

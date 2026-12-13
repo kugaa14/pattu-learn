@@ -228,8 +228,8 @@ The picture game treats A and a as the same first letter.
 
 ## Watch & Learn (videos) and screen time (0.9.0, removable)
 - Switches: `CONFIG.videos.on`, `CONFIG.screenTime.on`. Off = no home card, no route, no parent panel, nothing runs.
-  Own files: js/video-feed.js, js/video-youtube.js (adapter: create(box, video) → load/play/pause/toggle/replay/mute/unmute/
-  onState/onEnded/onError/destroy; `VideoPlayers.<platform>`), js/screen-time-core.js (rules, no DOM, tests/screen-time.js),
+  Own files: js/video-feed.js, js/video-youtube.js (adapter: create(box, video) → load/play/pause/toggle/replay/restart/seek/mute/unmute/
+  onState/onEnded/onError/onTime/destroy; every video starts at 0:00; a seek bar `.reel-seek` per card; `VideoPlayers.<platform>`), js/screen-time-core.js (rules, no DOM, tests/screen-time.js),
   js/screen-time.js (UI, `ScreenTime.setWatching/videoEnded/mayContinue`, event `screentime:stop`), js/safety.js,
   css/watch.css, css/screen-time.css. Saved under their own keys (`Store.loadOther/saveOther`): `pattu-learn-screen-time`,
   `pattu-learn-videos`; never in the progress object (no DATA_VERSION change).

@@ -1,7 +1,7 @@
 // The YouTube player "adapter" for the video page (js/video-feed.js).
 // Every platform adapter has the same interface, so another platform can be added later:
-//   VideoPlayers.<platform>.create(box, video, { muted }) -> { load, play, pause, toggle, replay, mute, unmute,
-//                                                          onState(fn), onEnded(fn), onError(fn), destroy, playing }
+//   VideoPlayers.<platform>.create(box, video, { muted }) -> { load, play, pause, toggle, replay, restart, seek(secs),
+//            mute, unmute, onState(fn), onEnded(fn), onError(fn), onTime(fn({ time, duration })), destroy, playing }
 // YouTube: the privacy-enhanced player (youtube-nocookie.com), driven by its postMessage interface
 // (no YouTube script is loaded into the app). The frame is sandboxed: it cannot open pages or pop-ups,
 // and the video page lays a transparent cover over it, so taps never reach YouTube's own links.
@@ -10,9 +10,9 @@
   const ORIGIN = 'https://www.youtube-nocookie.com';
 
   function create(box, video, opts) {
-    let frame = null, ready = false, wantPlay = false, muted = !(opts && opts.muted === false), state = -1;
+    let frame = null, ready = false, wantPlay = false, muted = !(opts && opts.muted === false), state = -1, time = 0, duration = 0;
     const queue = [];
-    const on = { state: [], ended: [], error: [] };
+    const on = { state: [], ended: [], error: [], time: [] };
     const emit = (k, v) => on[k].forEach((f) => f(v));
 
     const send = (func, args) => {
@@ -40,6 +40,12 @@
         if (st === 0) emit('ended');
       }
       if (m.event === 'onError') emit('error', m.info);
+      // where the video is (the player sends this a few times a second while it plays): for the seek bar
+      if (m.info && (typeof m.info.currentTime === 'number' || typeof m.info.duration === 'number')) {
+        if (typeof m.info.currentTime === 'number') time = m.info.currentTime;
+        if (typeof m.info.duration === 'number' && m.info.duration > 0) duration = m.info.duration;
+        emit('time', { time, duration });
+      }
     };
 
     function load() {
@@ -68,7 +74,7 @@
     function destroy() {
       window.removeEventListener('message', listen);
       if (frame) frame.remove();   // removing the frame stops the video
-      frame = null; ready = false; wantPlay = false; state = -1; queue.length = 0;
+      frame = null; ready = false; wantPlay = false; state = -1; time = 0; duration = 0; queue.length = 0;
     }
 
     return {
@@ -80,11 +86,13 @@
       replay() { wantPlay = true; send('seekTo', [0, true]); send('playVideo'); },
       // from the beginning (YouTube may remember where a video was left)
       restart() { wantPlay = true; load(); send('seekTo', [0, true]); send('playVideo'); },
+      seek(secs) { time = Math.max(0, secs); send('seekTo', [time, true]); if (wantPlay) send('playVideo'); emit('time', { time, duration }); },
       mute() { muted = true; send('mute'); },
       unmute() { muted = false; send('unMute'); send('setVolume', [100]); },
       onState(f) { on.state.push(f); },
       onEnded(f) { on.ended.push(f); },
       onError(f) { on.error.push(f); },
+      onTime(f) { on.time.push(f); },
       get playing() { return state === 1; },
       get loaded() { return !!frame; },
     };
