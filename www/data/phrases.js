@@ -65,6 +65,7 @@ window.PHRASES = {
   stTimerOn:    { ta: 'எல்லை உண்டு', en: 'Limit is on', audio: null },
   stTimerOff:   { ta: 'எல்லை இல்லை', en: 'Limit is off', audio: null },
   stHintDaily:  { ta: 'நேரம் முடிந்ததும் பிள்ளைக்கு ஓய்வுத் திரை காட்டப்படும்.', en: 'When the time is up, the child sees the rest screen.', audio: null },
+  stVideoMax:   { ta: 'காணொளி நேரம் முழுச் செயலி நேரத்தை ({n} நிமி.) விட அதிகமாக இருக்க முடியாது.', en: 'Video time can be at most the whole-app time ({n} min).', audio: null },
   stHintVideo:  { ta: 'காணொளிகளுக்கு மட்டும். நேரம் முடிந்ததும் காணொளிகள் நின்றுவிடும்.', en: 'Videos only. When the time is up, videos stop.', audio: null },
   stHintSession:{ ta: 'இவ்வளவு நேரம் விளையாடிய பின் ஓய்வெடுக்கச் சொல்லும்.', en: 'After this much play, the app asks for a break.', audio: null },
   stMinutesWord:{ ta: 'நிமிடங்கள்', en: 'minutes', audio: null },

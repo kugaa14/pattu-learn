@@ -162,11 +162,11 @@
   // ---------- the parent panel (inside the parent area, which is already behind the 3-second lock)
   // The minutes dialog (a slider with − and +): resolves the minutes, 0 = turned off, null = cancelled.
   const HINTS = { daily: 'stHintDaily', videoDaily: 'stHintVideo', session: 'stHintSession' };
-  const TITLES = { daily: 'stDaily', videoDaily: 'stVideoDaily', session: 'stSession' };
-  function pickMinutes(key, current) {
+  const TITLES = { daily: 'stWholeApp', videoDaily: 'stVideosOnly', session: 'stSession' };
+  function pickMinutes(key, current, cap) {   // cap: the most it may be (videos: the whole-app limit)
     return new Promise((resolve) => {
-      const step = 1, min = 1, max = Math.max(180, current || 0);   // − and + change it by one minute
-      let n = current || (key === 'session' ? 20 : 30);
+      const step = 1, min = 1, max = cap || Math.max(180, current || 0);   // − and + change it by one minute
+      let n = Math.min(max, current || (key === 'session' ? 20 : 30));
       const num = el('span.st-dial-n', null, String(n));
       const slider = el('input.st-slider', { type: 'range', min, max, step, value: n, 'aria-label': 'minutes',
         oninput: (e) => show(Number(e.target.value)) });
@@ -192,6 +192,7 @@
             el('h2', null, ph(TITLES[key])),
             el('span.st-dial-state' + (current ? '.on' : ''), null, ph(current ? 'stTimerOn' : 'stTimerOff')))),
         el('p.note', null, ph(HINTS[key])),
+        cap ? el('p.note.st-cap', null, ph('stVideoMax', { n: cap })) : null,
         el('div.st-dial', null,
           el('button.st-round', Object.assign({ 'aria-label': 'less' }, hold(-step)), '−'),
           slider,
@@ -219,8 +220,10 @@
     }, o.label)));
     // a limit = one row showing its value; tapping it opens the slider dialog
     const minutes = (key) => el('button.st-value' + (st[key] ? '.on' : ''), { onclick: async () => {
-      const n = await pickMinutes(key, st[key]);
-      if (n != null) set(key, n);
+      const n = await pickMinutes(key, st[key], key === 'videoDaily' && st.daily > 0 ? st.daily : 0);
+      if (n == null) return;
+      st[key] = n;
+      C.fitLimits(st); save(); redraw();   // a smaller whole-app limit pulls the video limit down with it
     } },
       st[key] ? el('span.st-value-n', null, st[key] + ' ' + U.phrase('stMin').ta) : el('span.st-value-off', null, ph('off')),
       el('span.st-value-edit', null, ph('edit'), ' ›'));
@@ -260,8 +263,10 @@
       } }, ph('stReset')));
     const limits = () => el('section.panel.st-panel', null,
       el('h2', null, '⏱️ ', ph('stLimits')),
-      row('stDaily', minutes('daily')),
-      row('stApplyTo', seg(st.applyTo, [{ v: 'all', label: ph('stWholeApp') }, { v: 'videos', label: ph('stVideosOnly') }], (v) => set('applyTo', v))),
+      // both can be set: the whole app, and videos only (never more than the whole app)
+      row('stWholeApp', minutes('daily')),
+      videosOn ? row('stVideosOnly', minutes('videoDaily'),
+        st.daily > 0 ? el('p.note.st-cap', null, ph('stVideoMax', { n: st.daily })) : null) : null,
       row('stSession', minutes('session')),
       row('stBreakLen', seg(st.breakMins, [...new Set((testMode() ? [1] : []).concat(cfg().breakChoices, st.breakMins))].sort((x, y) => x - y).map((v) => ({ v, label: String(v) })), (v) => set('breakMins', v))),
       row('stHours',
@@ -270,8 +275,7 @@
     const videos = () => videosOn ? el('section.panel.st-panel', null,
       el('h2', null, '📺 ', ph('stVideos')),
       row('stYouTube', seg(st.youtube !== false, [{ v: true, label: ph('on') }, { v: false, label: ph('off') }], (v) => set('youtube', v))),
-      row('stAges', el('div.st-hours', null, age('ageMin'), el('span', null, '–'), age('ageMax'))),
-      row('stVideoDaily', minutes('videoDaily'))) : null;
+      row('stAges', el('div.st-hours', null, age('ageMin'), el('span', null, '–'), age('ageMax')))) : null;
     if (part === 'usage') return usage();
     if (part === 'limits') return limits();
     if (part === 'videos') return videos();

@@ -91,3 +91,4 @@
 .st-dial-buttons .btn-big { width: 100%; font-size: 22px; min-height: 60px; }
 .st-cancel { min-height: 56px; background: none; font-size: 18px; text-decoration: underline; }
 .st-cancel .bi { align-items: center; }
+.st-panel .st-cap { margin: 0; font-size: 14px; }

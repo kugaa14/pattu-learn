@@ -72,8 +72,8 @@ Entries with `"sample": true` are examples with fake IDs and are skipped.
 - Watch every video yourself before adding it: the app only stops children from leaving to YouTube, it does not judge the content.
 
 ## Screen time
-In the parent area: daily limit, a separate limit for videos, play time before a break, break length, allowed hours,
-"whole app" or "videos only", YouTube on/off and the ages of the videos. Today's minutes and the last 7 days are shown there too.
+In the parent area: a daily limit for the whole app and one for videos only (both can be set; the video limit is never
+more than the whole-app one), play time before a break, break length, allowed hours, YouTube on/off and the ages of the videos. Today's minutes and the last 7 days are shown there too.
 A child who reaches a limit sees a calm rest screen; only a grown-up can open it again (hold the lock 3 s, then a sum).
 **Quick test:** in the parent area hold the version line ("Pattu Learn · ...") for 3 seconds: test mode adds 1- and 2-minute
 limits and a 1-minute break, warns 30 s before the end and lets a playing video run on for only 30 s. Hold it again to switch it off.

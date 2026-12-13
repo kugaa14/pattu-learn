@@ -7,6 +7,9 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
   again (the lock's ring was lying over it); holding the lock shows a big lock with a green ring filling in the middle of the
   screen (the finger hides the small lock in the corner), with "hold for 3 seconds".
 - **Seek bar:** under each video, drag to go forward or back (shows 0:12 / 0:27); the video keeps playing.
+- **Two daily limits together:** Time limits has "Whole app" and "Videos only" (both can be set); the video limit
+  can never be more than the whole-app one (it is lowered with it). The old "the limit is for" switch is gone: a saved
+  "videos only" limit becomes the videos-only limit.
 - **Time limits:** − and + change the minutes by 1 (hold to keep changing); the slider moves by 1 minute too.
 - **Parent area:** white cards, smaller Tamil text, tabs that slide sideways on small phones.
 - **Watch & Learn:** a fourth home card with YouTube videos chosen by the parent (`video-sources.json`, `npm run videos`):

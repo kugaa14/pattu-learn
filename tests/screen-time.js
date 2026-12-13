@@ -64,6 +64,15 @@ t = run(s, at(2026, 12, 12, 9, 0), 300, true, 'videos');
 expect('video limit', C.check(s, t, true).state, 'limit');
 expect('video limit: activities ok', C.check(s, t, false).state, 'ok');
 
+// 6b. both limits: the old "videos only" switch becomes the video limit; videos never more than the whole app
+s = C.clean({ settings: { daily: 20, applyTo: 'videos' } });
+expect('old videos-only -> video limit', s.settings.videoDaily, 20);
+expect('old videos-only -> no whole-app limit', s.settings.daily, 0);
+s = C.clean({ settings: { daily: 30, videoDaily: 45 } });
+expect('video limit cut to whole app', s.settings.videoDaily, 30);
+s = C.clean({ settings: { daily: 0, videoDaily: 45 } });
+expect('video limit alone stays', s.settings.videoDaily, 45);
+
 // 7. session and break; a long pause counts as a break
 s = C.blank(); s.settings.session = 10; s.settings.breakMins = 5;
 t = run(s, at(2026, 12, 12, 9, 0), 600, true, 'other');

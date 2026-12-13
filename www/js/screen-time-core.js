@@ -5,7 +5,8 @@
 // {
 //   v: 1,
 //   settings: { daily, videoDaily, session, breakMins, hours: null | { from: '07:00', to: '19:30' },
-//               applyTo: 'all' | 'videos', youtube, ageMin, ageMax, test },   minutes; 0 = no limit
+//               applyTo: 'all' (old saves: 'videos', see fitLimits), youtube, ageMin, ageMax, test },   minutes; 0 = no limit
+//   daily = whole app, videoDaily = videos only (never more than daily when both are set)
 //   days:     { '2026-12-12': { videos: seconds, other: seconds } }           last 14 days only
 //   session:  { secs, last }   active seconds since the last break; last = time of the last counted second
 //   breakUntil: time (ms) when the break ends, 0 = no break
@@ -32,7 +33,20 @@
     out.days = s.days && typeof s.days === 'object' ? s.days : {};
     out.session = Object.assign({ secs: 0, last: 0 }, s.session || {});
     out.extra = Object.assign({ day: '', mins: 0, free: false }, s.extra || {});
+    fitLimits(out.settings);
     return out;
+  }
+
+  // The parent can set both a whole-app limit (daily) and a videos-only limit (videoDaily).
+  // The old switch "the limit is for: videos only" becomes the videos-only limit. Videos never get more than the whole app.
+  function fitLimits(st) {
+    if (st.applyTo === 'videos') {
+      if (st.daily > 0) st.videoDaily = st.videoDaily > 0 ? Math.min(st.videoDaily, st.daily) : st.daily;
+      st.daily = 0;
+      st.applyTo = 'all';
+    }
+    if (st.daily > 0 && st.videoDaily > st.daily) st.videoDaily = st.daily;
+    return st;
   }
 
   const pad = (n) => String(n).padStart(2, '0');
@@ -114,5 +128,5 @@
     return out;
   }
 
-  window.ScreenTimeCore = { blank, clean, dayKey, today, tick, check, outsideHours, startBreak, endBreak, addMinutes, freeToday, resetToday, lastDays };
+  window.ScreenTimeCore = { blank, clean, fitLimits, dayKey, today, tick, check, outsideHours, startBreak, endBreak, addMinutes, freeToday, resetToday, lastDays };
 })();
