@@ -165,7 +165,7 @@
   const TITLES = { daily: 'stDaily', videoDaily: 'stVideoDaily', session: 'stSession' };
   function pickMinutes(key, current) {
     return new Promise((resolve) => {
-      const step = testMode() ? 1 : 5, min = step, max = Math.max(180, current || 0);
+      const step = 1, min = 1, max = Math.max(180, current || 0);   // − and + change it by one minute
       let n = current || (key === 'session' ? 20 : 30);
       const num = el('span.st-dial-n', null, String(n));
       const slider = el('input.st-slider', { type: 'range', min, max, step, value: n, 'aria-label': 'minutes',
@@ -176,6 +176,15 @@
         slider.style.setProperty('--fill', ((n - min) / (max - min)) * 100 + '%');
       };
       const close = (v) => { box.remove(); resolve(v); };
+      // holding − or + keeps changing it (one minute at a time, faster after a moment)
+      const hold = (d) => {
+        let t = 0, n0 = 0;
+        const go = () => { show(n + d); t = setTimeout(go, ++n0 > 5 ? 60 : 180); };
+        const stop = () => clearTimeout(t);
+        return { onpointerdown: (e) => { e.preventDefault(); stop(); n0 = 0; show(n + d); t = setTimeout(go, 450); },
+          onpointerup: stop, onpointerleave: stop, onpointercancel: stop,
+          onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(n + d); } } };
+      };
       const box = el('div.modal.st-dialog', { role: 'dialog', 'aria-modal': 'true' }, el('div.modal-card', null,
         el('div.st-dial-head', null,
           el('span.st-dial-icon', null, key === 'session' ? '🙆' : '⏱️'),
@@ -184,9 +193,9 @@
             el('span.st-dial-state' + (current ? '.on' : ''), null, ph(current ? 'stTimerOn' : 'stTimerOff')))),
         el('p.note', null, ph(HINTS[key])),
         el('div.st-dial', null,
-          el('button.st-round', { onclick: () => show(n - step), 'aria-label': 'less' }, '−'),
+          el('button.st-round', Object.assign({ 'aria-label': 'less' }, hold(-step)), '−'),
           slider,
-          el('button.st-round', { onclick: () => show(n + step), 'aria-label': 'more' }, '+')),
+          el('button.st-round', Object.assign({ 'aria-label': 'more' }, hold(step)), '+')),
         el('div.st-dial-value', null, num, el('span.st-dial-unit', null, ph('stMinutesWord'))),
         el('div.st-dial-buttons', null,
           el('button.btn-big', { onclick: () => close(n) }, ph(current ? 'stUpdate' : 'stTurnOn')),

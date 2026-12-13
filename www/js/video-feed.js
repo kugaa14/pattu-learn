@@ -190,7 +190,8 @@
       cards.forEach((c, j) => { if (Math.abs(j - i) <= 1) ensure(j); else drop(j); });
       players.forEach((p, j) => { if (p && j !== i) { p.pause(); p.mute(); } });
       if (i >= cards.length) return;   // the "all watched" card
-      if (!document.querySelector('.st-cover')) players[i].play();
+      // every video starts from the beginning when the child comes to it
+      if (!document.querySelector('.st-cover')) players[i].restart();
       clearTimeout(stallTimer);
       // not started by itself (slow internet, a phone that allows no autoplay): show a big play button
       stallTimer = setTimeout(() => { if (cur === i && players[i] && !players[i].playing) cards[i].classList.add('needs-tap'); }, 6000);

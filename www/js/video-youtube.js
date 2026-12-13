@@ -46,7 +46,7 @@
       if (frame) return;
       const q = new URLSearchParams({
         playsinline: 1, rel: 0, modestbranding: 1, enablejsapi: 1, controls: 0, fs: 0, disablekb: 1,
-        iv_load_policy: 3, cc_load_policy: 0, mute: muted ? 1 : 0, origin: location.origin,
+        iv_load_policy: 3, cc_load_policy: 0, mute: muted ? 1 : 0, start: 0, origin: location.origin,
       });
       frame = document.createElement('iframe');
       frame.className = 'reel-frame-yt';
@@ -78,6 +78,8 @@
       pause() { wantPlay = false; send('pauseVideo'); },
       toggle() { if (state === 1) this.pause(); else this.play(); },
       replay() { wantPlay = true; send('seekTo', [0, true]); send('playVideo'); },
+      // from the beginning (YouTube may remember where a video was left)
+      restart() { wantPlay = true; load(); send('seekTo', [0, true]); send('playVideo'); },
       mute() { muted = true; send('mute'); },
       unmute() { muted = false; send('unMute'); send('setVolume', [100]); },
       onState(f) { on.state.push(f); },

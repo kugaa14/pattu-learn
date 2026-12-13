@@ -1,6 +1,6 @@
 // Made by tools/make-sw.js: do not edit by hand. After any change in www/ run: npm run sw
 // Saves every app file on the first visit, then the app works without internet.
-const CACHE = 'pattu-learn-82ee7df3a0e4';
+const CACHE = 'pattu-learn-8b5b90d6090a';
 const FILES = [
   "activities/countObjects.js",
   "activities/findPicture.js",

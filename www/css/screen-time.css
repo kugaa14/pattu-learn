@@ -13,8 +13,7 @@
 .st-text .en { font-size: 0.7em; font-weight: 400; }
 .st-count { font-size: clamp(48px, 12vmin, 90px); font-weight: 800; font-variant-numeric: tabular-nums; }
 .st-home { background: #fff; color: var(--ink); }
-.st-parent { display: flex; align-items: center; gap: 12px; margin-top: 8px; opacity: 0.85; font-size: 16px; }
-.st-parent .lock { position: static; }
+.st-parent { display: flex; align-items: center; gap: 28px; margin-top: 16px; opacity: 0.85; font-size: 16px; }
 
 /* stretch and drink water: a slow, gentle sway (never faster than once in 2 seconds) */
 .st-pose { display: inline-block; animation: st-sway 4s ease-in-out infinite; }

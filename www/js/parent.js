@@ -12,7 +12,7 @@
   function lockButton(onOpen) {
     const secs = CONFIG.parentHoldSeconds || 3;
     const ring = el('span.lock-ring', { html:
-      '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" /></svg>' });
+      '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="track" cx="32" cy="32" r="28" /><circle class="bar" cx="32" cy="32" r="28" /></svg>' });
     const btn = el('button.lock', { 'aria-label': 'Parent area (hold 3 seconds)' }, ring, el('span.lock-icon', null, '🔒'));
     let timer = 0, startedAt = 0;
     const cancel = () => {
@@ -164,7 +164,7 @@
           el('span.p-stat-num.avatars', null, s.profiles.map((p) => avatarOf(p)).join('')),
           el('span.p-stat-label', null, ph('children')))) : null;
 
-      const bar = el('nav.p-tabs', { role: 'tablist', style: { gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` } },
+      const bar = el('nav.p-tabs', { role: 'tablist', style: { gridTemplateColumns: `repeat(${tabs.length}, minmax(82px, 1fr))` } },
         tabs.map((t) => el('button.p-tab' + (t.id === tab ? '.on' : ''), {
           role: 'tab', 'aria-selected': t.id === tab ? 'true' : 'false',
           onclick: () => { tab = t.id; draw(); root.scrollTo && root.scrollTo(0, 0); window.scrollTo(0, 0); },
@@ -202,6 +202,9 @@
           el('button.btn-big.secondary.close', { onclick: onClose }, ph('close'))),
         glance, bar,
         el('div.p-page', { role: 'tabpanel' }, pages[tab]())));
+      // small phones: the tabs scroll sideways; keep the open one in view
+      const onTab = bar.querySelector('.p-tab.on');
+      if (onTab && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = onTab.offsetLeft - (bar.clientWidth - onTab.offsetWidth) / 2;
     };
     draw();
   }

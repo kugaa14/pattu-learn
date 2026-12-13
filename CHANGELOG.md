@@ -3,6 +3,11 @@
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
 ## 0.9.0 (versionCode 24) - 2026-12-12
+- **Fixes:** every video starts from the beginning; the "Go to the home screen" button on the rest screen works
+  again (the lock's ring was lying over it); holding the lock makes it bigger with a green ring that fills, so the
+  parent can see it filling.
+- **Time limits:** − and + change the minutes by 1 (hold to keep changing); the slider moves by 1 minute too.
+- **Parent area:** white cards, smaller Tamil text, tabs that slide sideways on small phones.
 - **Watch & Learn:** a fourth home card with YouTube videos chosen by the parent (`video-sources.json`, `npm run videos`):
   big filter tiles (Tamil, English, Numbers, Shapes, Rhymes, Favourites; language), a Shorts-style feed (swipe up/down,
   9:16, starts muted with "tap for sound", plays the next one by itself), replay and favourite buttons. The YouTube
