@@ -6,6 +6,9 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
 - **Fixes:** every video starts from the beginning; the "Go to the home screen" button on the rest screen works
   again (the lock's ring was lying over it); holding the lock shows a big lock with a green ring filling in the middle of the
   screen (the finger hides the small lock in the corner), with "hold for 3 seconds".
+- **Tracing 4, 6, 9:** 9 is one smooth line (from where the bowl meets the tail, round, then down the tail; no
+  corner, no spike); 6 goes down, round the bowl and closes on its left stroke (no end sticking out); 4's
+  crossbar is straight where it meets the slanted line. `node tools/make-english.js 4 6 9` rewrites only those.
 - **Seek bar:** under each video, drag to go forward or back (shows 0:12 / 0:27); the video keeps playing.
 - **Two daily limits together:** Time limits has "Whole app" and "Videos only" (both can be set); the video limit
   can never be more than the whole-app one (it is lowered with it). The old "the limit is for" switch is gone: a saved

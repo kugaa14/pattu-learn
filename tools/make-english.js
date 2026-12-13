@@ -1,6 +1,7 @@
 // ONE-TIME generator: writes the English stroke data (capitals A-Z, digits 0-9, small letters a-z)
 // into www/data/strokes.js, fitted to the Lexend Bold letter shapes. Tamil letters are kept as they are.
-//   node tools/make-english.js
+//   node tools/make-english.js          (all English letters and digits)
+//   node tools/make-english.js 4 6 9    (only these; the others in strokes.js are kept as they are)
 // Run it again only if the English font changes (then measure the new font first, see BOX and the numbers
 // below). Fix one letter by hand with tools/stroke-maker.html instead.
 //
@@ -58,12 +59,14 @@ const CAPS = {
   1: [[[0.1, 0.24], ...CU([0.5, 0]), [0.5, 1]], [[0, 1], [1, 1]]],
   2: [[...arcU(0.5, 0.28, 0.45, 0.28, -165, 25), ...CU([0, 1]), [1, 1]]],
   3: [[[0.06, 0], ...CU([0.9, 0]), ...CU([0.4, 0.42]), ...arcU(0.47, 0.7, 0.5, 0.29, -105, 150).slice(1)]],   // Lexend 3: flat top
-  4: [[[0.72, 0], ...CU([0, 0.68]), [1, 0.68]], [[0.72, 0], [0.72, 1]]],
+  4: [[[0.72, 0], ...CU([0, 0.76]), [1, 0.76]], [[0.72, 0], [0.72, 1]]],   // corner at the bar's height: no kink
   5: [[[0.14, 0], ...CU([0.1, 0.46]), ...arcU(0.48, 0.7, 0.47, 0.3, -130, 150)], [[0.14, 0], [0.92, 0]]],
-  6: [[[0.88, 0.04], [0.45, 0.12], [0.12, 0.42], ...arcU(0.5, 0.7, 0.42, 0.3, 180, -180)]],
+  // 6: down from the top, round the bowl anticlockwise; it ends at the bowl's top and the app joins it to the left stroke
+  6: [[[0.72, 0.02], [0.5, 0.12], [0.3, 0.3], [0.15, 0.52], ...arcU(0.5, 0.7, 0.42, 0.3, 190, -90).slice(1)]],
   7: [[[0, 0], ...CU([1, 0]), [0.35, 1]]],
   8: [[...arcU(0.5, 0.25, 0.4, 0.25, -30, -270), ...arcU(0.5, 0.75, 0.48, 0.25, -90, 270).slice(1), ...arcU(0.5, 0.25, 0.4, 0.25, 90, -30).slice(1)]],
-  9: [[...arcU(0.5, 0.3, 0.42, 0.3, 0, -360), ...CU([0.92, 0.3]), [0.88, 0.62], [0.7, 0.88], [0.5, 1]]],
+  // 9: from where the bowl meets the tail, left along the bottom, up and over the top, down the right and the tail (no corner)
+  9: [[...arcU(0.5, 0.3, 0.42, 0.3, 85, 375), [0.89, 0.55], [0.8, 0.75], [0.66, 0.9], [0.5, 1]]],
 };
 // Lexend Bold ink boxes at size 1000 (left, right, top) from Chrome measureText.
 // Q uses the box of O (its tail goes outside the box on purpose).
@@ -128,12 +131,22 @@ const LOWER = {
   z: [line([117, XT], [430, XT]), line([430, XT], [117, B0]), line([117, B0], [430, B0])],
 };
 Object.assign(out, LOWER);
+const only = process.argv.slice(2);
+if (only.length) for (const k of Object.keys(out)) if (!only.includes(k)) delete out[k];
 
 // ---------- write: replace only the English letters and digits in strokes.js
 let text = fs.readFileSync(OUT, 'utf8');
 const nl = text.includes('\r\n') ? '\r\n' : '\n';
-text = text.replace(/^STROKES\["[A-Za-z0-9]"\] = .*\r?\n/gm, '');
-const add = Object.entries(out).map(([ch, s]) => `STROKES[${JSON.stringify(ch)}] = ${JSON.stringify(s)};`).join(nl);
-text = text.replace(/\s*$/, '') + nl + add + nl;
+if (only.length) {   // replace those lines where they are
+  for (const [ch, s] of Object.entries(out)) {
+    const line = `STROKES[${JSON.stringify(ch)}] = ${JSON.stringify(s)};`;
+    const re = new RegExp('^STROKES\\[' + JSON.stringify(ch).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\] = .*$', 'm');
+    text = re.test(text) ? text.replace(re, line) : text.replace(/\s*$/, '') + nl + line + nl;
+  }
+} else {
+  text = text.replace(/^STROKES\["[A-Za-z0-9]"\] = .*\r?\n/gm, '');
+  const add = Object.entries(out).map(([ch, s]) => `STROKES[${JSON.stringify(ch)}] = ${JSON.stringify(s)};`).join(nl);
+  text = text.replace(/\s*$/, '') + nl + add + nl;
+}
 fs.writeFileSync(OUT, text);
 console.log('strokes.js: ' + Object.keys(out).length + ' English letters and digits (Lexend Bold)');
