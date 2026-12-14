@@ -57,10 +57,14 @@ Entries with `"sample": true` are examples with fake IDs and are skipped.
 **A channel**
 1. Copy the channel link (`youtube.com/@name`) or its ID (`UC...`).
 2. Add `{ "type": "youtube-channel", "url": "<link>", "subject": "...", "language": "...", "max": 30 }`.
-   Only the channel's Shorts: use its `/shorts` link (or add `"shorts": true`).
+   Only the channel's Shorts: use its `/shorts` link (or add `"shorts": true`). Only its ordinary (wide) videos: its
+   `/videos` link (or `"shorts": false`). Add `"maxMinutes": 15` to leave out long videos (needs the API key below).
 3. Run `npm run videos`. If the script cannot find the channel's ID it says so: then put the `UC...` ID as the url
    (YouTube: the channel's About > Share channel > Copy channel ID). Live streams are left out (add `"live": true` to keep them).
 
+- **Two kinds of video.** Shorts (tall, 9:16) play in a swipe feed; wide videos (16:9) play in a player with "up next" below,
+  and fill the screen when the phone is turned (or with the ⛶ button). `npm run videos` finds out which kind each video is;
+  put `"shape": "short"` or `"shape": "wide"` on a source or in `video-overrides.json` if it is wrong.
 - `"guess": true` on a playlist or channel: subject and language are guessed from each title (count → numbers, ABC/phonics →
   english-letters, song → rhymes, Tamil letters in the title → Tamil). `"items"` still wins.
 - `subject`: tamil-letters, english-letters, numbers, shapes, colours, rhymes or other. `language`: ta, en or both.

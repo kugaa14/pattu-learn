@@ -3,6 +3,12 @@
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
 ## 0.9.0 (versionCode 24) - 2026-12-12
+- **Watch & Learn, two kinds of video:** Shorts (tall, swipe up and down) and wide videos (a player with "up next" below;
+  turning the phone fills the screen, ⛶ does it too and turns the video when the phone stays upright). A new list page:
+  subject and language chips in one row, a row of Shorts, big video cards with their length, tabs at the bottom
+  (Home, Shorts, Videos, Favourites). No words over a playing video: a tap shows the title, play/pause and the seek bar
+  for 4 seconds. `npm run videos` marks each video short or wide (channel `/shorts` and `/videos` links) and can leave out
+  long ones (`maxMinutes`). 29 wide videos added (english_jar, Viji for Littles).
 - **Fixes:** every video starts from the beginning; the "Go to the home screen" button on the rest screen works
   again (the lock's ring was lying over it); holding the lock shows a big lock with a green ring filling in the middle of the
   screen (the finger hides the small lock in the corner), with "hold for 3 seconds".

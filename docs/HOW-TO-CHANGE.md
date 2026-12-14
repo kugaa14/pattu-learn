@@ -180,6 +180,8 @@ sound on/off, tracing Easy/Normal, Contact us on WhatsApp, and about and privacy
 ## Videos and screen time
 - Add videos: README.md, section "Videos (Watch & Learn)": edit `video-sources.json`, then `npm run videos`, `npm run sw`, `npm test`.
 - Tamil titles for videos: `video-overrides.json` (`"title_ta"`). Hide a video: its ID in `"blocked"`.
+- Shorts or wide videos from a channel: its `/shorts` or `/videos` link in `video-sources.json`. A video in the wrong
+  kind: `"shape": "short"` or `"wide"` in `video-overrides.json`.
 - Switch the video page off: `config.js` → `videos: { on: false }`. Screen time off: `screenTime: { on: false }`.
 - Limits, warning time, the extra minutes a playing video gets: `config.js` → `screenTime`.
 - Quick test of screen time: parent area, hold the version line 3 s (test mode, 1-minute limits).

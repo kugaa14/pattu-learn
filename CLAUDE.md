@@ -231,10 +231,17 @@ The picture game treats A and a as the same first letter.
 ## Watch & Learn (videos) and screen time (0.9.0, removable)
 - Switches: `CONFIG.videos.on`, `CONFIG.screenTime.on`. Off = no home card, no route, no parent panel, nothing runs.
   Own files: js/video-feed.js, js/video-youtube.js (adapter: create(box, video) → load/play/pause/toggle/replay/restart/seek/mute/unmute/
-  onState/onEnded/onError/onTime/destroy; every video starts at 0:00; a seek bar `.reel-seek` per card; `VideoPlayers.<platform>`), js/screen-time-core.js (rules, no DOM, tests/screen-time.js),
+  onState/onEnded/onError/onTime/destroy; every video starts at 0:00; a seek bar `.reel-seek` in each overlay; `VideoPlayers.<platform>`), js/screen-time-core.js (rules, no DOM, tests/screen-time.js),
   js/screen-time.js (UI, `ScreenTime.setWatching/videoEnded/mayContinue`, event `screentime:stop`), js/safety.js,
   css/watch.css, css/screen-time.css. Saved under their own keys (`Store.loadOther/saveOther`): `pattu-learn-screen-time`,
   `pattu-learn-videos`; never in the progress object (no DATA_VERSION change).
+- Two kinds (`shape` in videos.js): 'short' (9:16, swipe feed `#/watch/v/<id>`) and 'wide' (16:9, `#/watch/w/<id>`: player +
+  up next; a phone turned sideways fills the screen by CSS; ⛶ = full screen + orientation lock, or `.turned` rotates the
+  stage when the phone stays upright). No shape = short. The list `#/watch`: subject/language chips (one scrolling row),
+  tabs at the bottom (`TABS`: home = Shorts row + video cards, shorts, videos, starred). Over a playing video no words:
+  `overlay()` shows title, play/pause and seek bar on a tap for 4 s (`.vstage.show-ui`).
+  update-videos.js: /shorts link = UUSH list, /videos = UULF list, else asks youtube.com/shorts/<id> (200 = Short);
+  `duration` and `maxMinutes` need the API key.
 - Videos: `video-sources.json` + `video-overrides.json` → `npm run videos` (tools/update-videos.js, tools/video-ids.js) →
   `www/data/videos.js` + `www/images/videos/<id>.jpg`. No key needed (oEmbed, RSS); optional `YOUTUBE_API_KEY` in `.env`.
 - CSP allows only `frame-src/child-src https://www.youtube-nocookie.com`. Frames are sandboxed (no popups/top navigation)

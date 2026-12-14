@@ -85,7 +85,8 @@
     player = VideoFeed.start(root(), videoId, {
       home: () => go('#/home'),
       list: () => go('#/watch'),
-      open: (id) => go('#/watch/v/' + encodeURIComponent(id)),
+      open: (id) => go('#/watch/v/' + encodeURIComponent(id)),        // a Short: the swipe feed
+      openWide: (id) => go('#/watch/w/' + encodeURIComponent(id)),    // a wide video: the player
     });
   }
 
@@ -264,7 +265,7 @@
     else if (parts[0] === 'play') playScreen();
     else if (parts[0] === 'p') gamesScreen(parts[1]);
     else if (parts[0] === 'g') gameScreen(parts[1], parts[2]);
-    else if (parts[0] === 'watch' && videosOn()) watchScreen(parts[1] === 'v' ? decodeURIComponent(parts[2] || '') : null);
+    else if (parts[0] === 'watch' && videosOn()) watchScreen(parts[1] === 'v' || parts[1] === 'w' ? decodeURIComponent(parts[2] || '') : null);
     else home();
     U.fitTitles();
     window.scrollTo(0, 0);

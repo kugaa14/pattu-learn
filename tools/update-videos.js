@@ -122,7 +122,7 @@ async function fromSource(src, i) {
     if (src.type === 'youtube-video') {
       const id = videoId(src.url);
       if (!id) { warn(`${where}: no YouTube video ID in "${src.url}"`); return []; }
-      found = [{ id, title: src.title_en || (await titleOf(id)) || id, title_ta: src.title_ta }];
+      found = [{ id, title: src.title_en || (await titleOf(id)) || id, title_ta: src.title_ta, shape: /\/shorts\//.test(src.url) ? 'short' : null }];
     } else if (src.type === 'youtube-playlist') {
       const list = playlistId(src.url);
       if (!list) { warn(`${where}: no playlist ID in "${src.url}"`); return []; }
@@ -132,9 +132,11 @@ async function fromSource(src, i) {
       if (!ref) { warn(`${where}: not a channel link: "${src.url}"`); return []; }
       const id = await channelId(ref, src.url);
       if (!id) return [];
-      // "shorts": true (or a /shorts link): only the channel's Shorts (YouTube's list UUSH...), else all uploads (UU...)
-      const shorts = src.shorts != null ? src.shorts : /\/shorts\/?$/.test(src.url);
-      found = await playlistVideos(shorts ? 'UUSH' + id.slice(2) : uploadsOf(id), max);
+      // a /shorts link (or "shorts": true): only the channel's Shorts (YouTube's list UUSH...);
+      // a /videos link (or "shorts": false): only its ordinary wide videos (UULF...); otherwise all uploads (UU...)
+      const shorts = src.shorts != null ? src.shorts : /\/shorts\/?$/.test(src.url) ? true : /\/videos\/?$/.test(src.url) ? false : null;
+      found = await playlistVideos(shorts === true ? 'UUSH' + id.slice(2) : shorts === false ? 'UULF' + id.slice(2) : uploadsOf(id), max);
+      if (shorts != null) found.forEach((v) => { v.shape = shorts ? 'short' : 'wide'; });
     } else { warn(`${where}: unknown type (use youtube-video, youtube-playlist or youtube-channel)`); return []; }
   } catch (e) { warn(`${where} "${src.url}": ${e.message}. Skipped this time.`); return []; }
   console.log(`  ${where}: ${found.length} video(s)`);
@@ -143,14 +145,15 @@ async function fromSource(src, i) {
   const per = src.items || {};   // per-video changes inside a playlist or channel: { "<video ID>": { subject, ... } }
   // titles without #hashtags (YouTube Shorts are full of them)
   const tidy = (t) => String(t || '').replace(/(^|\s)#[^\s#]*/g, ' ').replace(/\s{2,}/g, ' ').trim();
-  return found.map((v) => Object.assign({ platform: 'youtube', id: v.id, title_en: tidy(v.title) || v.id, title_ta: v.title_ta || '' }, base,
+  return found.map((v) => Object.assign({ platform: 'youtube', id: v.id, title_en: tidy(v.title) || v.id, title_ta: v.title_ta || '',
+    shape: src.shape || v.shape || null, maxMinutes: src.maxMinutes || null }, base,
     src.guess ? guess(v.title) : {}, per[v.id] || {},
     { sourceUrl: 'https://www.youtube.com/watch?v=' + v.id }));
 }
 
 // "guess": true on a source: subject and language from the title (Tamil letters in it = Tamil). "items" still win.
 const GUESS = [
-  ['tamil-letters', /tamil (letters?|alphabets?)|உயிர் எழுத்து|மெய் எழுத்து|எழுத்துக்கள்|எழுத்துகள்|ezhuth/i],
+  ['tamil-letters', /tamil (letters?|alphabets?|vowels?|consonants?)|உயிர் எழுத்து|மெய் எழுத்து|எழுத்துக்கள்|எழுத்துகள்|ezhuth/i],
   ['numbers', /\bcount(ing|s)?\b|number|\b1 ?(to|-) ?(5|10|20)\b|\b123\b|எண்கள்/i],
   ['colours', /colou?r|நிறம்|வண்ண/i],
   ['shapes', /shape|triangle|circle|square|வடிவ/i],
@@ -162,6 +165,31 @@ function guess(title) {
   if (/[\u0B80-\u0BFF]/.test(t)) out.language = 'ta';
   const hit = GUESS.find(([, re]) => re.test(t));
   if (hit) out.subject = hit[0];
+  return out;
+}
+
+// "short" (a 9:16 YouTube Short) or "wide" (an ordinary 16:9 video): YouTube opens /shorts/<id> only for a Short
+// and sends anything else on to /watch.
+async function shapeOf(id) {
+  try {
+    const r = await fetch('https://www.youtube.com/shorts/' + id, { redirect: 'manual', signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'Mozilla/5.0 (video list maker)' } });
+    return r.status === 200 ? 'short' : 'wide';
+  } catch (e) { warn(`video ${id}: could not tell if it is a Short (${e.message}); shown as a wide video`); return 'wide'; }
+}
+
+// lengths in seconds, only with YOUTUBE_API_KEY (50 videos a request): { <id>: seconds }
+async function lengths(ids) {
+  const out = {};
+  if (!KEY) return out;
+  for (let i = 0; i < ids.length; i += 50) {
+    try {
+      const j = await get('https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=' + ids.slice(i, i + 50).join(',') + '&key=' + KEY, 'json');
+      for (const it of j.items || []) {
+        const m = String(it.contentDetails.duration).match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+        if (m) out[it.id] = (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+      }
+    } catch (e) { warn(`video lengths: ${e.message}`); }
+  }
   return out;
 }
 
@@ -193,15 +221,23 @@ async function main() {
     seen.add(v.id);
     list.push(Object.assign(v, (over.videos || {})[v.id] || {}));
   }
+  for (const v of list) if (v.shape !== 'short' && v.shape !== 'wide') v.shape = await shapeOf(v.id);
+  // "maxMinutes" on a source: longer videos are left out (needs the API key to know the length)
+  const secs = await lengths(list.map((v) => v.id));
+  for (let i = list.length - 1; i >= 0; i--) {
+    const v = list[i];
+    v.duration = secs[v.id] || null;
+    if (v.maxMinutes && v.duration && v.duration > v.maxMinutes * 60) { seen.delete(v.id); list.splice(i, 1); }
+  }
   fs.mkdirSync(THUMBS, { recursive: true });
   for (const v of list) v.thumbnail = await thumbnail(v.id);
   // thumbnails of videos no longer listed are deleted
   for (const f of fs.readdirSync(THUMBS)) if (!seen.has(f.replace(/\.jpg$/, '')) || blocked.has(f.replace(/\.jpg$/, ''))) fs.unlinkSync(path.join(THUMBS, f));
-  const fields = ['platform', 'id', 'title_en', 'title_ta', 'thumbnail', 'subject', 'language', 'ageMin', 'ageMax', 'sourceUrl', 'source'];
+  const fields = ['platform', 'id', 'title_en', 'title_ta', 'thumbnail', 'subject', 'language', 'ageMin', 'ageMax', 'shape', 'duration', 'sourceUrl', 'source'];
   const clean = list.map((v) => Object.fromEntries(fields.map((k) => [k, v[k] == null ? null : v[k]])));
   fs.writeFileSync(OUT, '// Made by: npm run videos (from video-sources.json and video-overrides.json). Do not edit by hand.\n' +
     'window.VIDEOS = ' + JSON.stringify(clean, null, 1).replace(/\n\s*/g, ' ').replace(/\}, \{/g, '},\n {') + ';\n');
-  console.log(`www/data/videos.js: ${clean.length} video(s)` + (warnings.length ? `, ${warnings.length} warning(s) above` : ''));
+  console.log(`www/data/videos.js: ${clean.length} video(s): ${clean.filter((v) => v.shape === 'short').length} Shorts, ${clean.filter((v) => v.shape === 'wide').length} wide` + (warnings.length ? `, ${warnings.length} warning(s) above` : ''));
   const noTa = clean.filter((v) => !v.title_ta).length;
   if (noTa) console.log(`  ${noTa} video(s) have no Tamil title yet: add "title_ta" in video-overrides.json`);
   console.log('Next: npm run sw, npm test');

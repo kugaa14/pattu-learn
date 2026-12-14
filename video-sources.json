@@ -1,5 +1,5 @@
 {
-  "help": "Videos for the Watch & Learn page. After a change: npm run videos, npm run sw, npm test. See README (Videos). Entries with \"sample\": true are examples with fake IDs and are skipped: copy one, put your link in \"url\", and delete \"sample\".",
+  "help": "Videos for the Watch & Learn page. After a change: npm run videos, npm run sw, npm test. See README (Videos). Entries with \"sample\": true are examples with fake IDs and are skipped: copy one, put your link in \"url\", and delete \"sample\". A channel link ending in /shorts gives its Shorts (9:16, swipe feed); ending in /videos gives its ordinary wide videos (16:9, turn the phone). \"maxMinutes\": leave out longer videos (needs YOUTUBE_API_KEY). \"shape\": \"short\" or \"wide\" if the tool guesses wrong.",
   "sources": [
     {
       "sample": true,
@@ -157,6 +157,28 @@
         }
       },
       "guess": true
+    },
+    {
+      "type": "youtube-channel",
+      "url": "https://www.youtube.com/@english_jar/videos",
+      "subject": "english-letters",
+      "language": "en",
+      "ageMin": 4,
+      "ageMax": 8,
+      "guess": true,
+      "max": 30,
+      "maxMinutes": 15
+    },
+    {
+      "type": "youtube-channel",
+      "url": "https://www.youtube.com/@Vijiforlittles/videos",
+      "subject": "other",
+      "language": "en",
+      "ageMin": 3,
+      "ageMax": 8,
+      "guess": true,
+      "max": 30,
+      "maxMinutes": 15
     }
   ]
 }

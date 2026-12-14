@@ -1,7 +1,11 @@
-// "Watch & Learn": the video page. #/watch = filters and the list; #/watch/v/<id> = the swipe feed from that video.
-// Videos come from www/data/videos.js (npm run videos). Players come from js/video-<platform>.js (VideoPlayers).
+// "Watch & Learn": the video page. Two kinds of video (shape in www/data/videos.js, from npm run videos):
+//   Shorts (9:16):  #/watch/v/<id> = the swipe feed from that Short;
+//   wide (16:9):    #/watch/w/<id> = the player with "up next" below; turning the phone fills the screen.
+// #/watch = the list: subject chips at the top, tabs at the bottom (home, Shorts, videos, favourites).
+// Over a playing video there are no words: a tap shows the title, the play/pause button and the seek bar for a while.
+// Videos come from www/data/videos.js. Players come from js/video-<platform>.js (VideoPlayers).
 // Switched off by CONFIG.videos.on = false. Uses ScreenTime (if on) for counting, ages and YouTube on/off.
-// Saved (own key): { filter: { subject, lang }, stars: { <childId>: [video ids] } }
+// Saved (own key): { filter: { subject, lang, tab }, stars: { <childId>: [video ids] }, soundOn }
 (function () {
   'use strict';
   const { el, bi } = U;
@@ -15,14 +19,26 @@
     { id: 'numbers', icon: '123', phrase: 'vNumbers', has: (v) => v.subject === 'numbers' },
     { id: 'shapes',  icon: '🔺', phrase: 'vShapes',  has: (v) => v.subject === 'shapes' || v.subject === 'colours' },
     { id: 'rhymes',  icon: '🎵', phrase: 'vRhymes',  has: (v) => v.subject === 'rhymes' },
-    { id: 'starred', icon: '⭐', phrase: 'vStarred', has: (v) => isStarred(v.id) },
   ];
+  // the tabs at the bottom of the list
+  const TABS = [
+    { id: 'home',    icon: '🏠', phrase: 'vHome' },
+    { id: 'shorts',  icon: '📱', phrase: 'vShorts' },
+    { id: 'videos',  icon: '📺', phrase: 'vVideos' },
+    { id: 'starred', icon: '⭐', phrase: 'vStarred' },
+  ];
+  const isWide = (v) => v.shape === 'wide';   // no shape (an old list) = a Short
   const LANGS = [{ id: 'all', phrase: 'vAll' }, { id: 'ta', phrase: 'vTamil' }, { id: 'en', phrase: 'vEnglish' }, { id: 'both', phrase: 'vBoth' }];
   const TAGS = { 'tamil-letters': ['அ', 'vTamilLetters'], 'english-letters': ['A', 'vEnglishLetters'], numbers: ['123', 'vNumbers'], shapes: ['🔺', 'vShapes'], colours: ['🎨', 'vShapes'], rhymes: ['🎵', 'vRhymes'] };
 
   let saved = null;
   const load = async () => {
-    if (!saved) saved = Object.assign({ filter: { subject: 'all', lang: 'all' }, stars: {} }, (await Store.loadOther(KEY)) || {});
+    if (!saved) {
+      saved = Object.assign({ filter: { subject: 'all', lang: 'all', tab: 'home' }, stars: {} }, (await Store.loadOther(KEY)) || {});
+      const f = saved.filter;
+      if (f.subject === 'starred') { f.subject = 'all'; f.tab = 'starred'; }   // favourites were a chip before
+      if (!TABS.some((t) => t.id === f.tab)) f.tab = 'home';
+    }
     return saved;
   };
   const save = () => Store.saveOther(KEY, saved);
@@ -50,59 +66,143 @@
       !(v.platform === 'youtube' && st.youtube === false) && v.ageMin <= st.ageMax && v.ageMax >= st.ageMin);
   }
   const langOk = (v, lang) => lang === 'all' || v.language === lang || (lang !== 'both' && v.language === 'both');
-  function filtered() {
+  // kind: 'short' | 'wide' | undefined (both); starred: only this child's favourites
+  function filtered(kind, starred) {
     const f = saved.filter, s = SUBJECTS.find((x) => x.id === f.subject) || SUBJECTS[0];
-    return allowed().filter((v) => s.has(v) && langOk(v, f.lang));
+    return allowed().filter((v) => s.has(v) && langOk(v, f.lang) && (!kind || (kind === 'wide') === isWide(v)) && (!starred || isStarred(v.id)));
   }
   const titleOf = (v) => (saved.filter.lang === 'en' ? v.title_en : v.title_ta || v.title_en) || '';
 
   function start(root, videoId, opts) {
     let feed = null, gone = false;
-    load().then(() => { if (!gone) (videoId ? (feed = startFeed(root, videoId, opts)) : picker(root, opts)); });
+    load().then(() => {
+      if (gone) return;
+      const v = videoId && (window.VIDEOS || []).find((x) => x.id === videoId);
+      if (!videoId) picker(root, opts);
+      else if (v && isWide(v)) feed = startWide(root, videoId, opts);
+      else feed = startFeed(root, videoId, opts);
+    });
     return { destroy() { gone = true; if (feed) feed.destroy(); } };
   }
-
-  // ---------- the filters and the list
-  function picker(root, opts) {
-    const draw = () => {
-      const f = saved.filter;
-      const list = filtered();
-      const chip = (x, on, pick, cls) => el('button.watch-chip' + (cls || '') + (on ? '.on' : ''), { 'aria-pressed': on ? 'true' : 'false', onclick: pick },
-        x.icon ? el('span.watch-chip-icon', null, x.icon) : null, ph(x.phrase));
-      const set = (k, v) => { f[k] = v; save(); draw(); };
-      const all = allowed();
-      const youtubeOff = window.ScreenTime && ScreenTime.on() && ScreenTime.settings().youtube === false;
-      let body;
-      if (!list.length) {
-        const why = youtubeOff ? 'vOff' : !(window.VIDEOS || []).length ? 'vNoVideos' : 'vNone';
-        body = el('div.watch-empty', null, el('div.watch-empty-pic', { 'aria-hidden': 'true' }, youtubeOff ? '😴' : '🙈'), el('p', null, ph(why)));
-        if (why === 'vNone') Sound.say(U.phrase('vNone'), { show: false });
-      } else {
-        body = el('div.watch-list', null,
-          el('button.btn-big.watch-go', { onclick: () => opts.open(list[0].id) }, el('span.watch-go-icon', null, '▶'), ph('vStart')),
-          el('div.watch-grid', null, list.map((v) => el('button.watch-item', { onclick: () => opts.open(v.id), 'aria-label': v.title_en },
-            v.thumbnail ? el('img', { src: v.thumbnail, alt: '', loading: 'lazy' }) : el('span.watch-noimg', null, '🎬'),
-            el('span.watch-item-title', null, titleOf(v)),
-            isStarred(v.id) ? el('span.watch-item-star', null, '⭐') : null))));
-      }
-      root.replaceChildren(el('div.watch', null,
-        U.topbar(ph('watchLearn'), opts.home),
-        navigator.onLine === false ? el('p.watch-offline', null, '📶 ', ph('vOffline')) : null,
-        all.length ? el('div.watch-chips', null, SUBJECTS.map((x) => chip(x, f.subject === x.id, () => set('subject', x.id), '.s-' + x.id))) : null,
-        all.length ? el('div.watch-langs', null, LANGS.map((x) => chip(x, f.lang === x.id, () => set('lang', x.id), '.lang'))) : null,
-        body));
-      U.fitTitles();
-    };
-    draw();
-  }
+  const openVideo = (opts, v) => (isWide(v) ? opts.openWide(v.id) : opts.open(v.id));
 
   // 75 -> "1:15"
   const clock = (secs) => { const n = Math.max(0, Math.floor(secs || 0)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
 
-  // ---------- the feed: one video per screen, swipe up and down
+  // ---------- the list: subject chips, a row of Shorts, big video cards, tabs at the bottom
+  function picker(root, opts) {
+    let keepScroll = 0;
+    const draw = () => {
+      const f = saved.filter;
+      const set = (k, v) => { f[k] = v; save(); keepScroll = k === 'tab' ? 0 : window.scrollY; draw(); };
+      const chip = (x, on, pick, cls) => el('button.wk-chip' + (cls || '') + (on ? '.on' : ''), { 'aria-pressed': on ? 'true' : 'false', onclick: pick },
+        x.icon ? el('span.wk-chip-icon', null, x.icon) : null, ph(x.phrase));
+      const star = (v) => (isStarred(v.id) ? el('span.wk-star', { 'aria-hidden': 'true' }, '⭐') : null);
+      const shortCard = (v) => el('button.wk-short', { onclick: () => openVideo(opts, v), 'aria-label': v.title_en },
+        el('span.wk-short-pic', null, v.thumbnail ? el('img', { src: v.thumbnail, alt: '', loading: 'lazy' }) : el('span.wk-noimg', null, '🎬'), star(v)),
+        el('span.wk-title', null, titleOf(v)));
+      const wideCard = (v) => el('button.wk-video', { onclick: () => openVideo(opts, v), 'aria-label': v.title_en },
+        el('span.wk-video-pic', null, v.thumbnail ? el('img', { src: v.thumbnail, alt: '', loading: 'lazy' }) : el('span.wk-noimg', null, '🎬'),
+          v.duration ? el('span.wk-time', null, clock(v.duration)) : null, star(v)),
+        el('span.wk-title', null, titleOf(v)));
+      const head = (phrase, more) => el('div.wk-head', null, el('h2', null, ph(phrase)),
+        more ? el('button.wk-more', { onclick: more, 'aria-label': 'See all' }, '›') : null);
+
+      const all = allowed();
+      const starred = f.tab === 'starred';
+      const shorts = f.tab === 'videos' ? [] : filtered('short', starred);
+      const wides = f.tab === 'shorts' ? [] : filtered('wide', starred);
+      const youtubeOff = window.ScreenTime && ScreenTime.on() && ScreenTime.settings().youtube === false;
+      let body;
+      if (!shorts.length && !wides.length) {
+        const why = youtubeOff ? 'vOff' : !(window.VIDEOS || []).length ? 'vNoVideos' : 'vNone';
+        body = el('div.watch-empty', null, el('div.watch-empty-pic', { 'aria-hidden': 'true' }, youtubeOff ? '😴' : starred ? '⭐' : '🙈'), el('p', null, ph(why)));
+        if (why === 'vNone') Sound.say(U.phrase('vNone'), { show: false });
+      } else if (f.tab === 'shorts') {
+        body = el('div.wk-short-grid', null, shorts.map(shortCard));
+      } else if (f.tab === 'videos') {
+        body = el('div.wk-video-grid', null, wides.map(wideCard));
+      } else {
+        // home and favourites: a row of Shorts (swipe sideways), then the videos
+        body = el('div.wk-body', null,
+          shorts.length ? head('vShorts', f.tab === 'home' ? () => set('tab', 'shorts') : null) : null,
+          shorts.length ? el('div.wk-shelf', null, shorts.slice(0, starred ? shorts.length : 24).map(shortCard)) : null,
+          wides.length && shorts.length ? head('vVideos', f.tab === 'home' ? () => set('tab', 'videos') : null) : null,
+          wides.length ? el('div.wk-video-grid', null, wides.map(wideCard)) : null);
+      }
+      root.replaceChildren(el('div.watch.wk', null,
+        U.topbar(ph('watchLearn'), opts.home),
+        navigator.onLine === false ? el('p.watch-offline', null, '📶 ', ph('vOffline')) : null,
+        all.length ? el('div.wk-chips', null,
+          SUBJECTS.map((x) => chip(x, f.subject === x.id, () => set('subject', x.id), '.s-' + x.id)),
+          el('span.wk-chip-gap'),
+          LANGS.filter((x) => x.id === 'ta' || x.id === 'en').map((x) => chip(x, f.lang === x.id, () => set('lang', f.lang === x.id ? 'all' : x.id), '.lang'))) : null,
+        body,
+        el('nav.wk-nav', null, TABS.map((t) => el('button.wk-tab' + (f.tab === t.id ? '.on' : ''), { 'aria-pressed': f.tab === t.id ? 'true' : 'false', onclick: () => set('tab', t.id) },
+          el('span.wk-tab-icon', null, t.icon), ph(t.phrase))))));
+      U.fitTitles();
+      window.scrollTo(0, keepScroll);
+      const on = root.querySelector('.wk-chip.on');
+      if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+    draw();
+  }
+
+  // ---------- the buttons over a video: hidden while it plays; a tap shows them for a few seconds
+  //   title + subject at the top, a big play/pause in the middle, the seek bar (and extra buttons) at the bottom
+  function overlay(stage, v, getPlayer, extra) {
+    let timer = 0;
+    const hideSoon = () => { clearTimeout(timer); timer = setTimeout(() => { const p = getPlayer(); if (p && p.playing) stage.classList.remove('show-ui'); }, 4000); };
+    const show = () => { stage.classList.add('show-ui'); hideSoon(); };
+    const tag = TAGS[v.subject];
+    const seekTime = el('span.reel-seek-time', null, '0:00');
+    const paint = (t, d) => {
+      seek.style.setProperty('--fill', (d ? (t / d) * 100 : 0) + '%');
+      seekTime.textContent = clock(t) + ' / ' + clock(d);
+    };
+    const seek = el('input.reel-seek-bar', { type: 'range', min: 0, max: 100, step: 0.5, value: 0, 'aria-label': 'Video position',
+      onpointerdown: (e) => { e.stopPropagation(); clearTimeout(timer); },
+      oninput: () => { seek._drag = true; paint(Number(seek.value), Number(seek.max)); },
+      onchange: () => { seek._drag = false; const p = getPlayer(); if (p) p.seek(Number(seek.value)); hideSoon(); },
+    });
+    const mid = el('button.vc-mid', { 'aria-label': 'Play or pause', onclick: (e) => { e.stopPropagation(); const p = getPlayer(); if (p) p.toggle(); show(); } });
+    const parts = [
+      // a transparent cover over the player: taps show the buttons and never reach YouTube's links
+      el('button.reel-tap', { 'aria-label': 'Show the buttons', onclick: () => { if (stage.classList.contains('show-ui')) stage.classList.remove('show-ui'); else show(); } }),
+      el('div.vc-top', null, (extra && extra.top) || null, el('div.vc-words', null,
+        el('p.reel-title', null, titleOf(v)),
+        tag ? el('span.reel-tag', null, tag[0] + ' ', ph(tag[1])) : null)),
+      mid,
+      el('div.reel-seek', null, seek, seekTime, (extra && extra.bottom) || null),
+    ];
+    return {
+      parts,
+      show,
+      state(s) {   // the player's state: paused = the buttons stay; playing = they go after a while
+        mid.textContent = s === 1 ? '❚❚' : '▶';
+        if (s === 1) hideSoon(); else if (s === 2) { clearTimeout(timer); stage.classList.add('show-ui'); }
+      },
+      time(t, d) {
+        stage.classList.toggle('has-time', !!d);
+        if (!d || seek._drag) return;   // the child is dragging: leave the bar where the finger is
+        seek.max = d; seek.value = t; paint(t, d);
+      },
+      reset() { clearTimeout(timer); stage.classList.remove('show-ui', 'has-time'); mid.textContent = '▶'; },
+      stop() { clearTimeout(timer); },
+    };
+  }
+
+  // sound: players start muted (phones refuse autoplay with sound); one tap on this button turns sound on for good
+  function soundButton(onOn) {
+    const b = el('button.reel-sound', { onclick: () => { saved.soundOn = true; save(); b.remove(); onOn(); } },
+      el('span.reel-sound-icon', null, '🔇'), ph('vTapSound'));
+    return b;
+  }
+
+  // ---------- Shorts: one video per screen, swipe up and down
   function startFeed(root, videoId, opts) {
-    let list = filtered();
-    if (!list.some((v) => v.id === videoId)) list = allowed();
+    let list = filtered('short');
+    if (!list.some((v) => v.id === videoId)) list = allowed().filter((v) => !isWide(v));
     let first = list.findIndex((v) => v.id === videoId);
     if (first < 0) { opts.list(); return null; }
     const reduced = U.reducedMotion();
@@ -110,12 +210,11 @@
     let cur = -1, soundOn = !!saved.soundOn, stallTimer = 0;
     const st = () => window.ScreenTime && ScreenTime.on();
 
-    const soundBtn = el('button.reel-sound', { onclick: () => {
-      soundOn = saved.soundOn = true; save();
+    const soundBtn = soundButton(() => {
+      soundOn = true;
       players.forEach((p) => p && p.unmute());
       if (players[cur] && !players[cur].playing) players[cur].play();
-      soundBtn.remove();
-    } }, el('span.reel-sound-icon', null, '🔇'), ph('vTapSound'));
+    });
     const sideBtn = (icon, label, fn, cls) => el('button.reel-btn' + (cls || ''), { 'aria-label': label, onclick: (e) => { e.stopPropagation(); fn(e); } }, icon);
 
     list.forEach((v, i) => {
@@ -128,41 +227,19 @@
         if (isStarred(v.id)) Sound.fx.pop();
       }, isStarred(v.id) ? '.star.on' : '.star');
       star.textContent = isStarred(v.id) ? '⭐' : '☆';
-      const tag = TAGS[v.subject];
       const box = el('div.reel-player');
-      // the seek bar: drag to go forward or back in the video (shown once the player says how long it is)
-      const seekTime = el('span.reel-seek-time', null, '0:00');
-      const seek = el('input.reel-seek-bar', { type: 'range', min: 0, max: 100, step: 0.5, value: 0, 'aria-label': 'Video position',
-        onpointerdown: (e) => e.stopPropagation(),
-        oninput: () => { seek._drag = true; paint(Number(seek.value), Number(seek.max)); },
-        onchange: () => { seek._drag = false; if (players[i]) players[i].seek(Number(seek.value)); },
-      });
-      const paint = (t, d) => {
-        seek.style.setProperty('--fill', (d ? (t / d) * 100 : 0) + '%');
-        seekTime.textContent = clock(t) + ' / ' + clock(d);
-      };
-      const card = el('section.reel', { 'data-i': i },
-        el('div.reel-frame', null,
-          v.thumbnail ? el('img.reel-thumb', { src: v.thumbnail, alt: '' }) : el('div.reel-thumb.none', null, '🎬'),
-          box,
-          // a transparent cover over the player: taps play/pause here and never reach YouTube's links
-          el('button.reel-tap', { 'aria-label': 'Play or pause', onclick: () => { if (i === cur && players[i]) players[i].toggle(); } }),
-          el('span.reel-big', { 'aria-hidden': 'true' }, '▶'),
-          el('div.reel-side', null,
-            sideBtn('↺', 'Play again', () => { if (players[i]) players[i].replay(); }),
-            star,
-            sideBtn('☰', 'Back to the list', opts.list)),
-          el('div.reel-info', null,
-            el('p.reel-title', null, titleOf(v)),
-            tag ? el('span.reel-tag', null, tag[0] + ' ', ph(tag[1])) : null),
-          el('div.reel-seek', null, seek, seekTime)));
+      const frame = el('div.reel-frame.vstage');
+      const ui = overlay(frame, v, () => (i === cur ? players[i] : null));
+      frame.append(
+        v.thumbnail ? el('img.reel-thumb', { src: v.thumbnail, alt: '' }) : el('div.reel-thumb.none', null, '🎬'),
+        box, ...ui.parts,
+        el('div.reel-side', null,
+          sideBtn('↺', 'Play again', () => { if (players[i]) players[i].replay(); }),
+          star,
+          sideBtn('☰', 'Back to the list', opts.list)));
+      const card = el('section.reel', { 'data-i': i }, frame);
       card._box = box;
-      card._seek = (t, d) => {
-        if (!d) { card.classList.remove('has-time'); return; }
-        card.classList.add('has-time');
-        if (seek._drag) return;   // the child is dragging: leave the bar where the finger is
-        seek.max = d; seek.value = t; paint(t, d);
-      };
+      card._ui = ui;
       cards.push(card);
     });
     const end = el('section.reel.reel-end', null, el('div.reel-end-card', null,
@@ -181,10 +258,11 @@
         cards[i].classList.toggle('playing', s === 1);
         cards[i].classList.toggle('started', s === 1 || s === 2 || s === 3 || cards[i].classList.contains('started'));
         cards[i].classList.toggle('paused', s === 2);
+        if (i === cur) cards[i]._ui.state(s);
         if (i === cur && st()) ScreenTime.setWatching(s === 1);
         if (s === 1) cards[i].classList.remove('needs-tap');
       });
-      p.onTime((x) => cards[i]._seek(x.time, x.duration));
+      p.onTime((x) => cards[i]._ui.time(x.time, x.duration));
       p.onEnded(() => {
         if (i !== cur) return;
         if (st()) ScreenTime.videoEnded();
@@ -203,10 +281,11 @@
       players[i].destroy();
       players[i] = null;
       cards[i].classList.remove('playing', 'started', 'paused', 'needs-tap');
-      cards[i]._seek(0, 0);
+      cards[i]._ui.reset();
     }
     function setCurrent(i) {
       if (i === cur) return;
+      if (cards[cur]) cards[cur]._ui.reset();
       cur = i;
       if (st()) ScreenTime.setWatching(false);
       // only this card and its neighbours have a real player; the others show their picture
@@ -216,8 +295,8 @@
       // every video starts from the beginning when the child comes to it
       if (!document.querySelector('.st-cover')) players[i].restart();
       clearTimeout(stallTimer);
-      // not started by itself (slow internet, a phone that allows no autoplay): show a big play button
-      stallTimer = setTimeout(() => { if (cur === i && players[i] && !players[i].playing) cards[i].classList.add('needs-tap'); }, 6000);
+      // not started by itself (slow internet, a phone that allows no autoplay): show the play button
+      stallTimer = setTimeout(() => { if (cur === i && players[i] && !players[i].playing) { cards[i].classList.add('needs-tap'); cards[i]._ui.show(); } }, 6000);
     }
     function go(i) {
       while (i < cards.length && cards[i].classList.contains('broken')) i++;
@@ -255,6 +334,7 @@
         watcher.disconnect();
         clearTimeout(stallTimer);
         players.forEach((p, i) => p && drop(i));
+        cards.forEach((c) => c._ui.stop());
         window.removeEventListener('screentime:stop', stop);
         document.removeEventListener('keydown', keys);
         document.removeEventListener('visibilitychange', hidden);
@@ -263,5 +343,121 @@
     };
   }
 
-  window.VideoFeed = { start, SUBJECTS };
+  // ---------- wide videos: the player on top, "up next" below. Turning a phone sideways fills the screen with the
+  // video (CSS); the ⛶ button does it too: full screen + landscape where the phone allows it, otherwise the video is
+  // turned on the screen.
+  function startWide(root, videoId, opts) {
+    let list = filtered('wide');
+    if (!list.some((v) => v.id === videoId)) list = allowed().filter(isWide);
+    let i = list.findIndex((v) => v.id === videoId);
+    if (i < 0) { opts.list(); return null; }
+    const st = () => window.ScreenTime && ScreenTime.on();
+    let p = null, ui = null, stallTimer = 0, full = false;
+    const stage = el('div.wv-stage.vstage');
+    const next = el('div.wv-next');
+    const page = el('div.wv', null, U.topbar(ph('watchLearn'), opts.list), stage, next);
+    const soundBtn = saved.soundOn ? null : soundButton(() => { if (p) { p.unmute(); if (!p.playing) p.play(); } });
+    root.replaceChildren(page, soundBtn || '');
+
+    const portrait = () => window.innerHeight > window.innerWidth;
+    async function setFull(on) {
+      full = on;
+      page.classList.toggle('full', on);
+      page.classList.remove('turned');
+      if (on) {
+        try { if (page.requestFullscreen && !document.fullscreenElement) await page.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { /* not allowed here */ }
+        let locked = false;
+        try { await screen.orientation.lock('landscape'); locked = true; } catch (e) { /* most browsers allow it only in full screen */ }
+        if (full && !locked && portrait()) page.classList.add('turned');   // turn the video on the screen instead
+      } else {
+        try { screen.orientation.unlock(); } catch (e) { /* ignore */ }
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      }
+    }
+    const fullBtn = el('button.vc-btn', { 'aria-label': 'Full screen', onclick: (e) => { e.stopPropagation(); setFull(!full); ui.show(); } }, '⛶');
+    const closeBtn = el('button.vc-btn', { 'aria-label': 'Back to the list', onclick: (e) => { e.stopPropagation(); if (full) setFull(false); else opts.list(); } }, '✕');
+
+    function play(k) {
+      clearTimeout(stallTimer);
+      if (p) p.destroy();
+      if (ui) ui.stop();
+      if (st()) ScreenTime.setWatching(false);
+      i = k;
+      const v = list[i];
+      history.replaceState(null, '', '#/watch/w/' + encodeURIComponent(v.id));   // no new history step per video
+      const box = el('div.reel-player');
+      ui = overlay(stage, v, () => p, { top: closeBtn, bottom: fullBtn });
+      stage.classList.remove('started', 'playing', 'paused', 'needs-tap', 'show-ui', 'has-time');
+      stage.replaceChildren(v.thumbnail ? el('img.reel-thumb', { src: v.thumbnail, alt: '' }) : el('div.reel-thumb.none', null, '🎬'), box, ...ui.parts);
+      p = VideoPlayers[v.platform].create(box, v, { muted: true });
+      const me = p;
+      p.onState((s) => {
+        if (me !== p) return;
+        if (s === 1 && saved.soundOn) p.unmute();
+        stage.classList.toggle('playing', s === 1);
+        stage.classList.toggle('paused', s === 2);
+        if (s === 1 || s === 2 || s === 3) stage.classList.add('started');
+        if (s === 1) stage.classList.remove('needs-tap');
+        ui.state(s);
+        if (st()) ScreenTime.setWatching(s === 1);
+      });
+      p.onTime((x) => { if (me === p) ui.time(x.time, x.duration); });
+      p.onEnded(() => {
+        if (me !== p) return;
+        if (st()) ScreenTime.videoEnded();
+        if (!st() || ScreenTime.mayContinue()) play((i + 1) % list.length);
+      });
+      p.onError((code) => {
+        if (me !== p) return;
+        console.warn('Video skipped:', v.id, 'YouTube error', code);
+        list.splice(i, 1);
+        if (list.length) play(i % list.length); else opts.list();
+      });
+      if (!document.querySelector('.st-cover')) p.restart(); else p.load();
+      stallTimer = setTimeout(() => { if (me === p && !p.playing) { stage.classList.add('needs-tap'); ui.show(); } }, 6000);
+      // up next: the videos after this one (then from the start)
+      const after = list.slice(i + 1).concat(list.slice(0, i));
+      next.replaceChildren(el('h2.wv-next-head', null, ph('vUpNext')), el('div.wk-video-grid', null, after.map((w) =>
+        el('button.wk-video', { onclick: () => { play(list.indexOf(w)); window.scrollTo(0, 0); }, 'aria-label': w.title_en },
+          el('span.wk-video-pic', null, w.thumbnail ? el('img', { src: w.thumbnail, alt: '', loading: 'lazy' }) : el('span.wk-noimg', null, '🎬'),
+            w.duration ? el('span.wk-time', null, clock(w.duration)) : null, isStarred(w.id) ? el('span.wk-star', null, '⭐') : null),
+          el('span.wk-title', null, titleOf(w))))));
+    }
+
+    const stop = () => { if (p) p.pause(); };
+    const keys = (e) => {
+      if (document.querySelector('.modal, .st-cover')) return;
+      if (e.key === ' ') { e.preventDefault(); if (p) p.toggle(); ui.show(); }
+      else if (e.key === 'f') setFull(!full);
+      else if (e.key === 'Escape') { if (full) setFull(false); else opts.list(); }
+    };
+    const hidden = () => { if (document.hidden) stop(); };
+    const leftFull = () => { if (!document.fullscreenElement && full && !page.classList.contains('turned')) setFull(false); };
+    // turned by hand while the video is turned on the screen: the phone is sideways now, so stop turning it
+    const turned = () => { if (!portrait()) page.classList.remove('turned'); else if (full && !document.fullscreenElement) page.classList.add('turned'); };
+    window.addEventListener('screentime:stop', stop);
+    document.addEventListener('keydown', keys);
+    document.addEventListener('visibilitychange', hidden);
+    document.addEventListener('fullscreenchange', leftFull);
+    window.addEventListener('resize', turned);
+    play(i);
+    window.scrollTo(0, 0);
+
+    return {
+      destroy() {
+        clearTimeout(stallTimer);
+        if (p) p.destroy();
+        if (ui) ui.stop();
+        if (full) setFull(false);
+        window.removeEventListener('screentime:stop', stop);
+        document.removeEventListener('keydown', keys);
+        document.removeEventListener('visibilitychange', hidden);
+        document.removeEventListener('fullscreenchange', leftFull);
+        window.removeEventListener('resize', turned);
+        if (st()) ScreenTime.setWatching(false);
+      },
+    };
+  }
+
+  window.VideoFeed = { start, SUBJECTS, TABS };
 })();
