@@ -8,7 +8,7 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
   subject and language chips in one row, a row of Shorts, big video cards with their length, tabs at the bottom
   (Home, Shorts, Videos, Favourites). No words over a playing video: a tap shows the title, play/pause and the seek bar
   for 4 seconds. `npm run videos` marks each video short or wide (channel `/shorts` and `/videos` links) and can leave out
-  long ones (`maxMinutes`). 29 wide videos added (english_jar, Viji for Littles).
+  long ones (`maxMinutes`). 29 wide videos added (english_jar, Viji for Littles), and 13 Animanimals cartoons (a playlist).
 - **Fixes:** every video starts from the beginning; the "Go to the home screen" button on the rest screen works
   again (the lock's ring was lying over it); holding the lock shows a big lock with a green ring filling in the middle of the
   screen (the finger hides the small lock in the corner), with "hold for 3 seconds".

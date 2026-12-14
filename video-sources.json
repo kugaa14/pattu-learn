@@ -179,6 +179,16 @@
       "guess": true,
       "max": 30,
       "maxMinutes": 15
+    },
+    {
+      "type": "youtube-playlist",
+      "url": "https://www.youtube.com/playlist?list=PLRERRyVDa16MzpfzQtusawEUbUT0oIogl",
+      "language": "both",
+      "ageMin": 3,
+      "ageMax": 8,
+      "guess": true,
+      "subject": "other",
+      "note": "Animanimals (Filmbilder & Friends): short animal cartoons, almost no words, so \"both\" languages."
     }
   ]
 }
