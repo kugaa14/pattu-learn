@@ -79,7 +79,8 @@
     try {
       const b = StrokeCore.bbox(raw), pad = 12;
       const m = distanceMap(letter, script, { x0: b.x0 - pad, y0: b.y0 - pad, x1: b.x1 + pad, y1: b.y1 + pad });
-      if (m) out = fixEnds(reachLines(joinLines(raw, raw.map((s) => fitOne(s, m)))), m);
+      const pts = raw.map((s) => (keepsStart(s) ? s.slice(1) : s));   // the "keep the start" mark is not a point
+      if (m) out = fixEnds(reachLines(joinLines(pts, pts.map((s) => fitOne(s, m)))), m, raw);
     } catch (e) { out = raw; }
     // keep it only once the app font is loaded (fitted to a fallback font the centre line would be wrong)
     const ready = !document.fonts || !document.fonts.check || document.fonts.check(font(script, 40), letter);
@@ -145,7 +146,10 @@
   // The ends of a stroke sit just inside the end of the letter (so the finished letter is whole and nothing
   // sticks out): an end outside or at the very edge is cut back, an end that stops well short of a free end of
   // the letter is carried on to it. Ends that touch another stroke (joins) are left alone.
-  function fixEnds(out, m) {
+  // A stroke whose first point is written twice in strokes.js keeps its start where it is (never carried on):
+  // the 9 starts where its own tail will pass, so carrying it on would push it out across the tail.
+  const keepsStart = (rs) => !!rs && rs.length > 2 && rs[0][0] === rs[1][0] && rs[0][1] === rs[1][1];
+  function fixEnds(out, m, raw) {
     const { D, W, H, box } = m, IN = 3;   // grid units from the edge
     const depth = (p) => {
       const x = Math.round((p[0] - box.x0) * FIT_K), y = Math.round((p[1] - box.y0) * FIT_K);
@@ -172,7 +176,7 @@
             if (hit) { pts = [hit].concat(pts.slice(k)); break; }
             run += L;
           }
-        } else if (!near(p0, i)) {         // carry on: the letter goes on past this end
+        } else if (!near(p0, i) && !(!atEnd && keepsStart(raw && raw[i]))) {   // carry on: the letter goes on past this end
           let b = pts[0], a = null, run = 0;
           for (let k = 1; k < pts.length; k++) { run += StrokeCore.dist(pts[k - 1], pts[k]); if (run >= 3) { a = pts[k]; break; } }
           if (a) {

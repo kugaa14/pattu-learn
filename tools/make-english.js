@@ -67,9 +67,10 @@ const CAPS = {
   6: [[[0.72, 0.02], [0.5, 0.12], [0.3, 0.3], [0.15, 0.52], ...arcU(0.5, 0.7, 0.42, 0.3, 190, -90).slice(1)]],
   7: [[[0, 0], ...CU([1, 0]), [0.35, 1]]],
   8: [[...arcU(0.5, 0.25, 0.4, 0.25, -30, -270), ...arcU(0.5, 0.75, 0.48, 0.25, -90, 270).slice(1), ...arcU(0.5, 0.25, 0.4, 0.25, 90, -30).slice(1)]],
-  // 9: from the bottom of the bowl, left, up and over the top, down the right side and straight down the tail (no corner).
-  // Starting further right makes the app carry the start along the bottom (a flat piece); a curved tail bends.
-  9: [[...arcU(0.5, 0.3, 0.42, 0.3, 90, 375), ...lineU(arcU(0.5, 0.3, 0.42, 0.3, 375, 375)[0], [0.42, 1], 4)]],
+  // 9 (as in the tracing worksheets): from where the bowl meets the tail, left along the bottom, up and over the top,
+  // down the right side and straight down the tail. The first point is written twice = "keep the start here"
+  // (trace.js keepsStart): otherwise the app would carry the start on across the tail.
+  9: [((a) => [a[0], ...a])(arcU(0.5, 0.3, 0.42, 0.3, 25, 375)).concat(lineU(arcU(0.5, 0.3, 0.42, 0.3, 375, 375)[0], [0.42, 1], 4))],
 };
 // Lexend Bold ink boxes at size 1000 (left, right, top) from Chrome measureText.
 // Q uses the box of O (its tail goes outside the box on purpose).
