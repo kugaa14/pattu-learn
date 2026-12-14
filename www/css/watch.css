@@ -57,7 +57,7 @@
 .wk-video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
 
 /* the tabs at the bottom */
-.wk-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+.wk-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: rgba(255,255,255,0.97);
   border-radius: 22px 22px 0 0; box-shadow: 0 -3px 14px rgba(0,0,0,0.12); }
 .wk-tab { min-height: 68px; padding: 0 2px; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;

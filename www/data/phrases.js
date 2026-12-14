@@ -21,7 +21,6 @@ window.PHRASES = {
   vRhymes:      { ta: 'பாடல்கள்', en: 'Rhymes', audio: null },
   vStarred:     { ta: 'பிடித்தவை', en: 'Favourites', audio: null },
   vBoth:        { ta: 'இரண்டும்', en: 'Both', audio: null },
-  vHome:        { ta: 'முகப்பு', en: 'Home', audio: null },
   vShorts:      { ta: 'குறும்படங்கள்', en: 'Shorts', audio: null },
   vVideos:      { ta: 'காணொளிகள்', en: 'Videos', audio: null },
   vUpNext:      { ta: 'அடுத்து', en: 'Up next', audio: null },

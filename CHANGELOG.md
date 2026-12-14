@@ -6,7 +6,7 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
 - **Watch & Learn, two kinds of video:** Shorts (tall, swipe up and down) and wide videos (a player with "up next" below;
   turning the phone fills the screen, ⛶ does it too and turns the video when the phone stays upright). A new list page:
   subject and language chips in one row, a row of Shorts, big video cards with their length, tabs at the bottom
-  (Home, Shorts, Videos, Favourites). No words over a playing video: a tap shows the title, play/pause and the seek bar
+  (Videos first, Shorts, Favourites). No words over a playing video: a tap shows the title, play/pause and the seek bar
   for 4 seconds. `npm run videos` marks each video short or wide (channel `/shorts` and `/videos` links) and can leave out
   long ones (`maxMinutes`). A wide video opens full screen and sideways; in full screen a tap also shows a row of
   other videos to choose from. Smaller page title. 29 wide videos added (english_jar, Viji for Littles), and 13 Animanimals cartoons (a playlist).

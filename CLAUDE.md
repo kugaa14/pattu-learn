@@ -239,7 +239,7 @@ The picture game treats A and a as the same first letter.
   up next; a phone turned sideways fills the screen by CSS; a wide video OPENS full screen: `askFull()` in the list's tap
   (requestFullscreen + orientation lock need the tap), then `setFull(true)`; without them `.turned` rotates the stage;
   ⛶ toggles. Full screen + buttons shown = a row of other videos `.vc-strip` at the bottom). No shape = short. The list `#/watch`: subject/language chips (one scrolling row),
-  tabs at the bottom (`TABS`: home = Shorts row + video cards, shorts, videos, starred). Over a playing video no words:
+  tabs at the bottom (`TABS`: videos (the first one), shorts, starred = video cards + a Shorts row). Over a playing video no words:
   `overlay()` shows title, play/pause and seek bar on a tap for 4 s (`.vstage.show-ui`).
   update-videos.js: /shorts link = UUSH list, /videos = UULF list, else asks youtube.com/shorts/<id> (200 = Short);
   `duration` and `maxMinutes` need the API key.

@@ -1,7 +1,7 @@
 // "Watch & Learn": the video page. Two kinds of video (shape in www/data/videos.js, from npm run videos):
 //   Shorts (9:16):  #/watch/v/<id> = the swipe feed from that Short;
 //   wide (16:9):    #/watch/w/<id> = the player with "up next" below; turning the phone fills the screen.
-// #/watch = the list: subject chips at the top, tabs at the bottom (home, Shorts, videos, favourites).
+// #/watch = the list: subject chips at the top, tabs at the bottom (videos, Shorts, favourites); it opens on videos.
 // Over a playing video there are no words: a tap shows the title, the play/pause button and the seek bar for a while.
 // Videos come from www/data/videos.js. Players come from js/video-<platform>.js (VideoPlayers).
 // Switched off by CONFIG.videos.on = false. Uses ScreenTime (if on) for counting, ages and YouTube on/off.
@@ -22,9 +22,8 @@
   ];
   // the tabs at the bottom of the list
   const TABS = [
-    { id: 'home',    icon: '🏠', phrase: 'vHome' },
-    { id: 'shorts',  icon: '📱', phrase: 'vShorts' },
     { id: 'videos',  icon: '📺', phrase: 'vVideos' },
+    { id: 'shorts',  icon: '📱', phrase: 'vShorts' },
     { id: 'starred', icon: '⭐', phrase: 'vStarred' },
   ];
   const isWide = (v) => v.shape === 'wide';   // no shape (an old list) = a Short
@@ -34,10 +33,10 @@
   let saved = null;
   const load = async () => {
     if (!saved) {
-      saved = Object.assign({ filter: { subject: 'all', lang: 'all', tab: 'home' }, stars: {} }, (await Store.loadOther(KEY)) || {});
+      saved = Object.assign({ filter: { subject: 'all', lang: 'all', tab: 'videos' }, stars: {} }, (await Store.loadOther(KEY)) || {});
       const f = saved.filter;
       if (f.subject === 'starred') { f.subject = 'all'; f.tab = 'starred'; }   // favourites were a chip before
-      if (!TABS.some((t) => t.id === f.tab)) f.tab = 'home';
+      if (!TABS.some((t) => t.id === f.tab)) f.tab = 'videos';   // also the old "home" tab
     }
     return saved;
   };
@@ -131,12 +130,12 @@
       } else if (f.tab === 'videos') {
         body = el('div.wk-video-grid', null, wides.map(wideCard));
       } else {
-        // home and favourites: a row of Shorts (swipe sideways), then the videos
+        // favourites: the videos, then the Shorts in a row (swipe sideways)
         body = el('div.wk-body', null,
-          shorts.length ? head('vShorts', f.tab === 'home' ? () => set('tab', 'shorts') : null) : null,
-          shorts.length ? el('div.wk-shelf', null, shorts.slice(0, starred ? shorts.length : 24).map(shortCard)) : null,
-          wides.length && shorts.length ? head('vVideos', f.tab === 'home' ? () => set('tab', 'videos') : null) : null,
-          wides.length ? el('div.wk-video-grid', null, wides.map(wideCard)) : null);
+          wides.length && shorts.length ? head('vVideos') : null,
+          wides.length ? el('div.wk-video-grid', null, wides.map(wideCard)) : null,
+          shorts.length && wides.length ? head('vShorts') : null,
+          shorts.length ? el('div.wk-shelf', null, shorts.map(shortCard)) : null);
       }
       root.replaceChildren(el('div.watch.wk', null,
         U.topbar(ph('watchLearn'), opts.home),
