@@ -84,7 +84,15 @@
     });
     return { destroy() { gone = true; if (feed) feed.destroy(); } };
   }
-  const openVideo = (opts, v) => (isWide(v) ? opts.openWide(v.id) : opts.open(v.id));
+  // a wide video opens full screen and sideways: asked here, in the tap itself (phones allow it only then)
+  function askFull() {
+    const d = document.documentElement;
+    try {
+      const p = d.requestFullscreen && !document.fullscreenElement ? d.requestFullscreen({ navigationUI: 'hide' }) : Promise.resolve();
+      Promise.resolve(p).then(() => screen.orientation.lock('landscape')).catch(() => {});
+    } catch (e) { /* not here: the player turns the video itself */ }
+  }
+  const openVideo = (opts, v) => { if (isWide(v)) { askFull(); opts.openWide(v.id); } else opts.open(v.id); };
 
   // 75 -> "1:15"
   const clock = (secs) => { const n = Math.max(0, Math.floor(secs || 0)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
@@ -174,7 +182,12 @@
         tag ? el('span.reel-tag', null, tag[0] + ' ', ph(tag[1])) : null)),
       mid,
       el('div.reel-seek', null, seek, seekTime, (extra && extra.bottom) || null),
+      (extra && extra.strip) || null,
     ];
+    if (extra && extra.strip) {   // choosing another video in the row: keep the buttons
+      extra.strip.addEventListener('pointerdown', (e) => { e.stopPropagation(); show(); });
+      extra.strip.addEventListener('scroll', show, { passive: true });
+    }
     return {
       parts,
       show,
@@ -365,7 +378,8 @@
       page.classList.toggle('full', on);
       page.classList.remove('turned');
       if (on) {
-        try { if (page.requestFullscreen && !document.fullscreenElement) await page.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { /* not allowed here */ }
+        const d = document.documentElement;
+        try { if (d.requestFullscreen && !document.fullscreenElement) await d.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { /* not allowed here */ }
         let locked = false;
         try { await screen.orientation.lock('landscape'); locked = true; } catch (e) { /* most browsers allow it only in full screen */ }
         if (full && !locked && portrait()) page.classList.add('turned');   // turn the video on the screen instead
@@ -386,7 +400,13 @@
       const v = list[i];
       history.replaceState(null, '', '#/watch/w/' + encodeURIComponent(v.id));   // no new history step per video
       const box = el('div.reel-player');
-      ui = overlay(stage, v, () => p, { top: closeBtn, bottom: fullBtn });
+      // the videos after this one (then from the start): in a row over the full-screen video, and as "up next" below
+      const after = list.slice(i + 1).concat(list.slice(0, i));
+      const pick = (w) => { if (!full) setFull(true); play(list.indexOf(w)); window.scrollTo(0, 0); };
+      const pic = (w) => el('span.wk-video-pic', null, w.thumbnail ? el('img', { src: w.thumbnail, alt: '', loading: 'lazy' }) : el('span.wk-noimg', null, '🎬'),
+        w.duration ? el('span.wk-time', null, clock(w.duration)) : null, isStarred(w.id) ? el('span.wk-star', null, '⭐') : null);
+      const strip = el('div.vc-strip', null, after.map((w) => el('button.vc-pick', { 'aria-label': w.title_en, onclick: (e) => { e.stopPropagation(); pick(w); } }, pic(w))));
+      ui = overlay(stage, v, () => p, { top: closeBtn, bottom: fullBtn, strip });
       stage.classList.remove('started', 'playing', 'paused', 'needs-tap', 'show-ui', 'has-time');
       stage.replaceChildren(v.thumbnail ? el('img.reel-thumb', { src: v.thumbnail, alt: '' }) : el('div.reel-thumb.none', null, '🎬'), box, ...ui.parts);
       p = VideoPlayers[v.platform].create(box, v, { muted: true });
@@ -415,13 +435,8 @@
       });
       if (!document.querySelector('.st-cover')) p.restart(); else p.load();
       stallTimer = setTimeout(() => { if (me === p && !p.playing) { stage.classList.add('needs-tap'); ui.show(); } }, 6000);
-      // up next: the videos after this one (then from the start)
-      const after = list.slice(i + 1).concat(list.slice(0, i));
       next.replaceChildren(el('h2.wv-next-head', null, ph('vUpNext')), el('div.wk-video-grid', null, after.map((w) =>
-        el('button.wk-video', { onclick: () => { play(list.indexOf(w)); window.scrollTo(0, 0); }, 'aria-label': w.title_en },
-          el('span.wk-video-pic', null, w.thumbnail ? el('img', { src: w.thumbnail, alt: '', loading: 'lazy' }) : el('span.wk-noimg', null, '🎬'),
-            w.duration ? el('span.wk-time', null, clock(w.duration)) : null, isStarred(w.id) ? el('span.wk-star', null, '⭐') : null),
-          el('span.wk-title', null, titleOf(w))))));
+        el('button.wk-video', { onclick: () => pick(w), 'aria-label': w.title_en }, pic(w), el('span.wk-title', null, titleOf(w))))));
     }
 
     const stop = () => { if (p) p.pause(); };
@@ -442,6 +457,7 @@
     window.addEventListener('resize', turned);
     play(i);
     window.scrollTo(0, 0);
+    setFull(true);   // a video opens full screen (the list asked the phone in the tap; otherwise the video is turned)
 
     return {
       destroy() {

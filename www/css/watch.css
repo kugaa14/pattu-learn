@@ -162,3 +162,26 @@
   .wv:not(.full) .wv-stage .vc-mid { width: 72px; height: 72px; font-size: 30px; }
   .wv:not(.full) .wv-stage .reel-seek { padding: 16px 8px 2px; }
 }
+
+/* the title of the video pages: smaller, on one line */
+.wk .topbar h1, .wv .topbar h1 { font-size: 22px; }
+.wk .topbar h1 .bi, .wv .topbar h1 .bi { align-items: flex-start; }
+.wk .topbar h1 .bi .ta, .wv .topbar h1 .bi .ta { white-space: nowrap; }
+.wk .topbar h1 .bi .en, .wv .topbar h1 .bi .en { font-size: 0.62em; }
+
+/* full screen: a row of other videos at the bottom when the buttons show (like YouTube Kids) */
+.vc-strip { display: none; }
+.wv.full .vstage.show-ui .vc-strip { display: flex; }
+.vc-strip { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; gap: 12px; overflow-x: auto; padding: 4px 16px 14px;
+  scrollbar-width: none; overscroll-behavior-x: contain; background: linear-gradient(transparent, rgba(0,0,0,0.7)); }
+.vc-strip::-webkit-scrollbar { display: none; }
+.vc-pick { flex: none; height: 92px; aspect-ratio: 16 / 9; padding: 0; background: none; border-radius: 12px; overflow: hidden; }
+.vc-pick .wk-video-pic { height: 100%; border-radius: 12px; }
+.vc-pick .wk-time { font-size: 12px; right: 5px; bottom: 5px; }
+.wv.full .vstage.show-ui .reel-seek { bottom: 106px; background: none; padding-top: 0; }
+.wv.full .vc-mid { top: 40%; }
+@media (orientation: landscape) and (max-height: 600px) {
+  .wv .vstage.show-ui .vc-strip { display: flex; }
+  .wv .vstage.show-ui .reel-seek { bottom: 106px; background: none; padding-top: 0; }
+  .wv .vc-mid { top: 40%; }
+}

@@ -236,8 +236,9 @@ The picture game treats A and a as the same first letter.
   css/watch.css, css/screen-time.css. Saved under their own keys (`Store.loadOther/saveOther`): `pattu-learn-screen-time`,
   `pattu-learn-videos`; never in the progress object (no DATA_VERSION change).
 - Two kinds (`shape` in videos.js): 'short' (9:16, swipe feed `#/watch/v/<id>`) and 'wide' (16:9, `#/watch/w/<id>`: player +
-  up next; a phone turned sideways fills the screen by CSS; ⛶ = full screen + orientation lock, or `.turned` rotates the
-  stage when the phone stays upright). No shape = short. The list `#/watch`: subject/language chips (one scrolling row),
+  up next; a phone turned sideways fills the screen by CSS; a wide video OPENS full screen: `askFull()` in the list's tap
+  (requestFullscreen + orientation lock need the tap), then `setFull(true)`; without them `.turned` rotates the stage;
+  ⛶ toggles. Full screen + buttons shown = a row of other videos `.vc-strip` at the bottom). No shape = short. The list `#/watch`: subject/language chips (one scrolling row),
   tabs at the bottom (`TABS`: home = Shorts row + video cards, shorts, videos, starred). Over a playing video no words:
   `overlay()` shows title, play/pause and seek bar on a tap for 4 s (`.vstage.show-ui`).
   update-videos.js: /shorts link = UUSH list, /videos = UULF list, else asks youtube.com/shorts/<id> (200 = Short);
