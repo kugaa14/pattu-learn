@@ -28,6 +28,8 @@ function arcU(cx, cy, rx, ry, a0, a1) {
   });
 }
 const CU = (p) => [p, p];   // corner
+// n points on the straight line from a (not included) to b
+const lineU = (a, b, n) => Array.from({ length: n }, (_, i) => [a[0] + ((b[0] - a[0]) * (i + 1)) / n, a[1] + ((b[1] - a[1]) * (i + 1)) / n]);
 const CAPS = {
   A: [[[0.5, 0], [0, 1]], [[0.5, 0], [1, 1]], [[0.2, 0.64], [0.8, 0.64]]],
   B: [[[0, 0], [0, 1]], [[0, 0], [0.6, 0], ...arcU(0.6, 0.24, 0.32, 0.24, -90, 90), [0, 0.48]], [[0, 0.48], [0.64, 0.48], ...arcU(0.64, 0.74, 0.36, 0.26, -90, 90), [0, 1]]],
@@ -65,8 +67,9 @@ const CAPS = {
   6: [[[0.72, 0.02], [0.5, 0.12], [0.3, 0.3], [0.15, 0.52], ...arcU(0.5, 0.7, 0.42, 0.3, 190, -90).slice(1)]],
   7: [[[0, 0], ...CU([1, 0]), [0.35, 1]]],
   8: [[...arcU(0.5, 0.25, 0.4, 0.25, -30, -270), ...arcU(0.5, 0.75, 0.48, 0.25, -90, 270).slice(1), ...arcU(0.5, 0.25, 0.4, 0.25, 90, -30).slice(1)]],
-  // 9: from where the bowl meets the tail, left along the bottom, up and over the top, down the right and the tail (no corner)
-  9: [[...arcU(0.5, 0.3, 0.42, 0.3, 85, 375), [0.89, 0.55], [0.8, 0.75], [0.66, 0.9], [0.5, 1]]],
+  // 9: from the bottom of the bowl, left, up and over the top, down the right side and straight down the tail (no corner).
+  // Starting further right makes the app carry the start along the bottom (a flat piece); a curved tail bends.
+  9: [[...arcU(0.5, 0.3, 0.42, 0.3, 90, 375), ...lineU(arcU(0.5, 0.3, 0.42, 0.3, 375, 375)[0], [0.42, 1], 4)]],
 };
 // Lexend Bold ink boxes at size 1000 (left, right, top) from Chrome measureText.
 // Q uses the box of O (its tail goes outside the box on purpose).
