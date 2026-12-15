@@ -116,7 +116,7 @@
     const sections = SECTIONS.map((s) => {
       const st = starsOf(s);
       const sample = s.items.slice(0, 3).map((i) => i.letter).join(' ');
-      return el('button.section-card', { style: { background: s.color }, onclick: () => go('#/s/' + s.id) },
+      return el('button.section-card', { style: { backgroundColor: s.color }, onclick: () => go('#/s/' + s.id) },
         el('span.sample', { class: 'sample script-' + s.script }, sample),
         bi(s.title.ta, s.title.en),
         el('span.stars-count', null, '★ ' + st.got + ' / ' + st.max));
@@ -132,7 +132,7 @@
     const p = U.phrase('practice');
     const cards = SECTIONS.filter((s) => SKILLS[s.id]).map((s) => {
       const sc = Practice.score(s);
-      return el('button.section-card', { style: { background: s.color }, onclick: () => go('#/k/' + s.id) },
+      return el('button.section-card', { style: { backgroundColor: s.color }, onclick: () => go('#/k/' + s.id) },
         el('span.sample', { class: 'sample script-' + s.script }, s.items.slice(0, 3).map((i) => i.letter).join(' ')),
         bi(s.title.ta, s.title.en),
         el('span.stars-count', null, '★ ' + sc.got + ' / ' + sc.max));
@@ -170,7 +170,7 @@
   function playScreen() {
     const p = U.phrase('play');
     const cards = SECTIONS.filter((s) => Play.words(s).length >= 4).map((s) =>
-      el('button.section-card', { style: { background: s.color }, onclick: () => go('#/p/' + s.id) },
+      el('button.section-card', { style: { backgroundColor: s.color }, onclick: () => go('#/p/' + s.id) },
         el('span.sample', { class: 'sample script-' + s.script }, s.items.slice(0, 3).map((i) => i.letter).join(' ')),
         bi(s.title.ta, s.title.en)));
     root().replaceChildren(el('div.home', null, pathTop(p), el('div.sections', null, cards)));

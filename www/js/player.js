@@ -42,7 +42,7 @@
       box.appendChild(U.el('div.match-score', null, U.el('b', null, match + '%'), U.bi(p.ta, p.en)));
     }
     if (!U.reducedMotion()) {
-      const colors = ['#F2694B', '#2F7DE1', '#0FA39A', '#FFB400', '#9B5DE5'];
+      const colors = ['#E8590C', '#1C7ED6', '#2B9348', '#F8B000', '#7858F8'];
       for (let i = 0; i < 36; i++) {
         box.appendChild(U.el('i.confetti', { style: {
           left: Math.random() * 100 + '%', background: colors[i % colors.length],

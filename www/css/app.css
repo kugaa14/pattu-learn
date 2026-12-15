@@ -10,7 +10,7 @@
 :root {
   --bg: #FFE27A;
   --ink: #1B2F6B;
-  --section: #F2694B;
+  --section: #E8590C;
   --accent: #7858F8;        /* accents: set from CONFIG.colors in app.js */
   --accent-deep: #5B3FD9;
   --star: #F8B000;
@@ -56,6 +56,8 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   border-radius: 28px; color: #fff; padding: 18px 14px 16px; min-height: 180px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   box-shadow: 0 7px 0 rgba(0,0,0,0.18); font-size: 26px;
+  /* the same soft light-to-dark shade as the home cards, over the section's own colour */
+  background-image: linear-gradient(165deg, rgba(255,255,255,0.24), rgba(255,255,255,0) 75%); text-shadow: 0 2px 0 rgba(0,0,0,0.14);
 }
 .section-card .sample { font-size: 54px; line-height: 1.1; }
 .stars-count { background: rgba(255,255,255,0.25); border-radius: 20px; padding: 2px 14px; font-size: 20px; }
@@ -159,7 +161,9 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .btn-back-screen { background: var(--ink); color: #fff; }
 .btn-home-screen { margin-left: auto; }
 .topbar h1 .bi { max-width: 100%; }
-.topbar h1 { flex: 1; min-width: 0; margin: 0; font-size: 30px; color: var(--section); }
+/* every page title: the same size and colour on every screen */
+.topbar h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(22px, 6vw, 28px); color: var(--ink); }
+.topbar h1 .bi .en { font-size: 0.66em; }
 .hint { text-align: center; font-size: 22px; margin: 8px 0 4px; }
 .group-title { font-size: 22px; margin: 18px 4px 10px; text-align: center; }
 .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }   /* a short last row stays in the middle */
@@ -325,7 +329,6 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
 .game-icon.many { font-size: 34px; line-height: 1.7; }   /* three boxes stay in one row */
 .game-card .bi, .path-card .bi, .skill-card .bi { max-width: 100%; text-align: center; }
 .game-screen { flex: none; width: 100%; display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding: 10px 12px 14px; }
-.game-screen .topbar h1 { font-size: clamp(22px, 5vw, 30px); }
 .game-screen .round-dots { display: flex; justify-content: center; gap: 10px; }
 .game-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .choice { position: relative; }

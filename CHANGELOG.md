@@ -10,6 +10,9 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
   📺 Watch), the same title size on every card, and new colours (orange, purple, green, blue, softly shaded). On phones
   they are wide rows (icon beside the words) so every title fits on one line; tablets and computers keep big tiles.
   Cards side by side anywhere (sections, skills, games) now share one title size.
+- **Same look on every screen:** every page title has one size and the dark blue colour (the Watch title was orange and
+  smaller). Section colours are now orange (Tamil), blue (English) and green (Numbers), the home cards' family, and the
+  section cards have the same soft shade. The screen-time chart and the confetti use the same colours.
 - **New accent colours** (`CONFIG.colors`): purple for the Practice card, chosen video chips and the start screen name,
   banana yellow stars, fruit colours along the game cards, apple red seek bar. Background, text and section colours stay.
 - **Watch & Learn, two kinds of video:** Shorts (tall, swipe up and down) and wide videos (a player with "up next" below;

@@ -178,10 +178,8 @@
 }
 
 /* the title of the video pages: smaller, on one line */
-.wk .topbar h1, .wv .topbar h1 { font-size: 22px; }
 .wk .topbar h1 .bi, .wv .topbar h1 .bi { align-items: flex-start; }
 .wk .topbar h1 .bi .ta, .wv .topbar h1 .bi .ta { white-space: nowrap; }
-.wk .topbar h1 .bi .en, .wv .topbar h1 .bi .en { font-size: 0.62em; }
 
 /* full screen: a row of other videos at the bottom when the buttons show (like YouTube Kids) */
 .vc-strip { display: none; }

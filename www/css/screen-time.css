@@ -42,10 +42,10 @@
 .st-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
 .st-bar { flex: 1; width: 70%; max-width: 40px; display: flex; flex-direction: column-reverse; border-radius: 8px 8px 0 0; overflow: hidden; background: #EEF1F8; }
 .st-v { background: #2E86DE; }
-.st-a { background: #F2694B; }
+.st-a { background: #E8590C; }
 .st-num, .st-date { font-size: 14px; font-family: "Lexend", var(--ui); }
 .st-chip.v b { color: #2E86DE; }
-.st-chip.a b { color: #F2694B; }
+.st-chip.a b { color: #E8590C; }
 .st-hours { display: flex; align-items: center; gap: 10px; font-size: 22px; }
 .st-time, .st-age { min-height: 56px; font: inherit; font-size: 20px; padding: 4px 12px; border-radius: 16px; border: 2px solid var(--ink); background: #fff; color: var(--ink); }
 .st-pick { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 14px 0; }

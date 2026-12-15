@@ -21,9 +21,9 @@ window.CONFIG = {
 
   // Sections: switch one off with on: false. Colours are used for cards and the drawing ink.
   sections: {
-    tamil:   { on: true, color: '#F2694B' },   // coral
-    english: { on: true, color: '#2F7DE1' },   // blue
-    numbers: { on: true, color: '#0FA39A' },   // teal
+    tamil:   { on: true, color: '#E8590C' },   // orange   (the same family as the home cards)
+    english: { on: true, color: '#1C7ED6' },   // blue
+    numbers: { on: true, color: '#2B9348' },   // green
   },
 
   // Switch a step off everywhere (it is skipped in every flow), e.g. traceWord: false
