@@ -3,6 +3,11 @@
 Each release: date, version, what changed. Android `versionCode` goes up by 1 every release.
 
 ## 0.9.0 (versionCode 24) - 2026-12-12
+- **Pattu the silkworm:** a start screen where Pattu crawls in on a silk thread, then "Pattu Learn" and
+  "பட்டுடன் கற்போம்" appear (about 3 seconds, a tap skips it; `CONFIG.splash`). A small Pattu beside the name on the
+  home screen nods and blinks, and hops when tapped. Drawn in code, no picture file; still for "reduce motion".
+- **New accent colours** (`CONFIG.colors`): purple for the Practice card, chosen video chips and the start screen name,
+  banana yellow stars, fruit colours along the game cards, apple red seek bar. Background, text and section colours stay.
 - **Watch & Learn, two kinds of video:** Shorts (tall, swipe up and down) and wide videos (a player with "up next" below;
   turning the phone fills the screen, ⛶ does it too and turns the video when the phone stays upright). A new list page:
   subject and language chips in one row, a row of Shorts, big video cards with their length, tabs at the bottom

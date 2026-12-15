@@ -37,7 +37,15 @@ window.CONFIG = {
     ink: '#1B2F6B',          // deep blue text
     track: '#FFFFFF',
     trackEdge: '#C9B26A',
+    // accents (from the colourful reel the owner liked): purple, stars, and fruit colours for the game cards
+    accent: '#7858F8',       // purple: big titles
+    accentDeep: '#5B3FD9',   // darker purple: under white text (easy to read)
+    star: '#F8B000',         // banana yellow: stars
+    fruits: ['#F89000', '#70A058', '#48A8D8', '#E02020'],   // orange, leaf green, sky blue, apple red
   },
+
+  // Start screen: Pattu the silkworm crawls in (js/pattu.js). on: false = no start screen.
+  splash: { on: true, seconds: 2.8 },
 
   // Tracing difficulty. The parent area chooses which one is used.
   tracing: {

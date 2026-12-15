@@ -165,6 +165,15 @@ So in "Goat" a child who has learned only G traces G; later lessons add more.
 
 ## Change colours or the app name
 `config.js` → `colors:`, `sections:` (one colour per section) and `APP_NAME`.
+`colors:` also has the accents: `accent` (purple), `accentDeep` (the Practice card, chosen video chips, the start
+screen's name), `star` (stars) and `fruits` (four colours along the bottom of the game cards; the red one is the video seek bar).
+
+## Pattu, the silkworm
+Pattu is drawn in code (`www/js/pattu.js`, its movements in `www/css/pattu.css`), so it can crawl, nod, sway its
+antennae and blink. When the app starts, Pattu crawls in on a silk thread and the name appears; a tap skips it.
+`config.js` → `splash: { on: true, seconds: 2.8 }`: `on: false` = no start screen, `seconds` = how long it stays.
+The words under the name are `pattuHello` in `phrases.js`. On the home screen a small Pattu sits beside the name
+(a tap makes it hop). Phones set to "reduce motion" see Pattu standing still.
 For the app name also change `appName` in `capacitor.config.json` and `name` in `www/manifest.webmanifest`.
 
 ## The parent area

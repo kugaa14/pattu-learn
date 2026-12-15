@@ -9,6 +9,9 @@
 // {n}, {letter} and {key} are filled in by the app. A phrase with "per" needs one
 // recording per number (per: 'n', list) or per letter (per: 'item').
 window.PHRASES = {
+  // --- Pattu the silkworm (start screen)
+  pattuHello:   { ta: 'பட்டுடன் கற்போம்', en: "Let's learn with Pattu", audio: null },
+
   // --- Watch & Learn (videos) and screen time
   watchLearn:   { ta: 'பார்த்துக் கற்போம்', en: 'Watch & Learn', audio: 'phrases/watch-learn' },
   vAll:         { ta: 'எல்லாம்', en: 'All', audio: null },

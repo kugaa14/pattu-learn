@@ -63,7 +63,7 @@
     const level = LEVELS.find((l) => l.level === Store.level());
     root().replaceChildren(el('div.home', null,
       topRow(),
-      el('h1.app-title', null, CONFIG.APP_NAME),
+      el('div.app-title-row', null, pattuButton(), el('h1.app-title', null, CONFIG.APP_NAME)),
       el('div.paths' + (videosOn() ? '.four' : ''), null,
         el('button.path-card.learn', { onclick: () => go('#/learn') },
           el('span.path-icon', null, el('span.script-ta', null, 'அ'), ' ', el('span.script-en', null, 'A')),
@@ -77,6 +77,16 @@
         videosOn() ? el('button.path-card.watch', { onclick: () => go('#/watch') },
           el('span.path-icon', null, '▶️'),
           bi(U.phrase('watchLearn').ta, U.phrase('watchLearn').en)) : null)));
+  }
+
+  // Pattu the silkworm beside the app name (js/pattu.js): a tap makes it hop
+  function pattuButton() {
+    if (!window.Pattu) return null;
+    const b = el('button.pattu-btn', { 'aria-label': 'Pattu', onclick: () => {
+      b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); Sound.fx.pop();
+    } });
+    b.appendChild(Pattu.make('home'));
+    return b;
   }
 
   // Watch & Learn (js/video-feed.js): on when CONFIG.videos.on and the file is loaded
@@ -284,6 +294,9 @@
     document.title = CONFIG.APP_NAME;
     document.documentElement.style.setProperty('--bg', CONFIG.colors.background);
     document.documentElement.style.setProperty('--ink', CONFIG.colors.ink);
+    const c = CONFIG.colors, setVar = (k, v) => v && document.documentElement.style.setProperty(k, v);
+    setVar('--accent', c.accent); setVar('--accent-deep', c.accentDeep); setVar('--star', c.star);
+    (c.fruits || []).forEach((f, i) => setVar('--fruit-' + (i + 1), f));
     // Wait for the bundled fonts, so letters are measured with the right shapes.
     try {
       await Promise.all([
@@ -303,9 +316,11 @@
     if (Store.state.profiles.length > 1 && !/^#\/(s|l|p|g|k|q)\//.test(location.hash)) {
       history.replaceState(null, '', '#/home');
       location.hash = '#/who';
+      if (window.Pattu) Pattu.ready();
       return;
     }
     route();
+    if (window.Pattu) Pattu.ready();
   }
 
   window.App = { go, boot, prepareContent, get sections() { return SECTIONS; } };

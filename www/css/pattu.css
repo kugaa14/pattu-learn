@@ -1,0 +1,55 @@
+/* Pattu the silkworm (js/pattu.js): moves, start screen, home. Nothing faster than once a second. */
+.pattu { display: block; overflow: visible; }
+.pattu .pt-seg { animation: pt-hump 1.1s ease-in-out infinite; animation-delay: calc(var(--i) * -0.22s); }
+.pattu .pt-front { animation: pt-lift 1.1s ease-in-out infinite; }
+.pattu .pt-head { transform-origin: 93px 140px; animation: pt-nod 2.2s ease-in-out infinite; }
+.pattu .pt-ant { animation: pt-sway 1.6s ease-in-out infinite; }
+.pattu .pt-ant-l { transform-origin: 76px 52px; }
+.pattu .pt-ant-r { transform-origin: 110px 52px; animation-delay: -0.8s; }
+.pattu .pt-eyes { transform-origin: 93px 92px; animation: pt-blink 4.2s infinite; }
+@keyframes pt-hump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes pt-lift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes pt-nod { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes pt-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes pt-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+
+/* home: Pattu beside the app name; it only nods and blinks there (calm), a tap makes it hop */
+.app-title-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
+.app-title-row .app-title { margin: 0; }
+.pattu-btn { width: clamp(72px, 17vw, 104px); min-height: 56px; padding: 0; border: 0; background: none; cursor: pointer; }
+.pattu-home .pt-seg, .pattu-home .pt-front { animation: none; }
+@media (max-height: 500px) { .pattu-btn { width: 64px; } }
+.pattu-btn.hop .pattu { animation: pt-hop 0.7s ease-out; }
+@keyframes pt-hop { 0%, 100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-22px) rotate(-8deg); } 70% { transform: translateY(0) rotate(3deg); } }
+
+/* start screen */
+.pt-splash {
+  position: fixed; inset: 0; z-index: 9999; background: var(--bg, #FFE27A); color: var(--ink, #1B2F6B);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  transition: opacity 0.4s ease; font-family: var(--ui, sans-serif);
+}
+.pt-splash.out { opacity: 0; pointer-events: none; }
+.pt-stage { --h: min(52vw, 300px, 44vh); position: relative; width: min(92vw, 560px); height: var(--h); }
+.pt-silk { position: absolute; left: 0; right: 0; bottom: 6%; width: 100%; height: 14%; }
+.pt-silk path { stroke-dasharray: 100; stroke-dashoffset: 100; animation: pt-spin-silk 1.9s ease-out forwards; }
+.pt-walker { position: absolute; left: 50%; bottom: 10%; width: calc(var(--h) * 1.05); margin-left: calc(var(--h) * -0.525);
+  animation: pt-crawl 1.9s ease-out both; }
+.pt-walker .pattu { animation: pt-hop 0.8s ease-out 2s both; }
+.pt-title { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 0 16px;
+  opacity: 0; animation: pt-show 0.6s ease-out 1.6s forwards; }
+.pt-name { font-size: clamp(40px, 10vw, 68px); font-weight: 800; line-height: 1.1; color: var(--accent-deep, #5B3FD9); }
+.pt-hello { font-size: clamp(20px, 5vw, 28px); font-weight: 600; line-height: 1.25; }
+.pt-hello.en { font-size: clamp(15px, 3.8vw, 20px); opacity: 0.8; }
+@keyframes pt-crawl { from { transform: translateX(-110vw); } to { transform: translateX(0); } }
+@keyframes pt-spin-silk { to { stroke-dashoffset: 0; } }
+@keyframes pt-show { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pattu *, .pattu, .pt-walker, .pt-walker .pattu, @media (max-height: 500px) { .pattu-btn { width: 64px; } }
+.pattu-btn.hop .pattu { animation: none !important; }
+  .pt-silk path { animation: none; stroke-dashoffset: 0; }
+  .pt-title { animation: none; opacity: 1; }
+}
+.pt-splash.calm .pattu *, .pt-splash.calm .pt-walker, .pt-splash.calm .pattu { animation: none !important; }
+.pt-splash.calm .pt-silk path { animation: none; stroke-dashoffset: 0; }
+.pt-splash.calm .pt-title { animation: none; opacity: 1; }

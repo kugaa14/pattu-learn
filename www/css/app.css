@@ -11,6 +11,10 @@
   --bg: #FFE27A;
   --ink: #1B2F6B;
   --section: #F2694B;
+  --accent: #7858F8;        /* accents: set from CONFIG.colors in app.js */
+  --accent-deep: #5B3FD9;
+  --star: #F8B000;
+  --fruit-1: #F89000; --fruit-2: #70A058; --fruit-3: #48A8D8; --fruit-4: #E02020;
   --radius: 22px;
   --tap: 64px;          /* touch targets: at least 56px */
   --ui: "Baloo Thambi 2", "Noto Sans Tamil", "Lexend", sans-serif;
@@ -244,7 +248,7 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
 .stars-big { font-size: clamp(56px, 13vw, 110px); display: flex; gap: 8px; z-index: 2; }
 .stars-big.in-place { position: absolute; left: 0; right: 0; align-items: center; justify-content: center; line-height: 1; }
 .stars-big .star { color: rgba(255,255,255,0.75); text-shadow: 0 3px 0 rgba(0,0,0,0.15); animation: star-in 0.5s ease-out both; }
-.stars-big .star.on { color: #FFB400; }
+.stars-big .star.on { color: var(--star); }
 .match-score { z-index: 2; flex-shrink: 0; margin-top: 6px; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.85);
   border-radius: 999px; padding: 6px 20px; color: var(--ink, #1B2F6B); animation: star-in 0.5s ease-out 0.7s both; }
 .match-score b { font-size: clamp(30px, 7vw, 48px); font-family: "Lexend", sans-serif; }
@@ -310,6 +314,10 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   box-shadow: 0 7px 0 rgba(0,0,0,0.14); border-bottom: 8px solid var(--section);
 }
+.games .game-card:nth-child(4n+1) { border-bottom-color: var(--fruit-1); }
+.games .game-card:nth-child(4n+2) { border-bottom-color: var(--fruit-2); }
+.games .game-card:nth-child(4n+3) { border-bottom-color: var(--fruit-3); }
+.games .game-card:nth-child(4n+4) { border-bottom-color: var(--fruit-4); }
 .game-icon { font-size: 48px; line-height: 1.2; white-space: nowrap; }
 .game-icon.many { font-size: 34px; line-height: 1.7; }   /* three boxes stay in one row */
 .game-card .bi, .path-card .bi, .skill-card .bi { max-width: 100%; text-align: center; }
@@ -355,7 +363,7 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
 }
 
 /* ---------- Practice: levels and skills */
-.path-card.practice { background: #7A4FC4; }
+.path-card.practice { background: var(--accent-deep); }
 .paths { max-width: 1080px; }
 .path-card { min-height: clamp(130px, 21vh, 220px); }
 @media (max-width: 560px) { .path-icon { font-size: 52px; } .path-card { font-size: 26px; padding: 10px; } .paths { gap: 16px; } }
