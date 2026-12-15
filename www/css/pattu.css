@@ -14,13 +14,16 @@
 @keyframes pt-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
 
 /* home: Pattu beside the app name; it only nods and blinks there (calm), a tap makes it hop */
-.app-title-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
-.app-title-row .app-title { margin: 0; }
-.pattu-btn { width: clamp(72px, 17vw, 104px); min-height: 56px; padding: 0; border: 0; background: none; cursor: pointer; }
+.app-title-row { display: flex; align-items: flex-end; justify-content: center; gap: 2px; margin-top: 2px; }
+.app-title-row .app-title { margin: 0; line-height: 1.15; }
+/* Pattu's feet stand on the same line as the letters, its head turned to the name */
+.pattu-btn { width: clamp(70px, 16vw, 100px); min-height: 56px; padding: 0; border: 0; background: none; cursor: pointer;
+  display: flex; align-items: flex-end; margin-bottom: 0.12em; font-size: clamp(34px, 8vw, 56px); }
+.pattu-btn .pattu { width: 100%; height: auto; }
 .pattu-home .pt-seg, .pattu-home .pt-front { animation: none; }
-@media (max-height: 500px) { .pattu-btn { width: 64px; } }
+@media (max-height: 500px) { .pattu-btn { width: 62px; } }
 .pattu-btn.hop .pattu { animation: pt-hop 0.7s ease-out; }
-@keyframes pt-hop { 0%, 100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-22px) rotate(-8deg); } 70% { transform: translateY(0) rotate(3deg); } }
+@keyframes pt-hop { 0%, 100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-22px) rotate(7deg); } 70% { transform: translateY(0) rotate(-3deg); } }
 
 /* start screen */
 .pt-splash {
@@ -45,8 +48,7 @@
 @keyframes pt-show { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .pattu *, .pattu, .pt-walker, .pt-walker .pattu, @media (max-height: 500px) { .pattu-btn { width: 64px; } }
-.pattu-btn.hop .pattu { animation: none !important; }
+  .pattu *, .pattu, .pt-walker, .pt-walker .pattu, .pattu-btn.hop .pattu { animation: none !important; }
   .pt-silk path { animation: none; stroke-dashoffset: 0; }
   .pt-title { animation: none; opacity: 1; }
 }

@@ -29,7 +29,8 @@
   }
 
   function make(kind) {
-    const svg = s('svg', { viewBox: '0 0 250 200', class: 'pattu pattu-' + (kind || 'home'), role: 'img', 'aria-label': 'Pattu' });
+    // tight box round the drawing, so Pattu can sit close to the words beside it
+    const svg = s('svg', { viewBox: '32 4 212 182', class: 'pattu pattu-' + (kind || 'home'), role: 'img', 'aria-label': 'Pattu' });
     // from the tail to the chest, so the front ones are drawn on top
     const body = s('g', { class: 'pt-body' }, [
       segment(214, 158, 21, 4), segment(186, 156, 25, 3), segment(154, 153, 28, 2), segment(118, 150, 31, 1),
@@ -58,7 +59,9 @@
       s('path', Object.assign({ d: 'M85 109 Q89 113 93 109 Q97 113 101 109', fill: 'none' }, line, { 'stroke-width': 2.4 })),
       s('path', Object.assign({ d: 'M88 111 Q93 124 98 111 Z', fill: MOUTH }, line, { 'stroke-width': 2 })),
     ]);
-    svg.append(body, s('g', { class: 'pt-front' }, [head]));
+    // drawn looking left; turned round so Pattu faces right: it crawls forwards on the start screen and looks
+    // at the app name on the home screen
+    svg.appendChild(s('g', { transform: 'translate(276 0) scale(-1 1)' }, [body, s('g', { class: 'pt-front' }, [head])]));
     return svg;
   }
 
