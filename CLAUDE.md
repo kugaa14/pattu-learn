@@ -177,7 +177,9 @@ ElevenLabs transcripts repeat the prompt, so they prove nothing: a person must l
   Never rename an `id` (stars are saved under it). `fixed: true` on a question keeps its answers in order.
 - 3 right in a row = one more choice, a mistake = one fewer; a missed question comes back once at the end; › = "not yet".
 - **Starts and inside never mix** (`Play.isStart` / `Play.isInside`): separate games, skills and instructions.
-- Every inner screen starts with `U.topbar(title, back, homeToo)`; `U.fitTitles()` (after each route) shrinks long card titles.
+- Every inner screen starts with `U.topbar(title, back, homeToo)`; `U.fitTitles()` (after each route) shrinks long card titles,
+  then gives every card in a group (`.paths`, `.sections`, `.games`, `.skills`) the smallest size of the group (uniform).
+  Home cards on phones are rows (icon + words, css/watch.css), tiles on tablets and computers.
 - Moving on: `t.afterVoice(promise of say, ms, fn)` (U.timers), never a fixed time that can cut the voice.
 - `U.keepFit(body)` sizes games and questions by measuring; CSS only gives the start value of `--u`.
 - `tools/layout-check.js` (in the browser): `run()` checks every screen at 8 sizes, `playAll()` plays every skill.

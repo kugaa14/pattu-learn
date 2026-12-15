@@ -66,7 +66,7 @@
       el('div.app-title-row', null, pattuButton(), el('h1.app-title', null, CONFIG.APP_NAME)),
       el('div.paths' + (videosOn() ? '.four' : ''), null,
         el('button.path-card.learn', { onclick: () => go('#/learn') },
-          el('span.path-icon', null, el('span.script-ta', null, 'அ'), ' ', el('span.script-en', null, 'A')),
+          el('span.path-icon', null, '✏️'),
           bi(learn.ta, learn.en)),
         el('button.path-card.practice', { onclick: () => go('#/practice') },
           el('span.path-icon', null, level.icon),
@@ -75,7 +75,7 @@
           el('span.path-icon', null, '🧩'),
           bi(play.ta, play.en)),
         videosOn() ? el('button.path-card.watch', { onclick: () => go('#/watch') },
-          el('span.path-icon', null, '▶️'),
+          el('span.path-icon', null, '📺'),
           bi(U.phrase('watchLearn').ta, U.phrase('watchLearn').en)) : null)));
   }
 

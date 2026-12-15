@@ -6,6 +6,10 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
 - **Pattu the silkworm:** a start screen where Pattu crawls in on a silk thread, then "Pattu Learn" and
   "பட்டுடன் கற்போம்" appear (about 3 seconds, a tap skips it; `CONFIG.splash`). A small Pattu beside the name on the
   home screen nods and blinks, and hops when tapped. Drawn in code, no picture file; still for "reduce motion".
+- **Home cards match:** each has an icon in a round badge (✏️ Learn, the level's plant for Practice, 🧩 Play,
+  📺 Watch), the same title size on every card, and new colours (orange, purple, green, blue, softly shaded). On phones
+  they are wide rows (icon beside the words) so every title fits on one line; tablets and computers keep big tiles.
+  Cards side by side anywhere (sections, skills, games) now share one title size.
 - **New accent colours** (`CONFIG.colors`): purple for the Practice card, chosen video chips and the start screen name,
   banana yellow stars, fruit colours along the game cards, apple red seek bar. Background, text and section colours stay.
 - **Watch & Learn, two kinds of video:** Shorts (tall, swipe up and down) and wide videos (a player with "up next" below;

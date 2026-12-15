@@ -299,10 +299,13 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
   box-shadow: 0 8px 0 rgba(0,0,0,0.18);
 }
-.path-card.learn { background: #F2694B; }
-.path-card.play { background: #0FA39A; }
+/* the four home cards: one colour family (orange, grape, leaf, sky), each a soft top-to-bottom shade */
+.path-card { text-shadow: 0 2px 0 rgba(0,0,0,0.14); }
+.path-card.learn { background: linear-gradient(165deg, #FF8E3C, #E8590C); }
+.path-card.play { background: linear-gradient(165deg, #45C267, #2B9348); }
 .path-card:active, .game-card:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.18); }
-.path-icon { font-size: 64px; line-height: 1.1; font-weight: 700; }
+.path-icon { font-size: clamp(34px, 8vw, 50px); width: 1.7em; height: 1.7em; border-radius: 50%; flex: none;
+  display: grid; place-items: center; line-height: 1; background: rgba(255,255,255,0.24); text-shadow: none; }
 .path-icon .script-en { font-family: "Lexend", sans-serif; }
 .path-top { width: 100%; max-width: 980px; }
 .path-top h1 { color: var(--ink); }
@@ -363,10 +366,10 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
 }
 
 /* ---------- Practice: levels and skills */
-.path-card.practice { background: var(--accent-deep); }
+.path-card.practice { background: linear-gradient(165deg, #8C6DFF, var(--accent-deep)); }
 .paths { max-width: 1080px; }
 .path-card { min-height: clamp(130px, 21vh, 220px); }
-@media (max-width: 560px) { .path-icon { font-size: 52px; } .path-card { font-size: 26px; padding: 10px; } .paths { gap: 16px; } }
+@media (max-width: 560px) { .path-card { font-size: 26px; padding: 10px; } .paths { gap: 16px; } }
 .level-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 760px; margin: 10px auto 24px; }
 .level-tab { background: rgba(255,255,255,0.55); border-radius: 24px; padding: 8px 6px; min-height: 96px; font-size: 18px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }

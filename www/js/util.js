@@ -150,11 +150,22 @@
     };
     document.querySelectorAll('.game-card, .path-card, .skill-card, .section-card, .topbar h1').forEach((box) => {
       const st = getComputedStyle(box), side = box.tagName === 'H1' ? 0 : Math.max(8, parseFloat(st.paddingLeft));
-      box.querySelectorAll('.bi > *').forEach((t) => shrink(t, box.clientWidth - 2 * side));
+      let room = box.clientWidth - 2 * side;
+      // a card laid out as a row (icon beside the words): the icon and the gap take some of the room
+      if (box.tagName !== 'H1' && st.flexDirection === 'row') {
+        [...box.children].forEach((c) => { if (!c.classList.contains('bi')) room -= c.offsetWidth + (parseFloat(st.columnGap) || 0); });
+      }
+      box.querySelectorAll('.bi > *').forEach((t) => shrink(t, room));
     });
-    const titles = [...document.querySelectorAll('.game-card .bi > .ta')];
-    const least = Math.min(...titles.map((t) => parseFloat(getComputedStyle(t).fontSize)));
-    titles.forEach((t) => { t.style.fontSize = least + 'px'; });
+    // cards side by side look the same: every card in a row of cards gets the smallest size of the row
+    document.querySelectorAll('.paths, .sections, .games, .skills').forEach((group) => {
+      ['.ta', '.en'].forEach((part) => {
+        const all = [...group.querySelectorAll(':scope > * .bi > ' + part)];
+        if (all.length < 2) return;
+        const least = Math.min(...all.map((t) => parseFloat(getComputedStyle(t).fontSize)));
+        all.forEach((t) => { t.style.fontSize = least + 'px'; });
+      });
+    });
   }
 
   // Moving between the rounds of a game: ‹ (the one before), dots, › (go on without finishing it)
