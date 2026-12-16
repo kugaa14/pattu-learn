@@ -14,10 +14,6 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
   talks for parents and Spanish videos are left out (new source options `skip` and `only`).
 - **Which channels:** each video now keeps its channel name; `npm run videos` lists the channels and writes
   `VIDEO-CHANNELS.md`; the parent area's Videos tab shows "Channels the videos come from" with counts.
-- **Tracing page:** white, with the letter to trace in light grey (`#D9D4CC`), so the child's coloured line stands out;
-  the navy dashed path and arrows stay. A wrong touch shows a soft orange ring (was red).
-- **Parent area in grey-blue** (`#5C6B7A` and a pale grey-blue page) so it looks grown-up and children are not drawn
-  to it; the children's yellow comes back on leaving.
 - **Updates show at once (web version):** the installed app looks for a new version each time it comes to the front
   and reloads itself into it on a menu screen (never during a lesson, game, question, video or the parent area).
   Before, a change showed only on the second opening.

@@ -35,13 +35,8 @@ window.CONFIG = {
   colors: {
     background: '#FFE27A',   // sunny yellow
     ink: '#1B2F6B',          // deep blue text
-    // tracing: a white page, the letter to trace in light grey (the child's coloured line stands out on it)
-    slate: '#FFFFFF',
-    track: '#D9D4CC',        // the guide letter
-    trackEdge: '#C4BDB1',    // its edge, a little darker
-    trackTodo: '#ECE8E2',    // letters of the word still to come
-    hint: '#FFA94D',         // "try here": a soft orange ring, never red
-    parent: '#5C6B7A',       // the parent area: muted grey-blue, so it looks grown-up
+    track: '#FFFFFF',
+    trackEdge: '#C9B26A',
     // accents (from the colourful reel the owner liked): purple, stars, and fruit colours for the game cards
     accent: '#7858F8',       // purple: big titles
     accentDeep: '#5B3FD9',   // darker purple: under white text (easy to read)
