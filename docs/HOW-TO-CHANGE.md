@@ -165,6 +165,8 @@ So in "Goat" a child who has learned only G traces G; later lessons add more.
 
 ## Change colours or the app name
 `config.js` → `colors:`, `sections:` (one colour per section) and `APP_NAME`.
+`colors:` also has the tracing colours (`slate` the white page, `track` the grey letter to trace, `trackEdge`,
+`trackTodo` letters still to come, `hint` the soft orange "try here" ring) and `parent` (the parent area's grey-blue).
 `colors:` also has the accents: `accent` (purple), `accentDeep` (the Practice card, chosen video chips, the start
 screen's name), `star` (stars) and `fruits` (four colours along the bottom of the game cards; the red one is the video seek bar).
 

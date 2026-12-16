@@ -14,6 +14,8 @@
   --accent: #7858F8;        /* accents: set from CONFIG.colors in app.js */
   --accent-deep: #5B3FD9;
   --star: #F8B000;
+  --slate: #FFFFFF;         /* the tracing page */
+  --parent: #5C6B7A;        /* the parent area */
   --fruit-1: #F89000; --fruit-2: #70A058; --fruit-3: #48A8D8; --fruit-4: #E02020;
   --radius: 22px;
   --tap: 64px;          /* touch targets: at least 56px */
@@ -203,7 +205,7 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
 .slate-area { flex: 1; width: 100%; max-width: 900px; min-height: 0; display: flex; }
 .slate-area.wide { max-width: none; }
 .word-box { flex: 1; width: 100%; max-width: 900px; min-height: 0; display: flex; flex-direction: column; align-items: center;
-  background: rgba(255,255,255,0.45); border-radius: 30px; overflow: hidden; padding-top: 10px; }
+  background: var(--slate); border-radius: 30px; overflow: hidden; padding-top: 10px; }
 .word-box .slate { background: none; border-radius: 0; }
 /* word strip above the big letter (word tracing on a phone held upright) */
 .word-strip { display: flex; justify-content: center; gap: 0; margin-bottom: 6px; font-size: clamp(34px, 11vw, 56px); line-height: 1.25; font-weight: 700; }
@@ -212,7 +214,7 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
 .word-strip span.now { padding: 0 4px; margin: 0 8px; background: rgba(255,255,255,0.8); box-shadow: 0 0 0 2px rgba(255,255,255,0.8), 0 0 0 5px currentColor; }  /* space only around the letter being written */
 .word-strip span.done { opacity: 1; }
 .word-done { flex: 1; display: flex; align-items: center; justify-content: center; line-height: 1.1; font-weight: 700; color: #B8B2A0; white-space: nowrap; }
-.slate { position: relative; flex: 1; background: rgba(255,255,255,0.45); border-radius: 30px; overflow: hidden; touch-action: none; }
+.slate { position: relative; flex: 1; background: var(--slate); border-radius: 30px; overflow: hidden; touch-action: none; }
 .slate canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 
 /* meet the word */
@@ -567,3 +569,11 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
 .p-tab .bi .en { font-size: 11px; }
 .p-tab-icon { font-size: 22px; margin-bottom: 2px; }
 @media (max-width: 400px) { .p-tab { font-size: 13px; } .p-tab .bi .en { font-size: 11px; } }
+
+/* ---------- the parent area looks grown-up: soft grey-blue instead of the children's yellow (CONFIG.colors.parent) */
+body.grown-up { --bg: #E9EDF1; --section: var(--parent); }
+body.grown-up .parent .st-seg button.on, body.grown-up .parent .seg button.on { background: var(--parent); color: #fff; }
+body.grown-up .parent .btn-big:not(.secondary) { background: var(--parent); }
+body.grown-up .parent h1, body.grown-up .parent .panel h2 { color: var(--parent); }
+body.grown-up .p-tabs { background: var(--parent); }
+body.grown-up .p-tab.on { color: var(--parent); }

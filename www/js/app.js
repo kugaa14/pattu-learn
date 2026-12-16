@@ -261,6 +261,7 @@
     Sound.stop();
     const parts = (location.hash || '#/home').slice(2).split('/');
     if (parts[0] !== 'parent') gateOpen = false;
+    document.body.classList.toggle('grown-up', parts[0] === 'parent');   // the parent area's own quiet colours
     U.hideToast();
     U.setOnly(null);
     document.querySelectorAll('.modal').forEach((m) => m.remove());
@@ -318,6 +319,7 @@
     document.documentElement.style.setProperty('--ink', CONFIG.colors.ink);
     const c = CONFIG.colors, setVar = (k, v) => v && document.documentElement.style.setProperty(k, v);
     setVar('--accent', c.accent); setVar('--accent-deep', c.accentDeep); setVar('--star', c.star);
+    setVar('--slate', c.slate); setVar('--parent', c.parent);
     (c.fruits || []).forEach((f, i) => setVar('--fruit-' + (i + 1), f));
     // Wait for the bundled fonts, so letters are measured with the right shapes.
     try {

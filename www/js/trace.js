@@ -401,7 +401,7 @@
     ctx.lineJoin = 'round';
     ctx.lineWidth = Math.max(3, this.px * 0.018); ctx.strokeStyle = CONFIG.colors.trackEdge;
     ctx.strokeText(this.text, this.penX, this.base);
-    ctx.fillStyle = mode === 'done' ? color : mode === 'todo' ? '#FBF3DA' : CONFIG.colors.track;
+    ctx.fillStyle = mode === 'done' ? color : mode === 'todo' ? CONFIG.colors.trackTodo : CONFIG.colors.track;
     ctx.fillText(this.text, this.penX, this.base);
     if (mode !== 'active') return;
     // dashed centre line + an arrowhead at the end of each stroke
@@ -515,7 +515,7 @@
     ctx.font = font(this.script, this.px);
     ctx.lineWidth = 5; ctx.strokeStyle = CONFIG.colors.trackEdge; ctx.lineJoin = 'round';
     ctx.strokeText(this.text, this.penX, this.base);
-    ctx.fillStyle = mode === 'todo' ? '#FBF3DA' : CONFIG.colors.track; ctx.fillText(this.text, this.penX, this.base);
+    ctx.fillStyle = mode === 'todo' ? CONFIG.colors.trackTodo : CONFIG.colors.track; ctx.fillText(this.text, this.penX, this.base);
   };
   FreeTarget.prototype.hit = function (x, y) {
     const c = this.cell, gx = Math.floor((x - this.ox) / c), gy = Math.floor((y - this.oy) / c), rr = Math.ceil(this.brush / 2 / c);
@@ -629,7 +629,7 @@
       if (age > 1.3) this.flash = null;
       else {
         const on = Math.floor(age * 2.4) % 2 === 0;   // 1.2 flashes a second
-        if (on) { ctx.beginPath(); ctx.arc(this.flash.x, this.flash.y, this.flash.r, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = '#E5484D'; ctx.stroke(); }
+        if (on) { ctx.beginPath(); ctx.arc(this.flash.x, this.flash.y, this.flash.r, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = CONFIG.colors.hint; ctx.stroke(); }
       }
     }
   };
