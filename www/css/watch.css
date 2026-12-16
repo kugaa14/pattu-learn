@@ -8,11 +8,16 @@
    one column when upright, two when the phone is turned sideways */
 @media (max-width: 560px) and (max-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) {
   .paths.four { grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 460px; }
-  .paths.four .path-card { flex-direction: row; justify-content: flex-start; gap: 16px; min-height: 104px;
-    padding: 12px 16px; font-size: clamp(22px, 6.4vw, 28px); border-radius: 26px; }
+  .paths.four .path-card { flex-direction: row; justify-content: flex-start; gap: 16px; min-height: clamp(92px, 15vh, 136px);
+    padding: 10px 16px; font-size: clamp(22px, 6.4vw, 28px); border-radius: 26px; }
   .paths.four .path-card .bi { flex: 1; min-width: 0; align-items: flex-start; text-align: left; }
   .paths.four .path-card .bi > * { white-space: nowrap; }
-  .paths.four .path-icon { font-size: 46px; }   /* big picture first, as in good apps for small children */
+  .paths.four .path-icon { font-size: clamp(44px, 7.6vh, 64px); }   /* the picture is the biggest thing on the card */
+}
+/* short upright phones: less space between things, so the four cards fit without scrolling */
+@media (max-height: 700px) and (orientation: portrait) {
+  .home { padding-top: 12px; padding-bottom: 16px; gap: 10px; }
+  .paths.four { gap: 10px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .paths.four { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 820px; gap: 12px 16px; }

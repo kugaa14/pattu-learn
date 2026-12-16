@@ -67,7 +67,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .who-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 4px 18px 4px 6px; border-radius: 40px;
   background: #fff; box-shadow: 0 4px 0 rgba(0,0,0,0.12); font-size: 22px; }
 .who-chip.only { box-shadow: none; background: rgba(255,255,255,0.5); }
-.who-chip .who-avatar { font-size: 36px; line-height: 1; }
+.who-chip .who-avatar { font-size: 44px; line-height: 1; }
 /* the lock: small and quiet; holding it fills the ring */
 .lock { position: relative; width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.45); flex: none; touch-action: none; }
 .lock-icon { font-size: 22px; opacity: 0.55; }

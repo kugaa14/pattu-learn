@@ -14,7 +14,11 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
   talks for parents and Spanish videos are left out (new source options `skip` and `only`).
 - **Which channels:** each video now keeps its channel name; `npm run videos` lists the channels and writes
   `VIDEO-CHANNELS.md`; the parent area's Videos tab shows "Channels the videos come from" with counts.
-- **Bigger icons:** home card icons (46 px on phones, up to 64 px on tablets) and the video tab icons (32 px).
+- **App icon:** Pattu the silkworm's face on the yellow square (was a coral அ); `python tools/make-icons.py` draws it
+  with the same shapes and colours as the Pattu in the app.
+- **Pictures first:** home card icons are the biggest thing on each card (about 62 px on phones, sized by the screen
+  height so a small phone still shows all four cards), a bigger Pattu beside the name, a bigger child picture at the top,
+  video tab icons 32 px.
 - **Same look on every screen:** every page title has one size and the dark blue colour (the Watch title was orange and
   smaller). Section colours are now orange (Tamil), blue (English) and green (Numbers), the home cards' family, and the
   section cards have the same soft shade. The screen-time chart and the confetti use the same colours.

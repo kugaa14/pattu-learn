@@ -36,7 +36,7 @@ Home screen"). On the first visit the app saves all its files (about 8 MB), so i
 iPhone: Safari → Share → Add to Home Screen.
 - `www/sw.js` (the service worker) is made by `npm run sw` from the files in `www/`; `npm test` fails if it is out
   of date, and GitHub/Netlify re-make it when publishing. A new version reaches phones on their next online visit.
-- Icons: `www/icons/` (made by `python tools/make-icons.py`, needs Pillow).
+- Icons: `www/icons/`, Pattu the silkworm's face (made by `python tools/make-icons.py`, needs Pillow).
 - On `localhost` the worker is off (so changes show at once); add `?sw=1` to the address to test it.
 
 ## Videos (Watch & Learn)
