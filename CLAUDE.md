@@ -247,7 +247,8 @@ The picture game treats A and a as the same first letter.
   tabs at the bottom (`TABS`: videos (the first one), shorts, starred = video cards + a Shorts row). Over a playing video no words:
   `overlay()` shows title, play/pause and seek bar on a tap for 4 s (`.vstage.show-ui`).
   update-videos.js: /shorts link = UUSH list, /videos = UULF list, else asks youtube.com/shorts/<id> (200 = Short);
-  `duration` and `maxMinutes` need the API key.
+  `duration` and `maxMinutes` need the API key. Source options `skip` (title regex) and `only` (IDs). Each video has `channel`
+  (API / RSS author / oEmbed); every run writes VIDEO-CHANNELS.md; parent area > Videos lists the channels (screen-time.js).
 - Videos: `video-sources.json` + `video-overrides.json` → `npm run videos` (tools/update-videos.js, tools/video-ids.js) →
   `www/data/videos.js` + `www/images/videos/<id>.jpg`. No key needed (oEmbed, RSS); optional `YOUTUBE_API_KEY` in `.env`.
 - CSP allows only `frame-src/child-src https://www.youtube-nocookie.com`. Frames are sandboxed (no popups/top navigation)

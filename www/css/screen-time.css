@@ -92,3 +92,8 @@
 .st-cancel { min-height: 56px; background: none; font-size: 18px; text-decoration: underline; }
 .st-cancel .bi { align-items: center; }
 .st-panel .st-cap { margin: 0; font-size: 14px; }
+
+/* parent area > Videos: the YouTube channels in the list */
+.st-channels { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.st-channels li { display: flex; justify-content: space-between; gap: 12px; background: #F6F7FB; border-radius: 12px; padding: 8px 14px; font-size: 18px; }
+.st-channels b { font-family: "Lexend", var(--ui); }

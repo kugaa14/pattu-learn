@@ -1,5 +1,5 @@
 {
-  "help": "Videos for the Watch & Learn page. After a change: npm run videos, npm run sw, npm test. See README (Videos). Entries with \"sample\": true are examples with fake IDs and are skipped: copy one, put your link in \"url\", and delete \"sample\". A channel link ending in /shorts gives its Shorts (9:16, swipe feed); ending in /videos gives its ordinary wide videos (16:9, turn the phone). \"maxMinutes\": leave out longer videos (needs YOUTUBE_API_KEY). \"shape\": \"short\" or \"wide\" if the tool guesses wrong.",
+  "help": "Videos for the Watch & Learn page. After a change: npm run videos, npm run sw, npm test. See README (Videos). Entries with \"sample\": true are examples with fake IDs and are skipped: copy one, put your link in \"url\", and delete \"sample\". A channel link ending in /shorts gives its Shorts (9:16, swipe feed); ending in /videos gives its ordinary wide videos (16:9, turn the phone). \"maxMinutes\": leave out longer videos (needs YOUTUBE_API_KEY). \"shape\": \"short\" or \"wide\" if the tool guesses wrong. \"skip\": leave out videos whose title has one of these words (separated by |). \"only\": keep just these video IDs. Every run writes VIDEO-CHANNELS.md: each channel and its videos.",
   "sources": [
     {
       "sample": true,
@@ -189,6 +189,57 @@
       "guess": true,
       "subject": "other",
       "note": "Animanimals (Filmbilder & Friends): short animal cartoons, almost no words, so \"both\" languages."
+    },
+    {
+      "type": "youtube-channel",
+      "subject": "other",
+      "language": "en",
+      "ageMin": 3,
+      "ageMax": 8,
+      "guess": true,
+      "url": "https://www.youtube.com/@KhanAcademyKids/videos",
+      "max": 30,
+      "maxMinutes": 15,
+      "note": "Khan Academy Kids (free, non-profit): stories read aloud, feelings, Camp Khan Kids; wide videos up to 15 minutes. \"skip\" leaves out Spanish videos and adverts for adults.",
+      "skip": "Hora del cuento|Semana|Día de|Libro|Schools|Districts|Ages 2-8|webinar",
+      "items": {
+        "Z3SyYL60ELQ": {
+          "subject": "shapes"
+        },
+        "q9JEpdt8Bho": {
+          "subject": "colours"
+        }
+      }
+    },
+    {
+      "type": "youtube-channel",
+      "subject": "other",
+      "language": "en",
+      "ageMin": 3,
+      "ageMax": 8,
+      "guess": true,
+      "url": "https://www.youtube.com/@KhanAcademyKids/shorts",
+      "max": 30,
+      "note": "Khan Academy Kids Shorts: most are adverts for their app or talks for parents, so \"only\" keeps the stories and lessons.",
+      "only": [
+        "k9hOQCbgd1o",
+        "M2ukml0_Vlk",
+        "f_PybeGAHy0",
+        "daTufukgCLc",
+        "k3SWs4MOBG4",
+        "5WyI_1Z8c7c",
+        "f5B2TyP7Q0k",
+        "gmQcn1-Qplc",
+        "tkNq_FLbH-c"
+      ],
+      "items": {
+        "f5B2TyP7Q0k": {
+          "subject": "shapes"
+        },
+        "gmQcn1-Qplc": {
+          "subject": "english-letters"
+        }
+      }
     }
   ]
 }

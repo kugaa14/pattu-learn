@@ -308,7 +308,7 @@ button.instruction { background: rgba(255,255,255,0.6); border-radius: 30px; pad
 .path-card.learn { background: linear-gradient(165deg, #FF8E3C, #E8590C); }
 .path-card.play { background: linear-gradient(165deg, #45C267, #2B9348); }
 .path-card:active, .game-card:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.18); }
-.path-icon { font-size: clamp(34px, 8vw, 50px); width: 1.7em; height: 1.7em; border-radius: 50%; flex: none;
+.path-icon { font-size: clamp(44px, 9vw, 64px); width: 1.7em; height: 1.7em; border-radius: 50%; flex: none;
   display: grid; place-items: center; line-height: 1; background: rgba(255,255,255,0.24); text-shadow: none; }
 .path-icon .script-en { font-family: "Lexend", sans-serif; }
 .path-top { width: 100%; max-width: 980px; }

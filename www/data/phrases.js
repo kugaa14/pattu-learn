@@ -80,6 +80,7 @@ window.PHRASES = {
   stTurnOff:    { ta: 'எல்லையை நிறுத்துங்கள்', en: 'Turn limit off', audio: null },
   stAges:       { ta: 'காணொளிகளின் வயது', en: 'Ages of the videos', audio: null },
   stYouTube:    { ta: 'YouTube காணொளிகள்', en: 'YouTube videos', audio: null },
+  stChannels:   { ta: 'காணொளிகள் வரும் அலைவரிசைகள்', en: 'Channels the videos come from', audio: null },
   stReset:      { ta: 'இன்றைய நேரத்தை அழியுங்கள்', en: "Reset today's usage", audio: null, instruction: true },
   stConfirmReset: { ta: 'இன்று பயன்படுத்திய நேரத்தை அழிக்கவா?', en: "Reset today's usage?", audio: null },
   stTest:       { ta: 'சோதனை முறை: 1 நிமிட எல்லைகள்', en: 'Test mode: 1-minute limits', audio: null },

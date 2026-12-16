@@ -54,9 +54,12 @@ async function get(url, as, again) {
 const decode = (s) => String(s || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
 // ---------- YouTube
+// title and channel name of one video (oEmbed): { title, channel }
 async function titleOf(id) {
-  try { return (await get('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), 'json')).title; }
-  catch (e) { warn(`video ${id}: no title from YouTube (${e.message}); is it private or deleted?`); return null; }
+  try {
+    const j = await get('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), 'json');
+    return { title: j.title, channel: j.author_name || null };
+  } catch (e) { warn(`video ${id}: no title from YouTube (${e.message}); is it private or deleted?`); return {}; }
 }
 
 async function playlistVideos(list, max) {
@@ -68,7 +71,7 @@ async function playlistVideos(list, max) {
       for (const it of j.items || []) {
         const t = it.snippet.title;
         if (t === 'Private video' || t === 'Deleted video') continue;
-        out.push({ id: it.snippet.resourceId.videoId, title: t });
+        out.push({ id: it.snippet.resourceId.videoId, title: t, channel: it.snippet.videoOwnerChannelTitle || it.snippet.channelTitle || null });
       }
       page = j.nextPageToken;
     } while (page && out.length < max);
@@ -81,6 +84,7 @@ function rss(xml) {
   return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => ({
     id: (m[1].match(/<yt:videoId>([^<]+)<\/yt:videoId>/) || [])[1],
     title: decode((m[1].match(/<title>([^<]*)<\/title>/) || [])[1]),
+    channel: decode((m[1].match(/<author>\s*<name>([^<]*)<\/name>/) || [])[1]) || null,
   })).filter((v) => v.id);
 }
 
@@ -122,7 +126,8 @@ async function fromSource(src, i) {
     if (src.type === 'youtube-video') {
       const id = videoId(src.url);
       if (!id) { warn(`${where}: no YouTube video ID in "${src.url}"`); return []; }
-      found = [{ id, title: src.title_en || (await titleOf(id)) || id, title_ta: src.title_ta, shape: /\/shorts\//.test(src.url) ? 'short' : null }];
+      const one = await titleOf(id);
+      found = [{ id, title: src.title_en || one.title || id, title_ta: src.title_ta, channel: one.channel, shape: /\/shorts\//.test(src.url) ? 'short' : null }];
     } else if (src.type === 'youtube-playlist') {
       const list = playlistId(src.url);
       if (!list) { warn(`${where}: no playlist ID in "${src.url}"`); return []; }
@@ -142,10 +147,15 @@ async function fromSource(src, i) {
   console.log(`  ${where}: ${found.length} video(s)`);
   // live streams (often many hours long) are left out of a children's feed, unless the source says "live": true
   if (!src.live) found = found.filter((v) => !/(^|\W)LIVE(\W|$)|🔴|24\s*hours/i.test(v.title || ''));
+  // "skip": leave out videos whose title matches (words separated by |, any case), e.g. adverts or other languages
+  if (src.skip) { const re = new RegExp(src.skip, 'i'); found = found.filter((v) => !re.test(v.title || '')); }
+  // "only": keep just these video IDs from the playlist or channel
+  if (Array.isArray(src.only)) { const keep = new Set(src.only); found = found.filter((v) => keep.has(v.id)); }
   const per = src.items || {};   // per-video changes inside a playlist or channel: { "<video ID>": { subject, ... } }
   // titles without #hashtags (YouTube Shorts are full of them)
   const tidy = (t) => String(t || '').replace(/(^|\s)#[^\s#]*/g, ' ').replace(/\s{2,}/g, ' ').trim();
   return found.map((v) => Object.assign({ platform: 'youtube', id: v.id, title_en: tidy(v.title) || v.id, title_ta: v.title_ta || '',
+    channel: src.channel || v.channel || null,
     shape: src.shape || v.shape || null, maxMinutes: src.maxMinutes || null }, base,
     src.guess ? guess(v.title) : {}, per[v.id] || {},
     { sourceUrl: 'https://www.youtube.com/watch?v=' + v.id }));
@@ -233,11 +243,27 @@ async function main() {
   for (const v of list) v.thumbnail = await thumbnail(v.id);
   // thumbnails of videos no longer listed are deleted
   for (const f of fs.readdirSync(THUMBS)) if (!seen.has(f.replace(/\.jpg$/, '')) || blocked.has(f.replace(/\.jpg$/, ''))) fs.unlinkSync(path.join(THUMBS, f));
-  const fields = ['platform', 'id', 'title_en', 'title_ta', 'thumbnail', 'subject', 'language', 'ageMin', 'ageMax', 'shape', 'duration', 'sourceUrl', 'source'];
+  const fields = ['platform', 'id', 'title_en', 'title_ta', 'channel', 'thumbnail', 'subject', 'language', 'ageMin', 'ageMax', 'shape', 'duration', 'sourceUrl', 'source'];
   const clean = list.map((v) => Object.fromEntries(fields.map((k) => [k, v[k] == null ? null : v[k]])));
   fs.writeFileSync(OUT, '// Made by: npm run videos (from video-sources.json and video-overrides.json). Do not edit by hand.\n' +
     'window.VIDEOS = ' + JSON.stringify(clean, null, 1).replace(/\n\s*/g, ' ').replace(/\}, \{/g, '},\n {') + ';\n');
   console.log(`www/data/videos.js: ${clean.length} video(s): ${clean.filter((v) => v.shape === 'short').length} Shorts, ${clean.filter((v) => v.shape === 'wide').length} wide` + (warnings.length ? `, ${warnings.length} warning(s) above` : ''));
+  // which channels the videos come from (also shown in the app: parent area > Videos)
+  const per = {};
+  for (const v of clean) per[v.channel || '(unknown)'] = (per[v.channel || '(unknown)'] || 0) + 1;
+  console.log('  Channels:');
+  for (const [c, n] of Object.entries(per).sort((a, b) => b[1] - a[1])) console.log(`    ${String(n).padStart(4)}  ${c}`);
+  // a report for the owner: every channel and its videos (VIDEO-CHANNELS.md, readable on GitHub too)
+  const md = ['# Videos in the app, by channel', '', `Made by \`npm run videos\` on ${new Date().toISOString().slice(0, 10)}. ` +
+    `${clean.length} videos. To remove one: add its ID to "blocked" in video-overrides.json, then run npm run videos again.`, ''];
+  for (const [c] of Object.entries(per).sort((a, b) => b[1] - a[1])) {
+    const vids = clean.filter((v) => (v.channel || '(unknown)') === c);
+    md.push(`## ${c} (${vids.length})`, '', '| Video | Kind | Subject | ID |', '|---|---|---|---|');
+    for (const v of vids) md.push(`| [${v.title_en.replace(/\|/g, '/')}](${v.sourceUrl}) | ${v.shape} | ${v.subject} | \`${v.id}\` |`);
+    md.push('');
+  }
+  fs.writeFileSync(path.join(ROOT, 'VIDEO-CHANNELS.md'), md.join('\n'));
+  console.log('  Every video by channel: VIDEO-CHANNELS.md');
   const noTa = clean.filter((v) => !v.title_ta).length;
   if (noTa) console.log(`  ${noTa} video(s) have no Tamil title yet: add "title_ta" in video-overrides.json`);
   console.log('Next: npm run sw, npm test');

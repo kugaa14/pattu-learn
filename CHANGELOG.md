@@ -10,6 +10,11 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
   📺 Watch), the same title size on every card, and new colours (orange, purple, green, blue, softly shaded). On phones
   they are wide rows (icon beside the words) so every title fits on one line; tablets and computers keep big tiles.
   Cards side by side anywhere (sections, skills, games) now share one title size.
+- **Khan Academy Kids videos:** 22 wide (stories read aloud, feelings, Camp Khan Kids) and 9 Shorts; their adverts,
+  talks for parents and Spanish videos are left out (new source options `skip` and `only`).
+- **Which channels:** each video now keeps its channel name; `npm run videos` lists the channels and writes
+  `VIDEO-CHANNELS.md`; the parent area's Videos tab shows "Channels the videos come from" with counts.
+- **Bigger icons:** home card icons (46 px on phones, up to 64 px on tablets) and the video tab icons (32 px).
 - **Same look on every screen:** every page title has one size and the dark blue colour (the Watch title was orange and
   smaller). Section colours are now orange (Tamil), blue (English) and green (Numbers), the home cards' family, and the
   section cards have the same soft shade. The screen-time chart and the confetti use the same colours.

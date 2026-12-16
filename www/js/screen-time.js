@@ -275,7 +275,15 @@
     const videos = () => videosOn ? el('section.panel.st-panel', null,
       el('h2', null, '📺 ', ph('stVideos')),
       row('stYouTube', seg(st.youtube !== false, [{ v: true, label: ph('on') }, { v: false, label: ph('off') }], (v) => set('youtube', v))),
-      row('stAges', el('div.st-hours', null, age('ageMin'), el('span', null, '–'), age('ageMax')))) : null;
+      row('stAges', el('div.st-hours', null, age('ageMin'), el('span', null, '–'), age('ageMax'))),
+      row('stChannels', channels())) : null;
+    // where the videos come from: each YouTube channel and how many of its videos are in the app
+    function channels() {
+      const per = {};
+      for (const v of window.VIDEOS || []) { const c = v.channel || '—'; per[c] = (per[c] || 0) + 1; }
+      return el('ul.st-channels', null, Object.entries(per).sort((a, b) => b[1] - a[1])
+        .map(([c, n]) => el('li', null, el('span', null, c), el('b', null, String(n)))));
+    }
     if (part === 'usage') return usage();
     if (part === 'limits') return limits();
     if (part === 'videos') return videos();

@@ -59,6 +59,10 @@ Entries with `"sample": true` are examples with fake IDs and are skipped.
 2. Add `{ "type": "youtube-channel", "url": "<link>", "subject": "...", "language": "...", "max": 30 }`.
    Only the channel's Shorts: use its `/shorts` link (or add `"shorts": true`). Only its ordinary (wide) videos: its
    `/videos` link (or `"shorts": false`). Add `"maxMinutes": 15` to leave out long videos (needs the API key below).
+   `"skip": "Spanish|Webinar"` leaves out videos whose title has one of those words; `"only": ["<id>", ...]` keeps just those videos.
+   **Which channels are in the app?** Every `npm run videos` prints the channels with their number of videos and writes
+   `VIDEO-CHANNELS.md` (each channel, every video title with its link and ID). Parents see the channel list in the
+   parent area > Videos.
 3. Run `npm run videos`. If the script cannot find the channel's ID it says so: then put the `UC...` ID as the url
    (YouTube: the channel's About > Share channel > Copy channel ID). Live streams are left out (add `"live": true` to keep them).
 

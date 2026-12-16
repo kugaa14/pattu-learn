@@ -8,15 +8,16 @@
    one column when upright, two when the phone is turned sideways */
 @media (max-width: 560px) and (max-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 500px) {
   .paths.four { grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 460px; }
-  .paths.four .path-card { flex-direction: row; justify-content: flex-start; gap: 16px; min-height: 92px;
-    padding: 12px 18px; font-size: clamp(22px, 6.4vw, 28px); border-radius: 26px; }
+  .paths.four .path-card { flex-direction: row; justify-content: flex-start; gap: 16px; min-height: 104px;
+    padding: 12px 16px; font-size: clamp(22px, 6.4vw, 28px); border-radius: 26px; }
   .paths.four .path-card .bi { flex: 1; min-width: 0; align-items: flex-start; text-align: left; }
   .paths.four .path-card .bi > * { white-space: nowrap; }
-  .paths.four .path-icon { font-size: 34px; }
+  .paths.four .path-icon { font-size: 46px; }   /* big picture first, as in good apps for small children */
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .paths.four { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 820px; gap: 12px 16px; }
-  .paths.four .path-card { min-height: 84px; font-size: 26px; padding: 10px 16px; }
+  .paths.four .path-card { min-height: 88px; font-size: 26px; padding: 8px 14px; }
+  .paths.four .path-icon { font-size: 38px; }
 }
 
 
@@ -79,7 +80,7 @@
 .wk-tab .bi { max-width: 100%; }
 .wk-tab .bi .ta, .wk-tab .bi .en { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .wk-tab .bi .ta { font-size: 0.92em; }
-.wk-tab-icon { font-size: 24px; line-height: 1; padding: 4px 18px; border-radius: 16px; }
+.wk-tab-icon { font-size: 32px; line-height: 1; padding: 4px 20px; border-radius: 18px; }
 .wk-tab.on { opacity: 1; }
 .wk-tab.on .wk-tab-icon { background: var(--bg); }
 
