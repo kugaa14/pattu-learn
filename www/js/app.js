@@ -279,6 +279,7 @@
     else home();
     U.fitTitles();
     window.scrollTo(0, 0);
+    if (newVersion) reloadIfCalm();   // a new version arrived while the child was busy: show it on the next menu
   }
 
   // Web version (PWA): save the app for offline use (sw.js, made by tools/make-sw.js). Not in the Android app,
@@ -286,7 +287,28 @@
   function offlineReady() {
     if (!('serviceWorker' in navigator) || U.isNative() || location.protocol !== 'https:' && !/[?&]sw=1/.test(location.search)) return;
     if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]sw=1/.test(location.search)) return;
-    navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Offline save', e));
+    // A new version: sw.js saves it and takes over at once; then the app reloads itself to show it, but only on a
+    // menu screen (never in the middle of a lesson, game, question, video or the parent area: it waits until the
+    // child is back on a menu). The first time (no old version) needs no reload.
+    const hadOld = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadOld || newVersion) return;
+      newVersion = true;
+      reloadIfCalm();
+    });
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      // an installed app can stay open for days: look for a new version every time it comes back to the front
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+    }).catch((e) => console.warn('Offline save', e));
+  }
+  let newVersion = false;
+  function reloadIfCalm() {
+    const where = (location.hash || '#/home').slice(2).split('/');
+    const menu = ['home', 'who', 'learn', 'practice', 'play', 's', 'k', 'p'].includes(where[0] || 'home') ||
+      (where[0] === 'watch' && !where[1]);
+    if (newVersion && menu) location.reload();
   }
 
   async function boot() {

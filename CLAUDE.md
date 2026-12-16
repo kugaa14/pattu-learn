@@ -227,6 +227,8 @@ The picture game treats A and a as the same first letter.
 
 ## Web version (PWA)
 - GitHub Pages (`.github/workflows/pages.yml`) and Netlify publish `www/`; both run `node tools/make-sw.js` first.
+- Updates: app.js reloads into a new version when the worker changes (`controllerchange`), only on a menu screen
+  (`reloadIfCalm`, else at the next menu); `reg.update()` on every return to the front.
 - `sw.js`: install = cache every file (cache name = fingerprint of all files, line endings ignored); activate =
   delete older `pattu-learn-*` caches; fetch = cache first (query ignored), page loads fall back to index.html.
 - app.js `offlineReady()` registers it only on https, never in the Android app (`U.isNative()`), and not on

@@ -14,6 +14,9 @@ Each release: date, version, what changed. Android `versionCode` goes up by 1 ev
   talks for parents and Spanish videos are left out (new source options `skip` and `only`).
 - **Which channels:** each video now keeps its channel name; `npm run videos` lists the channels and writes
   `VIDEO-CHANNELS.md`; the parent area's Videos tab shows "Channels the videos come from" with counts.
+- **Updates show at once (web version):** the installed app looks for a new version each time it comes to the front
+  and reloads itself into it on a menu screen (never during a lesson, game, question, video or the parent area).
+  Before, a change showed only on the second opening.
 - **App icon:** Pattu the silkworm's face on the yellow square (was a coral அ); `python tools/make-icons.py` draws it
   with the same shapes and colours as the Pattu in the app.
 - **Pictures first:** home card icons are the biggest thing on each card (about 62 px on phones, sized by the screen
